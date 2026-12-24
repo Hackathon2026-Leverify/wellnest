@@ -24,6 +24,20 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 
 Accounts and sign-in times are kept in `data/wellnest.db`, which Git ignores. Passwords are hashed. Moods, journals and activity never leave the browser.
 
+To limit who can create an account, set `ALLOWED_EMAIL_DOMAINS` (for example `company.com,partner.org`). `ALLOWED_EMAILS` adds single addresses. This checks the address as typed and does not confirm the person owns it.
+
+### On a hosted site
+
+Hosts such as Netlify don't keep files, so accounts go in Postgres there. Set these in the host's environment variables, never in the code:
+
+- `DATABASE_URL`: the Supabase transaction pooler connection string
+- `DATABASE_CA`: the contents of the certificate downloaded from Supabase's SSL settings
+- `ALLOWED_EMAIL_DOMAINS` and, if needed, `ALLOWED_EMAILS`. Sign-up stays closed until one is set
+
+The tables are created on first use, in a schema named `wellnest`. To make someone an admin there, run this in the Supabase SQL editor: `UPDATE wellnest.users SET role = 'admin' WHERE email = 'their@email.com';`
+
+### On this computer
+
 To make someone an admin, have them create an account first, then run `node scripts/set-admin.mjs their@email.com`. Add `--remove` to undo it.
 
 ## Where things are

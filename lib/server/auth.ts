@@ -3,7 +3,8 @@ import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "no
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import type { User } from "../types";
-import { db } from "./db";
+import { maySignUp } from "./allowed";
+import { query } from "./db";
 
 const COOKIE = "wellnest_session";
 const DAYS = 14;
@@ -24,15 +25,18 @@ async function matches(password: string, stored: string) {
 // Checked when no account matches, so a wrong email takes as long as a wrong password.
 const NOBODY = `${"0".repeat(32)}:${"0".repeat(64)}`;
 
-/* Too many wrong passwords for one email pauses sign-in for that email. Held in memory. */
-const MAX_FAILS = 8, PAUSE = 10 * 60_000;
-const fails = new Map<string, { n: number; until: number }>();
-function paused(email: string) {
+/* Too many wrong passwords for one email pauses sign-in for that email. Kept in the database, as a hosted app runs as several copies. */
+const MAX_TRIES = 8, PAUSE = 10 * 60_000;
+/** Counts one try and returns how many there have been. The pause runs from the last try that was allowed. */
+async function countTry(email: string) {
   const now = Date.now();
-  for (const [k, f] of fails) if (f.until < now) fails.delete(k);
-  return (fails.get(email)?.n ?? 0) >= MAX_FAILS;
+  await query("DELETE FROM wn.tries WHERE until < $1", now);
+  const [row] = await query<{ n: number }>(
+    "INSERT INTO wn.tries (email, n, until) VALUES ($1, 1, $2) ON CONFLICT (email) DO UPDATE SET n = tries.n + 1, until = CASE WHEN tries.n < $3 THEN excluded.until ELSE tries.until END RETURNING n",
+    email, now + PAUSE, MAX_TRIES,
+  );
+  return row.n;
 }
-const countFail = (email: string) => fails.set(email, { n: (fails.get(email)?.n ?? 0) + 1, until: Date.now() + PAUSE });
 
 /* Sessions. The browser holds a random token; the database only holds its hash. */
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -40,10 +44,9 @@ const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 async function startSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expires = Date.now() + DAYS * 86_400_000;
-  const d = db();
-  d.prepare("DELETE FROM sessions WHERE expires_at < ?").run(Date.now());
-  d.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), userId, expires);
-  d.prepare("INSERT INTO sign_ins (user_id, at) VALUES (?, ?)").run(userId, new Date().toISOString());
+  await query("DELETE FROM wn.sessions WHERE expires_at < $1", Date.now());
+  await query("INSERT INTO wn.sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)", hashToken(token), userId, expires);
+  await query("INSERT INTO wn.sign_ins (user_id, at) VALUES ($1, $2)", userId, new Date().toISOString());
   const https = (await headers()).get("x-forwarded-proto") === "https";
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: https, sameSite: "lax", path: "/", expires: new Date(expires) });
 }
@@ -51,7 +54,7 @@ async function startSession(userId: string) {
 export async function endSession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+  if (token) await query("DELETE FROM wn.sessions WHERE token_hash = $1", hashToken(token));
   jar.delete(COOKIE);
 }
 
@@ -62,31 +65,33 @@ export async function endSession() {
 export const getUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const row = db()
-    .prepare("SELECT u.id, u.name, u.email, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?")
-    .get(hashToken(token), Date.now()) as unknown as User | undefined;
+  const [row] = await query<User>(
+    "SELECT u.id, u.name, u.email, u.role FROM wn.sessions s JOIN wn.users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > $2",
+    hashToken(token), Date.now(),
+  );
   return row ? { id: row.id, name: row.name, email: row.email, role: row.role } : null;
 });
 
 /* Accounts */
-export async function createAccount(name: string, email: string, password: string): Promise<"ok" | "taken"> {
+export async function createAccount(name: string, email: string, password: string): Promise<"ok" | "taken" | "not-allowed"> {
+  if (!maySignUp(email)) return "not-allowed";
   const id = randomUUID();
-  const { changes } = db()
-    .prepare("INSERT INTO users (id, name, email, password, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING")
-    .run(id, name, email, await hashPassword(password), new Date().toISOString());
-  if (!changes) return "taken";
+  const added = await query(
+    "INSERT INTO wn.users (id, name, email, password, created_at) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (email) DO NOTHING RETURNING id",
+    id, name, email, await hashPassword(password), new Date().toISOString(),
+  );
+  if (!added.length) return "taken";
   await startSession(id);
   return "ok";
 }
 
 export async function checkPassword(email: string, password: string): Promise<"ok" | "wrong" | "paused"> {
-  if (paused(email)) return "paused";
   // Counted before the slow check, so many tries at once can't slip past the limit.
-  countFail(email);
-  const row = db().prepare("SELECT id, password FROM users WHERE email = ?").get(email) as { id: string; password: string } | undefined;
+  if ((await countTry(email)) > MAX_TRIES) return "paused";
+  const [row] = await query<{ id: string; password: string }>("SELECT id, password FROM wn.users WHERE email = $1", email);
   const right = await matches(password, row?.password ?? NOBODY);
   if (!row || !right) return "wrong";
-  fails.delete(email);
+  await query("DELETE FROM wn.tries WHERE email = $1", email);
   await startSession(row.id);
   return "ok";
 }
