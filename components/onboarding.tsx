@@ -1,20 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CAT_KEYS, CATS, INTERESTS } from "@/lib/activities";
-import { claimOldData, emptyState, finishOnboarding, oldDataName } from "@/lib/store";
+import { emptyState, finishOnboarding } from "@/lib/store";
 import type { Category, Profile } from "@/lib/types";
-import { Art } from "./art";
-import { SignOut, useUser, Welcome } from "./auth";
+import { Art, Hills } from "./art";
+import { Logo } from "./shell";
 import { Choice, FieldError, Toggle } from "./ui";
 
 const FOCUS: Record<Category, string> = { physical: "Move more", mental: "Feel calmer", brain: "Think for myself", nature: "Get outside", connection: "See more people", development: "Learn and grow", digital: "Less screen time" };
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function Onboarding() {
-  const user = useUser();
   const [step, setStep] = useState(0);
-  const [p, setP] = useState<Profile>({ ...emptyState().profile, name: user?.name ?? "" });
-  const [old, setOld] = useState(oldDataName);
+  const [p, setP] = useState<Profile>(emptyState().profile);
   const [sample, setSample] = useState(true);
   const [err, setErr] = useState("");
   const head = useRef<HTMLHeadingElement>(null);
@@ -33,14 +31,17 @@ export function Onboarding() {
   const titles = ["What should we call you?", "What would you like more of?", "What fits your day?", "Your data stays yours"];
 
   return (
-    <Welcome>
-      <div className="mx-auto w-full max-w-xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4"><p className="min-w-0 truncate text-soft">Signed in as {user?.email}</p><SignOut className="btn btn-text -mr-2" /></div>
-        {old !== null && <div className="mb-6 rounded-2xl bg-sand p-4 text-[#5c3318]">
-          <p><strong>This browser already has Wellnest data{old && ` for ${old}`}.</strong> It was saved before accounts were added. Only use it if it's yours, as it can include moods and journal entries.</p>
-          <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-main" onClick={claimOldData}>It's mine, use it</button><button type="button" className="btn btn-text" onClick={() => setOld(null)}>Start fresh</button></div>
-        </div>}
-        <form onSubmit={next} noValidate>
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <aside className="relative flex min-h-64 flex-col overflow-hidden bg-forest p-6 text-white sm:p-10">
+        <Logo light />
+        <div className="relative z-10 mt-7 max-w-md lg:mt-20">
+          <p className="font-display text-3xl leading-tight sm:text-5xl">Work better. Live better. Grow naturally.</p>
+          <p className="mt-4 hidden text-lg text-leaf sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
+        </div>
+        <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />
+      </aside>
+      <main className="flex items-center p-6 sm:p-10">
+        <form onSubmit={next} noValidate className="mx-auto w-full max-w-xl">
           <p className="text-soft">Step {step + 1} of 4</p>
           <h1 ref={head} tabIndex={-1} className="mt-1 outline-none">{titles[step]}</h1>
           <div className="mt-6 min-h-72">
@@ -74,7 +75,7 @@ export function Onboarding() {
             </>}
             {step === 3 && <>
               <ul className="space-y-2.5">
-                {["Your moods, journal and activity are saved only in this browser, so they won't follow you to another device.", "Your account holds your name, email and sign-in times. Your admin can see those.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Everything is voluntary. Skipping never costs you points."].map((t) => (
+                {["Everything you enter is saved only in this browser. There is no account and no server copy yet.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Everything is voluntary. Skipping never costs you points."].map((t) => (
                   <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-moss" />{t}</li>
                 ))}
               </ul>
@@ -88,7 +89,7 @@ export function Onboarding() {
             <button className="btn btn-main px-7">{step < 3 ? "Continue" : "Open my dashboard"}</button>
           </div>
         </form>
-      </div>
-    </Welcome>
+      </main>
+    </div>
   );
 }
