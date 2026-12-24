@@ -2,9 +2,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, TreePine, Users, Waves } from "lucide-react";
+import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Users, Waves } from "lucide-react";
 import { dayKey } from "@/lib/dates";
-import { clearSample, ensureMissions, hasSample, storageWorks, totals, useStore, useToasts } from "@/lib/store";
+import { clearSample, ensureMissions, hasSample, openStore, storageWorks, totals, useStore, useToasts } from "@/lib/store";
+import type { User } from "@/lib/types";
+import { SignOut, UserProvider, useUser } from "./auth";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
@@ -17,6 +19,8 @@ const NAV = [
   [{ href: "/rewards", label: "Rewards & Achievements", icon: Award }, { href: "/progress", label: "My Progress", icon: ChartColumn }, { href: "/settings", label: "Settings", icon: Settings }],
 ];
 
+const ADMIN_NAV = [{ href: "/admin", label: "Participants", icon: ShieldCheck }];
+
 export const Logo = ({ light = false }: { light?: boolean }) => (
   <span className="flex items-center gap-2.5">
     <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 24C19 13 11 9 5 9c0 9 6 15 15 15Z" fill={light ? "#8cc07f" : "#2f7d4f"} /><path d="M20 24C20 11 27 4 35 3c1 12-5 20-15 21Z" fill={light ? "#cfe3c4" : "#6fae5f"} /><path d="M3 23h34c0 9-7 15-17 15S3 32 3 23Z" fill="#a8613a" /><path d="M5 28c9 4 21 4 30 0M9 33c7 3 15 3 22 0M12 24c2 5 4 9 7 13M28 24c-2 5-4 9-7 13" stroke="#e3b778" strokeWidth="1.800" fill="none" strokeLinecap="round" /></svg>
@@ -25,9 +29,10 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
 );
 
 function NavList({ path, onGo }: { path: string; onGo?: () => void }) {
+  const groups = useUser()?.role === "admin" ? [...NAV, ADMIN_NAV] : NAV;
   return (
     <nav aria-label="Main" className="space-y-4">
-      {NAV.map((group, i) => (
+      {groups.map((group, i) => (
         <ul key={i} className="space-y-0.5">
           {group.map(({ href, label, icon: Icon }) => {
             const on = href === "/" ? path === "/" : path.startsWith(href);
@@ -57,7 +62,8 @@ export function useToday() {
   return d;
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ user, children }: { user: User; children: ReactNode }) {
+  if (typeof window !== "undefined") openStore(user.id); // Before the first read, so nobody sees another account's data.
   const s = useStore();
   const path = usePathname();
   const today = useToday();
@@ -81,17 +87,22 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="mt-5 grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-36 rounded-[22px] bg-oat" />)}</div>
     </div>
   );
-  if (!s.onboarded) return <><Onboarding />{live}</>;
+  if (!s.onboarded) return <UserProvider value={user}><Onboarding />{live}</UserProvider>;
 
   const tabs = [NAV[0][0], NAV[0][1], NAV[1][0], NAV[1][2]];
   const short: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
   return (
+    <UserProvider value={user}>
     <div className="lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto px-4 py-6 lg:flex">
         <Link href="/" className="mb-7 px-2"><Logo /></Link>
         <NavList path={path} />
         <p className="mt-auto px-3.5 pt-6 text-soft"><strong className="font-display text-2xl text-forest tabular-nums">{totals(s).balance}</strong> LifePoints</p>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pl-3.5 pt-3">
+          <p className="min-w-0"><span className="block truncate font-semibold">{user.name}</span><span className="block truncate text-sm text-soft">{user.role === "admin" ? "Admin" : user.email}</span></p>
+          <SignOut className="btn btn-text shrink-0" />
+        </div>
       </aside>
       <div>
         <header className="flex items-center justify-between px-4 pt-4 lg:hidden">
@@ -119,5 +130,6 @@ export function Shell({ children }: { children: ReactNode }) {
       {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} onGo={() => setMenu(false)} /></div></Modal>}
       {live}
     </div>
+    </UserProvider>
   );
 }

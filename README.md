@@ -4,7 +4,7 @@ Work better. Live better. Grow naturally.
 
 ## Run it
 
-1. Install Node.js (LTS) from https://nodejs.org. Version 20.9 or newer.
+1. Install Node.js (LTS) from https://nodejs.org. Version 22.13 or newer.
 2. Double-click `Start Wellnest.cmd`. The first start installs packages and takes a few minutes.
 
 Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:3000.
@@ -16,10 +16,20 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 | Onboarding, missions, LifePoints, progress, settings | Digital patterns (sample numbers, no monitoring) |
 | Five Brain Gym games, Human First challenges | Coffee matches, team totals and groups (example people) |
 | Breathing, mood, journal, water, nature stamps, roadmaps, goals | Reward catalogue (nothing is ordered) |
-| Data saved in this browser | Accounts, database, Admin Dashboard |
+| Accounts, sign in and sign out, a list of participants for admins | Full Admin Dashboard, password reset by email |
+| Wellbeing data saved in this browser, separately for each account | |
 | Animated guidance for every physical activity | |
 
+## Accounts
+
+Accounts and sign-in times are kept in `data/wellnest.db`, which Git ignores. Passwords are hashed. Moods, journals and activity never leave the browser.
+
+To make someone an admin, have them create an account first, then run `node scripts/set-admin.mjs their@email.com`. Add `--remove` to undo it.
+
 ## Where things are
+
+- `lib/server/`: accounts, passwords and sessions (server only)
+- `lib/auth-actions.ts`, `components/auth.tsx`: sign-in forms
 
 - `lib/activities.ts`: every activity, with sources
 - `lib/moves.ts`: the animated movements, step by step

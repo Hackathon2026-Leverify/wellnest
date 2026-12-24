@@ -61,6 +61,9 @@ export interface Goal { id: string; text: string; area: string; done: boolean }
 export interface HumanFirstEntry { id: string; challengeId: string; day: string; answer: string; reasoning: string }
 export interface Redemption { id: string; rewardId: string; title: string; cost: number; day: string }
 
+/** Someone with an account. Kept on the server, separate from AppState. */
+export interface User { id: string; name: string; email: string; role: "participant" | "admin" }
+
 export interface Profile {
   name: string;
   workStyle: "Remote" | "Hybrid" | "On-site";

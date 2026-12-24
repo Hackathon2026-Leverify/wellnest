@@ -10,8 +10,10 @@ import type { AppState, GameResult, Mission, Profile, Settings } from "./types";
  * The single place state is read, changed and saved. Today it saves to this browser's localStorage.
  * To move to Supabase, replace load() and save(); no component touches storage directly.
  */
-// Keeps its original name so data saved before the rename still loads.
-const KEY = "human-at-work:v1";
+// Where data was saved before accounts existed. Keeps its original name so it can still be found.
+const OLD_KEY = "human-at-work:v1";
+// Each account has its own copy, so people sharing a browser do not see each other's.
+let KEY = OLD_KEY;
 
 export const emptyState = (): AppState => ({
   version: 1,
@@ -53,6 +55,36 @@ function save() {
     canSave = true;
   } catch {
     canSave = false;
+  }
+}
+
+/** Points the store at one account. Called by the shell before anything reads from it. */
+export function openStore(userId: string) {
+  const key = `${OLD_KEY}:${userId}`;
+  if (key === KEY) return;
+  KEY = key;
+  state = null;
+}
+/** The name on data saved in this browser before accounts existed, or null if there is none. */
+export function oldDataName(): string | null {
+  try {
+    const old = parse(localStorage.getItem(OLD_KEY));
+    return old.onboarded ? old.profile.name : null;
+  } catch {
+    return null;
+  }
+}
+/** Moves that data into the account that is signed in. */
+export function claimOldData() {
+  try {
+    const raw = localStorage.getItem(OLD_KEY);
+    if (!raw) return;
+    localStorage.setItem(KEY, raw);
+    localStorage.removeItem(OLD_KEY);
+    state = parse(raw);
+    emit();
+  } catch {
+    toast("Your browser blocked that. Nothing was changed.");
   }
 }
 
