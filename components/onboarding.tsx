@@ -1,0 +1,95 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { CAT_KEYS, CATS, INTERESTS } from "@/lib/activities";
+import { emptyState, finishOnboarding } from "@/lib/store";
+import type { Category, Profile } from "@/lib/types";
+import { Art, Hills } from "./art";
+import { Logo } from "./shell";
+import { Choice, FieldError, Toggle } from "./ui";
+
+const FOCUS: Record<Category, string> = { physical: "Move more", mental: "Feel calmer", brain: "Think for myself", nature: "Get outside", connection: "See more people", development: "Learn and grow", digital: "Less screen time" };
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+export function Onboarding() {
+  const [step, setStep] = useState(0);
+  const [p, setP] = useState<Profile>(emptyState().profile);
+  const [sample, setSample] = useState(true);
+  const [err, setErr] = useState("");
+  const head = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) first.current = false; else head.current?.focus(); }, [step]);
+  const set = (x: Partial<Profile>) => { setP({ ...p, ...x }); setErr(""); };
+
+  const next = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step === 0 && !p.name.trim()) return setErr("Enter the name you'd like to be called.");
+    if (step === 1 && !p.focus.length) return setErr("Choose at least one. You can change this at any time.");
+    setErr("");
+    if (step < 3) setStep(step + 1);
+    else finishOnboarding({ ...p, name: p.name.trim() }, sample);
+  };
+  const titles = ["What should we call you?", "What would you like more of?", "What fits your day?", "Your data stays yours"];
+
+  return (
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <aside className="relative flex min-h-64 flex-col overflow-hidden bg-forest p-6 text-white sm:p-10">
+        <Logo light />
+        <div className="relative z-10 mt-7 max-w-md lg:mt-20">
+          <p className="font-display text-3xl leading-tight sm:text-5xl">Work better. Live better. Grow naturally.</p>
+          <p className="mt-4 hidden text-lg text-leaf sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
+        </div>
+        <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />
+      </aside>
+      <main className="flex items-center p-6 sm:p-10">
+        <form onSubmit={next} noValidate className="mx-auto w-full max-w-xl">
+          <p className="text-soft">Step {step + 1} of 4</p>
+          <h1 ref={head} tabIndex={-1} className="mt-1 outline-none">{titles[step]}</h1>
+          <div className="mt-6 min-h-72">
+            {step === 0 && <>
+              <label htmlFor="name" className="font-semibold">Name</label>
+              <input id="name" className="field mt-1.5" maxLength={40} autoComplete="given-name" value={p.name} onChange={(e) => set({ name: e.target.value })} aria-invalid={!!err} aria-describedby="err" />
+              <FieldError id="err">{err}</FieldError>
+              <p className="mb-2 mt-6 font-semibold">Where do you usually work?</p>
+              <Choice label="Work style" options={(["Remote", "Hybrid", "On-site"] as const).map((v) => ({ value: v, label: v }))} value={p.workStyle} onChange={(workStyle) => set({ workStyle })} />
+            </>}
+            {step === 1 && <>
+              <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Focus areas">
+                {CAT_KEYS.map((c) => (
+                  <button key={c} type="button" aria-pressed={p.focus.includes(c)} onClick={() => set({ focus: toggle(p.focus, c) })} title={CATS[c].label}
+                    className={`flex items-center gap-3 rounded-2xl p-3 text-left font-semibold ${p.focus.includes(c) ? "bg-leaf ring-2 ring-forest" : "bg-white ring-1 ring-line hover:ring-moss"}`}>
+                    <Art name={c} size={36} />{FOCUS[c]}
+                  </button>
+                ))}
+              </div>
+              <FieldError id="err">{err}</FieldError>
+              <p className="mb-2 mt-6 font-semibold">Anything you'd like to learn? (optional)</p>
+              <div className="flex flex-wrap gap-2">{INTERESTS.map((i) => <button key={i} type="button" className="chip" aria-pressed={p.interests.includes(i)} onClick={() => set({ interests: toggle(p.interests, i) })}>{i}</button>)}</div>
+            </>}
+            {step === 2 && <>
+              <p className="mb-2 font-semibold">Longest activity you'd like suggested</p>
+              <Choice label="Longest activity" options={[5, 10, 15, 30].map((v) => ({ value: v, label: `${v} minutes` }))} value={p.minutes} onChange={(minutes) => set({ minutes })} />
+              <div className="mt-5 divide-y divide-line">
+                <Toggle label="Seated or low-impact versions" hint="Only suggest activities that have one." checked={p.seated} onChange={(seated) => set({ seated })} />
+                <Toggle label="Keep me indoors" hint="Outdoor activities show their indoor version." checked={p.indoorOnly} onChange={(indoorOnly) => set({ indoorOnly })} />
+              </div>
+            </>}
+            {step === 3 && <>
+              <ul className="space-y-2.5">
+                {["Everything you enter is saved only in this browser. There is no account and no server copy yet.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Everything is voluntary. Skipping never costs you points."].map((t) => (
+                  <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-moss" />{t}</li>
+                ))}
+              </ul>
+              <div className="mt-5 rounded-2xl bg-sand px-4">
+                <Toggle label="Add sample history" hint="Fills the last five weeks with example activity so the charts have something to show. You can remove it in one click." checked={sample} onChange={setSample} />
+              </div>
+            </>}
+          </div>
+          <div className="mt-7 flex gap-3">
+            {step > 0 && <button type="button" className="btn btn-text" onClick={() => { setErr(""); setStep(step - 1); }}>Back</button>}
+            <button className="btn btn-main px-7">{step < 3 ? "Continue" : "Open my dashboard"}</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  );
+}

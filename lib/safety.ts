@@ -1,0 +1,4 @@
+/** Checked on this device whenever someone writes free text that the app replies to. Nothing is sent anywhere. */
+const CRISIS = /\b(suicid\w*|kill(ing)? myself|end(ing)? (my life|it all)|don'?t want to (be here|live|exist)|want to die|better off dead|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|can'?t go on|no reason to live)\b/i;
+export const crisis = (t: string) => CRISIS.test(t.replace(/[’‘]/g, "'"));
+export const CRISIS_REPLY = "I'm really glad you wrote that down, and I'm sorry it's this hard. This app can't give you the support you deserve right now, but a person can.\n\nIf you might act on these thoughts or feel unsafe, please call your local emergency number now. You can also talk to someone free of charge through findahelpline.com, which lists crisis lines by country.\n\nIs there someone near you who could be with you while you make contact?";
