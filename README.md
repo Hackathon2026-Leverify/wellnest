@@ -32,7 +32,7 @@ Hosts such as Netlify don't keep files, so accounts go in Postgres there. Set th
 
 - `DATABASE_URL`: the Supabase transaction pooler connection string
 - `DATABASE_CA`: the contents of the certificate downloaded from Supabase's SSL settings
-- `ALLOWED_EMAIL_DOMAINS` and, if needed, `ALLOWED_EMAILS`. Sign-up stays closed until one is set
+- `ALLOWED_EMAIL_DOMAINS` and `ALLOWED_EMAILS` are optional. Anyone can sign up until one is set
 
 The tables are created on first use, in a schema named `wellnest`. To make someone an admin there, run this in the Supabase SQL editor: `UPDATE wellnest.users SET role = 'admin' WHERE email = 'their@email.com';`
 
