@@ -15,6 +15,8 @@ import { useToday } from "./shell";
 import { PageHead } from "./ui";
 
 const DOWN = "The leaderboard can't be reached right now. Try again in a minute.";
+/** Matches pointsFor in lib/activities.ts. */
+const ABOUT_XP = "XP means experience points. Each activity you finish earns 10 to 20, and longer ones earn more.";
 const day = (d: string) => fmtDay(d, { day: "numeric", month: "short" });
 const num = (n: number) => n.toLocaleString("en-GB");
 const nth = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
@@ -29,6 +31,7 @@ function Place({ place, small = false }: { place: number | null; small?: boolean
 export function LeaderPanel({ top }: { top: Top | "down" }) {
   const s = useApp();
   const today = useToday();
+  const [about, setAbout] = useState(false);
   const head = <div className="flex shrink-0 items-center justify-between gap-2"><h2 id="lb">Leaderboard</h2><Link href="/leaderboard" className="btn btn-text -mr-3">Details<ArrowRight size={16} aria-hidden="true" /></Link></div>;
   if (top === "down") return <section className="card" aria-labelledby="lb">{head}<p className="mt-1">{DOWN}</p></section>;
   const { rows, me, ahead, tied, recent, cheered, more } = top;
@@ -43,7 +46,9 @@ export function LeaderPanel({ top }: { top: Top | "down" }) {
   return (
     <section className="card @container flex min-h-0 flex-col" aria-labelledby="lb">
       {head}
-      <p className="shrink-0 text-sm text-muted"><strong className="text-ink">{line}</strong>{hasSample(s) && " Sample history isn't counted."}</p>
+      <p className="shrink-0 text-sm text-muted"><strong className="text-ink">{line}</strong>{hasSample(s) && " Sample history isn't counted."}{" "}
+        <button className="whitespace-nowrap font-semibold text-primary underline underline-offset-4" aria-expanded={about} aria-controls="xp" onClick={() => setAbout(!about)}>What's XP?</button></p>
+      <p id="xp" hidden={!about} className="mt-2 shrink-0 rounded-ctl bg-info px-3 py-2.5 text-sm">{ABOUT_XP}</p>
       <div className="mt-3 flex min-h-0 flex-col gap-3 @xl:grid @xl:grid-cols-2 @xl:items-start">
         {best && (
           <div className="shrink-0 rounded-ctl bg-note p-3">
@@ -105,7 +110,7 @@ export function LeaderboardPage({ board }: { board: Leaderboard }) {
   const shown = all || find.trim() ? found : found.filter((r, i) => i < FIRST || r.me);
   return (
     <>
-      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by the XP they've earned. Colleagues see your name, level, XP, achievements, active weeks, and this week's activity count and areas. Mental Wellness is never named.</PageHead>
+      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by the XP they've earned. Colleagues see your name, level, XP, achievements, active weeks, and this week's activity count and areas. Mental Wellness is never named. {ABOUT_XP}</PageHead>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <section className="card" aria-labelledby="rk">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 id="rk">Standings</h2>
