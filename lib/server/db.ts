@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import type { Pool } from "pg";
 
 /**
- * Accounts and sign-ins only. Moods, journals and activity stay in each person's browser (lib/store.ts).
+ * Accounts, sign-ins and the leaderboard. Moods, journals and the activities themselves stay in each person's browser (lib/store.ts).
  * The live site uses Netlify Database (Postgres), which Netlify connects by itself. Any other Postgres works through
  * DATABASE_URL. Without either, it's a file on this computer.
  * Queries are written once, with $1, $2 for values and wn. before each table name.
@@ -27,6 +27,16 @@ const TABLES = `
     expires_at BIGINT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS wn.tries (email TEXT PRIMARY KEY, n INTEGER NOT NULL, until BIGINT NOT NULL);
+  CREATE TABLE IF NOT EXISTS wn.leaderboard_scores (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, device TEXT NOT NULL, xp INTEGER NOT NULL, PRIMARY KEY (user_id, device));
+  CREATE TABLE IF NOT EXISTS wn.leaderboard_wins (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, win TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (user_id, win));
+  CREATE TABLE IF NOT EXISTS wn.leaderboard_cheers (
+    from_user TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE,
+    to_user TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    day TEXT NOT NULL,
+    at TEXT NOT NULL,
+    PRIMARY KEY (from_user, to_user, day)
+  );
 `;
 const SIGN_INS = (id: string) => `
   CREATE TABLE IF NOT EXISTS wn.sign_ins (id ${id}, user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, at TEXT NOT NULL);

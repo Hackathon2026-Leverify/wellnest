@@ -22,7 +22,7 @@ export const emptyState = (): AppState => ({
   profile: { name: "", workStyle: "Remote", focus: [], interests: [], careerGoal: "", minutes: 15, workStart: "09:00", workEnd: "17:30", seated: false, indoorOnly: false },
   settings: { missionsPerDay: 5, hydrationTarget: 6, moodCheckins: true, digitalInsights: true, reduceMotion: false, socialMatching: false },
   ledger: [], missions: {}, postponed: {}, games: [], moods: [], journal: [], goals: [], roadmap: [], humanFirst: [],
-  redeemed: [], feedback: {}, water: {}, groups: [], challenges: [],
+  redeemed: [], feedback: {}, water: {}, groups: [], challenges: [], board: { device: "", seen: 0 },
 });
 
 let state: AppState | null = null;
@@ -170,8 +170,16 @@ export function complete(activityId: string): boolean {
       ledger: added ? [...s.ledger, { id, day, activityId: a.id, title: a.title, cat: a.cat, type: pointType(a), points: pointsFor(a), mins: a.mins }] : s.ledger,
     };
   });
-  toast(added ? `${pointsFor(a)} ${pointType(a)} points added${growthNote(state!, a.cat)}` : "Already counted today. Nice to see you do it again.");
+  toast(added ? `${pointsFor(a)} ${pointType(a)} XP added${growthNote(state!, a.cat)}` : "Already counted today. Nice to see you do it again.");
   return added;
+}
+
+/** Sets how many glasses were drunk today. The first one also completes "Refill your water". */
+export function setWater(glasses: number) {
+  const day = dayKey();
+  const more = glasses > (state?.water[day] ?? 0);
+  update((s) => ({ ...s, water: { ...s.water, [day]: Math.max(0, Math.min(20, glasses)) } }));
+  if (more && !doneToday(state!, "hydrate")) complete("hydrate");
 }
 
 export function undoComplete(activityId: string) {
@@ -179,21 +187,22 @@ export function undoComplete(activityId: string) {
   const s0 = state!;
   const entry = s0.ledger.find((l) => l.id === `${day}:${activityId}`);
   const t = totals(s0);
-  if (entry && t.earned - entry.points < t.spent) return toast("Those points are already spent on a reward, so this can't be undone.");
+  if (entry && t.earned - entry.points < t.spent) return toast("That XP is already spent on a reward, so this can't be undone.");
   update((s) => ({ ...s, ledger: s.ledger.filter((l) => l.id !== `${day}:${activityId}`), missions: { ...s.missions, [day]: (s.missions[day] ?? []).map((m) => (m.activityId === activityId ? { ...m, status: "todo" } : m)) } }));
-  toast("Undone. The points were taken back out.");
+  toast("Undone. The XP was taken back out.");
 }
 
 /* Missions */
 export function ensureMissions(day: string) {
   if (state?.onboarded && !state.missions[day]) update((s) => (s.missions[day] ? s : { ...s, missions: { ...s.missions, [day]: buildMissions(s, day) } }));
 }
+/** Swaps everything not started or done for different suggestions. */
 export const rebuildMissions = () =>
   update((s) => {
     const day = dayKey();
     const kept = (s.missions[day] ?? []).filter((m) => m.status === "done" || m.status === "active");
-    const taken = new Set([...kept.map((m) => m.activityId), ...s.ledger.filter((l) => l.day === day).map((l) => l.activityId)]);
-    const fresh = buildMissions({ ...s, settings: { ...s.settings, missionsPerDay: 12 } }, day).filter((m) => !taken.has(m.activityId));
+    const taken = new Set([...(s.missions[day] ?? []).map((m) => m.activityId), ...s.ledger.filter((l) => l.day === day).map((l) => l.activityId)]);
+    const fresh = buildMissions(s, day, 24).filter((m) => !taken.has(m.activityId));
     return { ...s, missions: { ...s.missions, [day]: [...kept, ...fresh].slice(0, Math.max(s.settings.missionsPerDay, kept.length)) } };
   });
 export const setMission = (activityId: string, status: Mission["status"]) =>
@@ -258,6 +267,7 @@ export function redeem(rewardId: string, title: string, cost: number) {
     ok = totals(s).balance >= cost;
     return ok ? { ...s, redeemed: [...s.redeemed, { id: uid(), rewardId, title, cost, day: dayKey() }] } : s;
   });
-  toast(ok ? `${title} is yours. Enjoy it.` : "Not enough points for that yet.");
+  toast(ok ? `${title} is yours. Enjoy it.` : "Not enough XP for that yet.");
 }
+export const setBoard = (b: Partial<AppState["board"]>) => update((s) => ({ ...s, board: { ...s.board, ...b } }));
 export const deleteEverything = () => update(() => emptyState());

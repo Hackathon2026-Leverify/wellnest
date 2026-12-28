@@ -27,7 +27,7 @@ export default function Progress() {
     const inRange = s.ledger.filter((l) => periods.some((p) => p.has(l.day)));
     return { rows, from: periods[0].tip, inRange };
   }, [s.ledger, range, metric, today]);
-  const unit = { n: "activities", mins: "minutes", points: "points" }[metric];
+  const unit = { n: "activities", mins: "minutes", points: "XP" }[metric];
   const cats = CAT_KEYS.map((c) => ({ label: CATS[c].short, value: inRange.filter((l) => l.cat === c).reduce((n, l) => n + l.mins, 0) })).sort((a, b) => b.value - a.value);
   const skills = s.games.filter((g) => g.skill === skill).slice(-12);
   const moods = [...s.moods].sort((a, b) => a.day.localeCompare(b.day)).slice(-21);
@@ -36,7 +36,7 @@ export default function Progress() {
       <PageHead title="My Progress">What you've chosen to do over time. Only you can see this page.</PageHead>
       <div className="mb-5 flex flex-wrap gap-x-8 gap-y-3">
         <Choice label="Period" options={[{ value: "day", label: "Daily" }, { value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }]} value={range} onChange={(v) => setRange(v as Range)} />
-        <Choice label="Measure" options={[{ value: "n", label: "Activities" }, { value: "mins", label: "Minutes" }, { value: "points", label: "Points" }]} value={metric} onChange={(v) => setMetric(v as typeof metric)} />
+        <Choice label="Measure" options={[{ value: "n", label: "Activities" }, { value: "mins", label: "Minutes" }, { value: "points", label: "XP" }]} value={metric} onChange={(v) => setMetric(v as typeof metric)} />
       </div>
       <section className="card" aria-labelledby="c1"><h2 id="c1">{range === "day" ? "Last 14 days" : range === "week" ? "Last 6 weeks" : "Last 4 months"}</h2><p className="mb-4 mt-1 text-muted">Completed {unit} by {range}.</p>
         {inRange.length ? <Columns rows={rows} unit={unit} height={220} /> : <Empty>Complete an activity and this chart will start to fill in.</Empty>}</section>

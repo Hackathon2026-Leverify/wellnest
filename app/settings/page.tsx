@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { SignOut, useUser } from "@/components/auth";
 import { Choice, FieldError, Modal, PageHead, Toggle } from "@/components/ui";
 import { CAT_KEYS, CATS } from "@/lib/activities";
+import { resetScore } from "@/lib/leaderboard-actions";
 import { clearSample, deleteEverything, hasSample, setProfile, setSettings, toast, update, useApp } from "@/lib/store";
 
 /** Set only for the hosted preview, where downloads are blocked. */
@@ -76,14 +78,15 @@ export default function SettingsPage() {
           <Toggle label="Mood check-ins" hint="Turning this off hides them. Past check-ins stay until you delete them." checked={s.settings.moodCheckins} onChange={(moodCheckins) => setSettings({ moodCheckins })} />
           <Toggle label="Digital patterns" hint="Shows a simulated example on your dashboard. No real monitoring exists in this version." checked={s.settings.digitalInsights} onChange={(digitalInsights) => setSettings({ digitalInsights })} />
           <Toggle label="Coffee matching" hint="Off unless you choose it." checked={s.settings.socialMatching} onChange={(socialMatching) => setSettings({ socialMatching })} />
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">Leaderboard</p><p className="text-muted">Everyone with an account is on it. Colleagues see your name, level, XP, achievements and longest run of active weeks.</p></div><Link href="/leaderboard" className="btn btn-soft">Open leaderboard</Link></div>
         </div></section>
       <section className="card mt-5" aria-labelledby="ac"><h2 id="ac">Account</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="min-w-0 break-words"><strong>{user?.name}</strong><br /><span className="text-muted">{user?.email}{user?.role === "admin" && ", admin"}</span></p><SignOut /></div>
         <p className="mt-3 text-muted">Your admin can see your name, email and when you sign in.</p></section>
-      <section className="card mt-5" aria-labelledby="dt"><h2 id="dt">Your data</h2><p className="mt-1 max-w-2xl">Your moods, journal and activity are stored in this browser, unencrypted, so anyone using this browser profile could open them. Only your account details and sign-in times are kept on the DeskBloom server.</p>
+      <section className="card mt-5" aria-labelledby="dt"><h2 id="dt">Your data</h2><p className="mt-1 max-w-2xl">Your moods, journal and the activities you do are stored in this browser, unencrypted, so anyone using this browser profile could open them. The DeskBloom server keeps your account details, sign-in times and what the leaderboard needs: your XP, achievements, longest run of active weeks and cheers.</p>
         <div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-soft" onClick={exportData}>{PREVIEW ? "Copy my data" : "Export my data"}</button>{hasSample(s) && <button className="btn btn-soft" onClick={clearSample}>Remove sample history</button>}<button className="btn btn-danger" onClick={() => setAsk("private")}>Delete moods and journal</button><button className="btn btn-danger" onClick={() => setAsk("all")}>Delete everything</button></div></section>
-      {ask && <Modal title={ask === "all" ? "Delete everything?" : "Delete moods and journal?"} onClose={() => setAsk(null)}><p className="mt-3">{ask === "all" ? "This removes your profile, points, notes and history from this browser, and takes you back to the start. Your account stays. It can't be undone." : "This removes every mood check-in, journal entry, gratitude list and field note. Your points stay. It can't be undone."}</p>
-        <div className="mt-5 flex gap-2"><button className="btn btn-danger" onClick={() => { if (ask === "all") deleteEverything(); else { update((x) => ({ ...x, moods: [], journal: [] })); toast("Moods and journal deleted."); } setAsk(null); }}>{ask === "all" ? "Delete everything" : "Delete them"}</button><button className="btn btn-text" onClick={() => setAsk(null)}>Keep my data</button></div></Modal>}
+      {ask && <Modal title={ask === "all" ? "Delete everything?" : "Delete moods and journal?"} onClose={() => setAsk(null)}><p className="mt-3">{ask === "all" ? "This removes your profile, XP, notes and history from this browser, and takes you back to the start. It also clears your XP, achievements and cheers from the leaderboard. Your account stays, and your name stays listed. It can't be undone." : "This removes every mood check-in, journal entry, gratitude list and field note. Your XP stays. It can't be undone."}</p>
+        <div className="mt-5 flex gap-2"><button className="btn btn-danger" onClick={() => { if (ask === "all") { void resetScore().catch(() => "down").then((r) => r === "down" && toast("Your leaderboard XP couldn't be cleared. Use Delete everything again later.")); deleteEverything(); } else { update((x) => ({ ...x, moods: [], journal: [] })); toast("Moods and journal deleted."); } setAsk(null); }}>{ask === "all" ? "Delete everything" : "Delete them"}</button><button className="btn btn-text" onClick={() => setAsk(null)}>Keep my data</button></div></Modal>}
     </>
   );
 }

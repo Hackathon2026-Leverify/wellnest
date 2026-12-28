@@ -1,12 +1,18 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Users, Waves } from "lucide-react";
+import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Trophy, Users, Waves } from "lucide-react";
+import { checklist } from "@/lib/checklist";
 import { dayKey } from "@/lib/dates";
-import { clearSample, ensureMissions, hasSample, openStore, storageWorks, totals, useStore, useToasts } from "@/lib/store";
+import { scoreOf } from "@/lib/leaderboard";
+import { syncScore } from "@/lib/leaderboard-actions";
+import { levelOf } from "@/lib/rewards";
+import { clearSample, ensureMissions, hasSample, openStore, setBoard, storageWorks, totals, uid, useStore, useToasts } from "@/lib/store";
 import type { User } from "@/lib/types";
+import { useStart } from "./activity";
 import { SignOut, UserProvider, useUser } from "./auth";
+import { Checklist } from "./checklist";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
@@ -16,7 +22,7 @@ const NAV = [
     { href: "/physical", label: "Physical Wellness", icon: Footprints }, { href: "/mental", label: "Mental Wellness", icon: Waves }, { href: "/brain", label: "Brain Gym", icon: Brain },
     { href: "/nature", label: "Nature Passport", icon: TreePine }, { href: "/connection", label: "Human Connection", icon: Users }, { href: "/development", label: "Personal Development", icon: BookOpen },
   ],
-  [{ href: "/rewards", label: "Rewards & Achievements", icon: Award }, { href: "/progress", label: "My Progress", icon: ChartColumn }, { href: "/settings", label: "Settings", icon: Settings }],
+  [{ href: "/rewards", label: "Rewards & Achievements", icon: Award }, { href: "/leaderboard", label: "Leaderboard", icon: Trophy }, { href: "/progress", label: "My Progress", icon: ChartColumn }, { href: "/settings", label: "Settings", icon: Settings }],
 ];
 
 const ADMIN_NAV = [{ href: "/admin", label: "Participants", icon: ShieldCheck }];
@@ -28,18 +34,19 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
   </span>
 );
 
-function NavList({ path, onGo }: { path: string; onGo?: () => void }) {
+function NavList({ path, cheers, onGo }: { path: string; cheers: number; onGo?: () => void }) {
   const groups = useUser()?.role === "admin" ? [...NAV, ADMIN_NAV] : NAV;
   return (
-    <nav aria-label="Main" className="space-y-4">
+    <nav aria-label="Main" className="space-y-4 lg:space-y-2">
       {groups.map((group, i) => (
-        <ul key={i} className="space-y-0.5">
+        <ul key={i} className="space-y-0.5 lg:space-y-0">
           {group.map(({ href, label, icon: Icon }) => {
             const on = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <li key={href}>
-                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-ctl px-3.5 ${on ? "bg-primary font-semibold text-white" : "hover:bg-line"}`}>
-                  <Icon size={19} strokeWidth={1.9} aria-hidden="true" />{label}
+                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-ctl px-3 lg:min-h-9 ${on ? "bg-tint-mid font-semibold text-primary-deep" : "text-muted hover:bg-tint-soft hover:text-ink"}`}>
+                  <Icon size={20} strokeWidth={on ? 2.2 : 1.8} className={`shrink-0 ${on ? "text-primary" : ""}`} aria-hidden="true" />{label}
+                  {href === "/leaderboard" && cheers > 0 && <span className="ml-auto min-w-6 rounded-full bg-highlight px-1.5 text-center text-sm font-semibold text-ink">{cheers}<span className="sr-only"> new {cheers === 1 ? "cheer" : "cheers"}</span></span>}
                 </Link>
               </li>
             );
@@ -62,6 +69,10 @@ export function useToday() {
   return d;
 }
 
+const SHORT = "(max-height: 800px)";
+/** On a short screen the checklist shows fewer items, leaving room for the menu. */
+const useShort = () => useSyncExternalStore((l) => { const m = matchMedia(SHORT); m.addEventListener("change", l); return () => m.removeEventListener("change", l); }, () => matchMedia(SHORT).matches, () => false);
+
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   if (typeof window !== "undefined") openStore(user.id); // Before the first read, so nobody sees another account's data.
   const s = useStore();
@@ -69,10 +80,25 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const today = useToday();
   const toasts = useToasts();
   const [menu, setMenu] = useState(false);
+  const [todo, setTodo] = useState(false);
+  const { start, player } = useStart();
+  const short = useShort();
   const ready = !!s?.onboarded;
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   useEffect(() => { document.documentElement.classList.toggle("calm", !!s?.settings.reduceMotion); }, [s?.settings.reduceMotion]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
+
+  // Keep the leaderboard up to date with this browser, and hear about new cheers.
+  const [got, setGot] = useState(0);
+  const device = s?.board.device;
+  const score = s?.onboarded ? JSON.stringify(scoreOf(s)) : null;
+  useEffect(() => {
+    if (!score) return;
+    if (!device) return setBoard({ device: uid() });
+    const { xp, wins } = JSON.parse(score) as ReturnType<typeof scoreOf>;
+    syncScore(device, xp, wins).then((n) => n !== null && setGot(n), () => {});
+  }, [score, device]);
+  const cheers = Math.max(0, got - (s?.board.seen ?? 0));
 
   const live = (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-8">
@@ -89,25 +115,32 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   );
   if (!s.onboarded) return <UserProvider value={user}><Onboarding />{live}</UserProvider>;
 
+  const tasks = checklist(s, today);
+  const left = tasks.filter((t) => !t.done).length;
   const tabs = [NAV[0][0], NAV[0][1], NAV[1][0], NAV[1][2]];
-  const short: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
+  const names: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
   return (
     <UserProvider value={user}>
-    <div className="lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[276px_minmax(0,1fr)]">
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto px-4 py-6 lg:flex">
-        <Link href="/" className="mb-7 px-2"><Logo /></Link>
-        <NavList path={path} />
-        <p className="mt-auto px-3.5 pt-6 text-muted"><strong className="font-display text-2xl text-primary tabular-nums">{totals(s).balance}</strong> LifePoints</p>
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pl-3.5 pt-3">
-          <p className="min-w-0"><span className="block truncate font-semibold">{user.name}</span><span className="block truncate text-sm text-muted">{user.role === "admin" ? "Admin" : user.email}</span></p>
-          <SignOut className="btn btn-text shrink-0" />
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white px-4 py-5 lg:flex">
+        <Link href="/" className="mb-5 px-2"><Logo /></Link>
+        {/* Only the menu scrolls on a short screen, so the checklist is always in view. */}
+        <div className="-mx-1 min-h-32 flex-1 overflow-y-auto px-1 pb-2 [scrollbar-width:thin]"><NavList path={path} cheers={cheers} /></div>
+        <section aria-labelledby="todo" className="max-h-[55dvh] shrink-0 overflow-y-auto rounded-card [scrollbar-width:thin] border border-line bg-page p-2">
+          <h2 id="todo" className="flex items-baseline justify-between px-2 pt-1 !text-base">Still to do today<span className="font-sans text-sm font-normal text-muted">{left} left</span></h2>
+          <Checklist tasks={tasks} max={short ? 2 : 4} onStart={start} />
+        </section>
+        <div className="mt-3 flex items-center gap-3 border-t border-line pl-1 pt-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-tint font-bold text-primary-deep" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
+          <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block text-sm text-muted">{levelOf(totals(s).earned).name}, <strong className="font-semibold text-primary tabular-nums">{totals(s).earned} XP</strong></span></p>
+          <SignOut icon className="btn btn-text w-11 shrink-0 !px-0" />
         </div>
       </aside>
       <div>
         <header className="flex items-center justify-between px-4 pt-4 lg:hidden">
           <Link href="/"><Logo /></Link>
-          <span className="font-semibold text-primary tabular-nums">{totals(s).balance} points</span>
+          <button onClick={() => setTodo(true)} aria-label={`Still to do today: ${left} left`} className="btn btn-soft tabular-nums"><ListChecks size={18} aria-hidden="true" />{left} left</button>
         </header>
         <main id="main" tabIndex={-1} className="mx-auto max-w-[1160px] px-4 pb-32 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
           {!storageWorks() && <p role="alert" className="mb-5 rounded-card bg-note p-4"><strong>This browser isn't saving your data.</strong> You can use everything, but it will be gone when you close the page. Private windows often cause this.</p>}
@@ -123,11 +156,13 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
       <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         {tabs.map(({ href, icon: Icon }) => {
           const on = href === "/" ? path === "/" : path.startsWith(href);
-          return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm ${on ? "font-bold text-primary" : "text-muted"}`}><Icon size={22} strokeWidth={on ? 2.400 : 1.800} aria-hidden="true" />{short[href]}</Link>;
+          return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-primary" : "text-muted"}`}><Icon size={22} strokeWidth={on ? 2.400 : 1.800} aria-hidden="true" />{names[href]}</Link>;
         })}
-        <button onClick={() => setMenu(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 text-sm text-muted"><Menu size={22} aria-hidden="true" />More</button>
+        <button onClick={() => setMenu(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted"><Menu size={22} aria-hidden="true" />More</button>
       </nav>
-      {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} onGo={() => setMenu(false)} /></div></Modal>}
+      {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} cheers={cheers} onGo={() => setMenu(false)} /></div></Modal>}
+      {todo && <Modal title="Still to do today" onClose={() => setTodo(false)}><div className="-mx-2 mt-3"><Checklist tasks={tasks} onStart={start} onGo={() => setTodo(false)} /></div></Modal>}
+      {player}
       {live}
     </div>
     </UserProvider>

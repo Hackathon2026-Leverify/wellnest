@@ -1,68 +1,70 @@
 @import "tailwindcss";
 
-/* Warm Sunrise: the app's colours, named by what they do. Change the theme here. The garden has its own in garden.css. */
+/* Berry, with soft lavender and pastel yellow. Colours are named by what they do. Change the theme here. The garden has its own in garden.css. */
 @theme {
-  --color-page: #fff8f2;
-  --color-line: #f5ddd0;
-  --color-edge: #a37a72; /* Outlines of inputs and empty checkboxes, which need 3:1. */
-  --color-primary: #a52f67; /* Berry: large panels, headings, the current page. */
-  --color-primary-deep: #7d2350;
-  --color-secondary: #c23c5c; /* Rose: main buttons and progress. */
-  --color-secondary-deep: #a62f4c;
-  --color-tint: #f7a98f;
-  --color-tint-mid: #ffd9cd;
-  --color-tint-soft: #ffeee7;
-  --color-info: #ece4fc;
-  --color-note: #ffe8ae;
-  --color-highlight: #ffd166; /* Streaks, earned badges and the chosen option on berry. Carries ink text. */
-  --color-violet: #8a63d2;
-  --color-violet-tint: #c4aeee;
-  --color-wood: #d2541b;
+  --color-page: #faf7fb;
+  --color-line: #ebe3ec;
+  --color-edge: #8f7a8c; /* Outlines of inputs and empty checkboxes, which need 3:1. */
+  --color-primary: #a52f67; /* Berry: main buttons, large panels, the current page. */
+  --color-primary-deep: #7c2150;
+  --color-secondary: #b93a78; /* Progress and wellbeing figures. */
+    --color-tint: #eeb3cd;
+  --color-tint-mid: #f7deea;
+  --color-tint-soft: #fcf2f7;
+  --color-info: #f0ebfb;
+  --color-note: #fdf2d0;
+  --color-highlight: #f7cf6b; /* Streaks, earned badges and the chosen option on berry. Carries ink text. */
+  --color-violet: #7f62c9;
+  --color-violet-tint: #d2c6f0;
+  --color-wood: #c6733f;
   --color-glow: #ff5a36; /* Where a stretch is felt. */
   --color-alert: #9c2f1c;
-  --color-ink: #33202a;
-  --color-muted: #6c5560;
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-display: "Gabarito Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
-  --radius-card: 16px;
-  --radius-ctl: 10px;
+  --color-ink: #2b1f2b;
+  --color-muted: #685a69;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(66 24 52 / 0.04), 0 8px 24px -12px rgb(66 24 52 / 0.12);
+  --radius-card: 18px;
+  --radius-ctl: 12px;
 }
 
 @layer base {
   html { background: var(--color-page); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
-  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; font-weight: 600; text-wrap: balance; color: var(--color-primary); }
+  body { font-family: var(--font-sans); font-size: .9375rem; line-height: 1.55; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; font-weight: 650; letter-spacing: -.018em; text-wrap: balance; color: var(--color-ink); }
+  .font-display { letter-spacing: -.018em; }
   .bg-primary :is(h1, h2, h3) { color: inherit; }
-  h1 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem); }
-  h2 { font-size: 1.4rem; }
-  h3 { font-size: 1.1rem; }
+  h1 { font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.15rem); }
+  h2 { font-size: 1.2rem; }
+  h3 { font-size: 1rem; }
   button, summary, label[for], select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
   dialog { margin: auto; color: inherit; }
-  dialog::backdrop { background: rgb(51 32 42 / 0.5); }
+  dialog::backdrop { background: rgb(43 31 43 / 0.5); }
 }
 
 @layer components {
   .card { background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 1.35rem; }
+  .card, .rounded-card.border.bg-white { box-shadow: var(--shadow-card); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .5rem 1.05rem; border-radius: var(--radius-ctl); font-weight: 600; line-height: 1.2; transition: background-color .15s, color .15s; }
   .btn:focus-visible, .chip:focus-visible { border-radius: var(--radius-ctl); }
   .bg-primary :focus-visible { outline-color: #fff; }
   .btn.bg-white { box-shadow: inset 0 0 0 1.5px var(--color-line); }
-  .btn-main { background: var(--color-secondary); color: #fff; }
-  .btn-main:hover { background: var(--color-secondary-deep); }
+  .btn-main { background: var(--color-primary); color: #fff; }
+  .btn-main:hover { background: var(--color-primary-deep); }
   .bg-primary .btn-main { background: var(--color-highlight); color: var(--color-ink); }
   .bg-primary .btn-main:hover { background: var(--color-note); }
-  .bg-primary .bg-white .btn-main { background: var(--color-secondary); color: #fff; }
-  .bg-primary .bg-white .btn-main:hover { background: var(--color-secondary-deep); }
+  .bg-primary .bg-white .btn-main { background: var(--color-primary); color: #fff; }
+  .bg-primary .bg-white .btn-main:hover { background: var(--color-primary-deep); }
   .btn-main:disabled { background: var(--color-line); color: var(--color-muted); }
   .btn-solid { background: var(--color-primary); color: #fff; }
   .btn-solid:hover { background: var(--color-primary-deep); }
-  .btn-soft { background: var(--color-tint-soft); color: var(--color-primary-deep); box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
-  .btn-soft:hover { background: var(--color-tint-mid); }
+  .btn-soft { background: #fff; color: var(--color-primary-deep); box-shadow: inset 0 0 0 1.5px var(--color-tint); }
+  .btn-soft:hover { background: var(--color-tint-soft); }
   .btn-soft:disabled { background: var(--color-page); color: var(--color-muted); box-shadow: inset 0 0 0 1.5px var(--color-line); }
   .btn-text { color: var(--color-primary-deep); padding-inline: .7rem; }
-  .btn-text:hover { background: var(--color-tint-mid); }
+  .btn-text:hover { background: var(--color-tint-soft); }
   .btn-danger { background: var(--color-tint-soft); color: var(--color-alert); box-shadow: inset 0 0 0 1.5px var(--color-alert); }
   .btn-danger:hover { background: var(--color-tint-mid); }
   .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem 1rem; border-radius: var(--radius-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); font-weight: 500; }

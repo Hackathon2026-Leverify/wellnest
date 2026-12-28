@@ -37,3 +37,14 @@ export function badges(s: AppState) {
     { name: "Deep roots", how: "Finish 5 roadmap steps", art: "development", now: s.roadmap.length, goal: 5 },
   ];
 }
+
+/** "a sprout", "an old oak" */
+export const aLevel = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name.toLowerCase()}`;
+
+/** The achievement level that total XP has reached, and how far it is to the next one. Spending never lowers it. */
+export function levelOf(earned: number) {
+  const index = LEVELS.findLastIndex(([at]) => earned >= at);
+  const [from, name] = LEVELS[index];
+  const next = LEVELS[index + 1];
+  return { index, name, from, next: next ? { at: next[0], name: next[1], left: next[0] - earned } : null, part: next ? (earned - from) / (next[0] - from) : 1 };
+}

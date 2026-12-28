@@ -22,7 +22,7 @@ function Mood() {
   return (
     <section className="card" aria-labelledby="md">
       <h2 id="md">How are you, honestly?</h2>
-      <p className="mt-1 text-muted">Optional, and worth no points. It's only for you.</p>
+      <p className="mt-1 text-muted">Optional, and worth no XP. It's only for you.</p>
       <div className="mt-4 grid grid-cols-5 gap-1.5" role="group" aria-label="Mood">
         {MOODS.map((m, i) => (
           <button key={m} aria-pressed={mine?.mood === i + 1} onClick={() => log(i + 1)} className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-card text-sm font-semibold ${mine?.mood === i + 1 ? "bg-primary text-white" : "bg-tint-soft hover:bg-tint-mid"}`}>

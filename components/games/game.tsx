@@ -46,7 +46,7 @@ export function Game({ id }: { id: GameId }) {
             {level < 3 && <button className="btn btn-main" onClick={() => again((level + 1) as Level)}>Try level {level + 1}</button>}
             <Link href="/brain" className="btn text-white underline underline-offset-4">Back to Brain Gym</Link>
           </div>
-          <p className="mt-5 text-tint-soft">{g.scoring} Points count once a day, so there's no need to keep playing.</p>
+          <p className="mt-5 text-tint-soft">{g.scoring} XP counts once a day, so there's no need to keep playing.</p>
         </section>
       ) : <Play key={`${id}-${level}-${round}`} level={level} onFinish={finish} />}
     </>

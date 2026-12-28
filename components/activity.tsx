@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, Pause, Play, ThumbsDown, ThumbsUp } from "lucide-react";
-import { ACTIVITIES, CATS, pointsFor, pointType } from "@/lib/activities";
+import { ACTIVITIES, CATS, pointsFor } from "@/lib/activities";
 import { addMission, complete, doneToday, setFeedback, setMission, undoComplete, useApp } from "@/lib/store";
 import { dayKey } from "@/lib/dates";
 import type { Activity, Category } from "@/lib/types";
@@ -63,7 +63,7 @@ export function Player({ a, onClose }: { a: Activity; onClose: () => void }) {
 }
 
 export const Facts = ({ a }: { a: Activity }) => (
-  <p className="text-muted">{a.mins} min, {a.difficulty.toLowerCase()}, {pointsFor(a)} {pointType(a)} points</p>
+  <p className="text-muted">{a.mins} min, {a.difficulty.toLowerCase()}, <span className="font-semibold text-primary">{pointsFor(a)} XP</span></p>
 );
 
 export const Evidence = ({ a }: { a: Activity }) => (

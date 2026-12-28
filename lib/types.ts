@@ -105,4 +105,6 @@ export interface AppState {
   water: Record<string, number>;
   groups: string[];
   challenges: string[];
+  /** For the leaderboard: a random name for this browser, and how many cheers have been seen. */
+  board: { device: string; seen: number };
 }

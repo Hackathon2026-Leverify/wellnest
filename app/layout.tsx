@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/gabarito";
-import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import { AuthScreen } from "@/components/auth";
 import { Shell } from "@/components/shell";

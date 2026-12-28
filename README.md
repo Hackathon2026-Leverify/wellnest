@@ -20,6 +20,12 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 | Wellbeing data saved in this browser, separately for each account | |
 | Animated guidance for every physical activity | |
 | A garden on the Rewards page that blooms from completed activities | |
+| A leaderboard of everyone with an account, with cheers between colleagues | |
+
+## Missions and the checklist
+
+- An activity suggested on two or more of the last 14 days and left undone moves to the top of the day, up to half of the missions. Doing it once starts its count again. Skipping, postponing and days away do not count as misses, and a thumbs down stops it.
+- The sidebar checklist (a button at the top on phones) shows water, a walk and the missions still to do. It is worked out from what is already saved.
 
 ## The garden
 
@@ -29,9 +35,20 @@ It sits on the Rewards & Achievements page. The rules are in `lib/garden.ts` and
 - Each activity counts once a day, like points. Nothing wilts or expires.
 - It is worked out from the activity history, so nothing extra is saved.
 
+## The leaderboard
+
+Everyone with an account is on it, ranked by XP. The first five are on the home page and the full list is at `/leaderboard`.
+
+- It shows a name, level, XP, achievements and longest run of active weeks. `lib/leaderboard.ts` lists everything that can be sent, and the server refuses any other achievement.
+- It never holds moods, notes, or which activities someone did or missed. Sample history isn't counted.
+- The same XP shares a place. People without XP are listed last, with no place.
+- Activity is saved per browser, so for someone who uses two, the higher XP counts.
+- Cheers are chosen from a fixed list, one per colleague per day. Only the person who gets a cheer can see it.
+- XP is worked out in each person's browser, from activities they tick off themselves. Treat it as encouragement and not as proof.
+
 ## Accounts
 
-Accounts and sign-in times are kept in `data/wellnest.db`, which Git ignores. Passwords are hashed. Moods, journals and activity never leave the browser.
+Accounts and sign-in times are kept in `data/wellnest.db`, which Git ignores. Passwords are hashed. Moods, journals and the list of activities never leave the browser. The leaderboard's XP totals, achievements and cheers are kept there too.
 
 To limit who can create an account, set `ALLOWED_EMAIL_DOMAINS` (for example `company.com,partner.org`). `ALLOWED_EMAILS` adds single addresses. This checks the address as typed and does not confirm the person owns it.
 
@@ -56,13 +73,13 @@ To make someone an admin, have them create an account first, then run `node scri
 
 ## Where things are
 
-- `lib/server/`: accounts, passwords and sessions (server only)
+- `lib/server/`: accounts, passwords, sessions and the leaderboard (server only)
 - `lib/auth-actions.ts`, `components/auth.tsx`: sign-in forms
 
 - `lib/activities.ts`: every activity, with sources
 - `lib/moves.ts`: the animated movements, step by step
 - `lib/store.ts`: all state, saving and points. Replace `load` and `save` to move to Supabase
-- `lib/recommend.ts`: how missions are chosen
+- `lib/recommend.ts`, `lib/checklist.ts`: how missions are chosen and ordered, and what the checklist shows
 - `lib/rewards.ts`, `lib/brain.ts`, `lib/roadmaps.ts`: rewards, game content, learning content
 - `app/`: one folder per page
 - `components/`: shared interface and games

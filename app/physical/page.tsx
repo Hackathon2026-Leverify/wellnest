@@ -5,17 +5,13 @@ import { MoveWithMe } from "@/components/guided";
 import { useToday } from "@/components/shell";
 import { PageHead } from "@/components/ui";
 import { getActivity } from "@/lib/activities";
-import { complete, doneToday, setSettings, update, useApp } from "@/lib/store";
+import { setSettings, setWater, useApp } from "@/lib/store";
 
 function Water() {
   const s = useApp();
   const today = useToday();
   const n = s.water[today] ?? 0;
   const goal = s.settings.hydrationTarget;
-  const set = (v: number) => {
-    update((x) => ({ ...x, water: { ...x.water, [today]: Math.max(0, Math.min(20, v)) } }));
-    if (v > n && !doneToday(s, "hydrate")) complete("hydrate");
-  };
   const fill = Math.min(1, n / goal);
   return (
     <section className="grid items-center gap-6 rounded-card bg-info p-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:p-7" aria-labelledby="wt">
@@ -28,8 +24,8 @@ function Water() {
         <h2 id="wt">Water today</h2>
         <p className="mt-1 text-lg" aria-live="polite">{n} {n === 1 ? "glass" : "glasses"} so far. Your own target is {goal}.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button className="btn btn-main" onClick={() => set(n + 1)}><Plus size={18} />Add a glass</button>
-          <button className="btn bg-white" disabled={!n} onClick={() => set(n - 1)}><Minus size={18} />Remove one</button>
+          <button className="btn btn-main" onClick={() => setWater(n + 1)}><Plus size={18} />Add a glass</button>
+          <button className="btn bg-white" disabled={!n} onClick={() => setWater(n - 1)}><Minus size={18} />Remove one</button>
           <label className="ml-1 flex items-center gap-2" htmlFor="wtt">Target
             <select id="wtt" className="field !w-auto" value={goal} onChange={(e) => setSettings({ hydrationTarget: +e.target.value })}>{[3, 4, 5, 6, 7, 8, 9, 10].map((v) => <option key={v}>{v}</option>)}</select>
           </label>

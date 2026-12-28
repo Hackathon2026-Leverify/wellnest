@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Lock, LogOut } from "lucide-react";
 import { signIn, signOut, signUp, type AuthState } from "@/lib/auth-actions";
 import type { User } from "@/lib/types";
 import { Hills } from "./art";
@@ -12,8 +12,8 @@ export const UserProvider = UserContext.Provider;
 /** The signed-in person, for display. The server checks access itself. */
 export const useUser = () => useContext(UserContext);
 
-export const SignOut = ({ className = "btn btn-soft" }: { className?: string }) => (
-  <form action={signOut}><button className={className}>Sign out</button></form>
+export const SignOut = ({ className = "btn btn-soft", icon = false }: { className?: string; icon?: boolean }) => (
+  <form action={signOut}><button className={className} aria-label={icon ? "Sign out" : undefined} title={icon ? "Sign out" : undefined}>{icon ? <LogOut size={19} aria-hidden="true" /> : "Sign out"}</button></form>
 );
 
 /** The two-column layout shared by sign-in and the welcome questions. */
@@ -23,7 +23,7 @@ export function Welcome({ children }: { children: ReactNode }) {
       <aside className="relative flex min-h-64 flex-col overflow-hidden bg-primary p-6 text-white sm:p-10">
         <Logo light />
         <div className="relative z-10 mt-7 max-w-md lg:mt-20">
-          <p className="font-display text-3xl leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
+          <p className="font-display text-3xl font-semibold leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
           <p className="mt-4 hidden text-lg text-tint-soft sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
         </div>
         <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />
