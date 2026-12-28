@@ -23,7 +23,7 @@ export function Welcome({ children }: { children: ReactNode }) {
       <aside className="relative flex min-h-64 flex-col overflow-hidden bg-forest p-6 text-white sm:p-10">
         <Logo light />
         <div className="relative z-10 mt-7 max-w-md lg:mt-20">
-          <p className="font-display text-3xl leading-tight sm:text-5xl">Work better. Live better. Grow naturally.</p>
+          <p className="font-display text-3xl leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
           <p className="mt-4 hidden text-lg text-leaf sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
         </div>
         <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />

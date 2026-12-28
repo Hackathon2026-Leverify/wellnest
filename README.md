@@ -1,11 +1,11 @@
-# Wellnest
+# DeskBloom
 
-Work better. Live better. Grow naturally.
+Less strain. More gain.
 
 ## Run it
 
 1. Install Node.js (LTS) from https://nodejs.org. Version 22.13 or newer.
-2. Double-click `Start Wellnest.cmd`. The first start installs packages and takes a few minutes.
+2. Double-click `Start DeskBloom.cmd`. The first start installs packages and takes a few minutes.
 
 Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:3000.
 

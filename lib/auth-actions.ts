@@ -8,7 +8,7 @@ export interface AuthState { errors: { name?: string; email?: string; password?:
 const text = (f: FormData, key: string) => { const v = f.get(key); return typeof v === "string" ? v : ""; };
 const isEmail = (v: string) => v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-const DOWN = "Wellnest can't reach its accounts right now. Try again in a minute.";
+const DOWN = "DeskBloom can't reach its accounts right now. Try again in a minute.";
 function failed(e: unknown): "down" {
   console.error("Accounts error:", e instanceof Error ? e.message : e);
   return "down";

@@ -37,7 +37,7 @@ export function Onboarding() {
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4"><p className="min-w-0 truncate text-soft">Signed in as {user?.email}</p><SignOut className="btn btn-text -mr-2" /></div>
         {old !== null && <div className="mb-6 rounded-2xl bg-sand p-4 text-[#5c3318]">
-          <p><strong>This browser already has Wellnest data{old && ` for ${old}`}.</strong> It was saved before accounts were added. Only use it if it's yours, as it can include moods and journal entries.</p>
+          <p><strong>This browser already has DeskBloom data{old && ` for ${old}`}.</strong> It was saved before accounts were added. Only use it if it's yours, as it can include moods and journal entries.</p>
           <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-main" onClick={claimOldData}>It's mine, use it</button><button type="button" className="btn btn-text" onClick={() => setOld(null)}>Start fresh</button></div>
         </div>}
         <form onSubmit={next} noValidate>

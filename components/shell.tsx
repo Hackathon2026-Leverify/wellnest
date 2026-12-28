@@ -24,7 +24,7 @@ const ADMIN_NAV = [{ href: "/admin", label: "Participants", icon: ShieldCheck }]
 export const Logo = ({ light = false }: { light?: boolean }) => (
   <span className="flex items-center gap-2.5">
     <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 24C19 13 11 9 5 9c0 9 6 15 15 15Z" fill={light ? "#8cc07f" : "#2f7d4f"} /><path d="M20 24C20 11 27 4 35 3c1 12-5 20-15 21Z" fill={light ? "#cfe3c4" : "#6fae5f"} /><path d="M3 23h34c0 9-7 15-17 15S3 32 3 23Z" fill="#a8613a" /><path d="M5 28c9 4 21 4 30 0M9 33c7 3 15 3 22 0M12 24c2 5 4 9 7 13M28 24c-2 5-4 9-7 13" stroke="#e3b778" strokeWidth="1.800" fill="none" strokeLinecap="round" /></svg>
-    <span className={`font-display text-2xl font-semibold ${light ? "text-white" : "text-forest"}`}>Wellnest</span>
+    <span className={`font-display text-2xl font-semibold ${light ? "text-white" : "text-forest"}`}>DeskBloom</span>
   </span>
 );
 

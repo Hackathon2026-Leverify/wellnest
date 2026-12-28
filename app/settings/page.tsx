@@ -36,7 +36,7 @@ export default function SettingsPage() {
     try {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-      a.download = "wellnest-my-data.json";
+      a.download = "deskbloom-my-data.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       toast("Download started.");
@@ -80,7 +80,7 @@ export default function SettingsPage() {
       <section className="card mt-5" aria-labelledby="ac"><h2 id="ac">Account</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="min-w-0 break-words"><strong>{user?.name}</strong><br /><span className="text-soft">{user?.email}{user?.role === "admin" && ", admin"}</span></p><SignOut /></div>
         <p className="mt-3 text-soft">Your admin can see your name, email and when you sign in.</p></section>
-      <section className="card mt-5" aria-labelledby="dt"><h2 id="dt">Your data</h2><p className="mt-1 max-w-2xl">Your moods, journal and activity are stored in this browser, unencrypted, so anyone using this browser profile could open them. Only your account details and sign-in times are kept on the Wellnest server.</p>
+      <section className="card mt-5" aria-labelledby="dt"><h2 id="dt">Your data</h2><p className="mt-1 max-w-2xl">Your moods, journal and activity are stored in this browser, unencrypted, so anyone using this browser profile could open them. Only your account details and sign-in times are kept on the DeskBloom server.</p>
         <div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-soft" onClick={exportData}>{PREVIEW ? "Copy my data" : "Export my data"}</button>{hasSample(s) && <button className="btn btn-soft" onClick={clearSample}>Remove sample history</button>}<button className="btn btn-danger" onClick={() => setAsk("private")}>Delete moods and journal</button><button className="btn btn-danger" onClick={() => setAsk("all")}>Delete everything</button></div></section>
       {ask && <Modal title={ask === "all" ? "Delete everything?" : "Delete moods and journal?"} onClose={() => setAsk(null)}><p className="mt-3">{ask === "all" ? "This removes your profile, points, notes and history from this browser, and takes you back to the start. Your account stays. It can't be undone." : "This removes every mood check-in, journal entry, gratitude list and field note. Your points stay. It can't be undone."}</p>
         <div className="mt-5 flex gap-2"><button className="btn btn-danger" onClick={() => { if (ask === "all") deleteEverything(); else { update((x) => ({ ...x, moods: [], journal: [] })); toast("Moods and journal deleted."); } setAsk(null); }}>{ask === "all" ? "Delete everything" : "Delete them"}</button><button className="btn btn-text" onClick={() => setAsk(null)}>Keep my data</button></div></Modal>}

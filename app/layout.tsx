@@ -6,7 +6,7 @@ import { AuthScreen } from "@/components/auth";
 import { Shell } from "@/components/shell";
 import { getUser } from "@/lib/server/auth";
 
-export const metadata: Metadata = { title: "Wellnest", description: "Work better. Live better. Grow naturally." };
+export const metadata: Metadata = { title: "DeskBloom", description: "Less strain. More gain." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17402f" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

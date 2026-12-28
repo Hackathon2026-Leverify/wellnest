@@ -30,7 +30,7 @@ function ThankYou() {
       <blockquote className="mt-4 rounded-2xl bg-dew p-4 text-lg">{text}</blockquote>
       <FieldError id="tye">{err}</FieldError>
       <div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-main" onClick={copy}>Copy note</button><button className="btn btn-soft" onClick={() => complete("appreciate")}>I've sent one</button></div>
-      <p className="mt-3 text-soft">Wellnest doesn't send messages or save this note.</p>
+      <p className="mt-3 text-soft">DeskBloom doesn't send messages or save this note.</p>
     </section>
   );
 }

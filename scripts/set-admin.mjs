@@ -12,7 +12,7 @@ const file = process.env.WELLNEST_DB || join(dirname(fileURLToPath(import.meta.u
 const stop = (m) => { console.error(m); process.exit(1); };
 
 if (!email) stop("Add the person's email: node scripts/set-admin.mjs name@company.com");
-if (!existsSync(file)) stop("There are no accounts yet. Start Wellnest and create one first.");
+if (!existsSync(file)) stop("There are no accounts yet. Start DeskBloom and create one first.");
 const { changes } = new DatabaseSync(file).prepare("UPDATE users SET role = ? WHERE email = ?").run(role, email);
-if (!changes) stop(`No account uses ${email}. They need to create one in Wellnest first.`);
+if (!changes) stop(`No account uses ${email}. They need to create one in DeskBloom first.`);
 console.log(`${email} is now ${role === "admin" ? "an admin" : "a participant"}.`);
