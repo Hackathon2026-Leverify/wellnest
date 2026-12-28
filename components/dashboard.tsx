@@ -43,6 +43,7 @@ export function Dashboard({ leaders }: { leaders: ReactNode }) {
         <div className="hidden shrink-0 rail:block"><TodoCard tasks={checklist(s, today)} onStart={start} /></div>
       </aside>
       <div className="min-w-0">
+      <GrowthJourney s={s} />
       <WellnessCards s={s} today={today} />
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -59,8 +60,6 @@ export function Dashboard({ leaders }: { leaders: ReactNode }) {
           <BrainChallenge s={s} today={today} missions={open} onStart={start} />
         </div>
       </div>
-
-      <GrowthJourney s={s} />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <section className="card" aria-labelledby="wk">
