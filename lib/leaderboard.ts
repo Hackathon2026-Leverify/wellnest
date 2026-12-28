@@ -1,11 +1,16 @@
-import { weekStart, addDays } from "./dates";
+import { CAT_KEYS, CATS } from "./activities";
+import { addDays, dayKey, weekStart } from "./dates";
 import { aLevel, badges, levelOf, LEVELS } from "./rewards";
-import type { AppState } from "./types";
+import type { AppState, Category } from "./types";
 
 /**
- * What the leaderboard can hold: an XP total, and wins such as "level:2", "badge:First step" or "weeks:4". Nothing else
- * is ever sent: no list of activities, no moods or notes. The server refuses any win not in ALL_WINS.
+ * What the leaderboard can hold: an XP total, wins such as "level:2", "badge:First step" or "weeks:4", and how many
+ * activities were done this week and in which areas. Nothing else is ever sent: no activity names, moods or notes.
+ * The server refuses any win not in ALL_WINS and any area not in AREAS.
  */
+/** Mental Wellness is left out on purpose, so nobody's leaderboard entry says they've been using it. */
+export const AREAS = CAT_KEYS.filter((c) => c !== "mental");
+export interface Week { week: string; done: number; areas: Category[] }
 const WEEK_MARKS = [2, 4, 8, 12, 26, 52];
 export const BADGES = badges({ ledger: [], humanFirst: [], games: [], roadmap: [] } as unknown as AppState).map(({ name, how, art }) => ({ name, how, art }));
 export const ALL_WINS = new Set([...LEVELS.slice(1).map((_, i) => `level:${i + 1}`), ...BADGES.map((b) => `badge:${b.name}`), ...WEEK_MARKS.map((n) => `weeks:${n}`)]);
@@ -24,11 +29,14 @@ function bestRun(days: string[]) {
 }
 
 /** This person's XP and wins for the leaderboard. Sample history is left out, so nobody is ranked on it. */
-export function scoreOf(s: AppState): { xp: number; wins: string[] } {
+export function scoreOf(s: AppState, today = dayKey()): { xp: number; wins: string[]; week: Week } {
   const real: AppState = { ...s, ledger: s.ledger.filter((l) => !l.sample), games: s.games.filter((g) => !g.sample) };
   const xp = real.ledger.reduce((n, l) => n + l.points, 0);
   const run = bestRun(real.ledger.map((l) => l.day));
-  return { xp, wins: [
+  const week = weekStart(today), recent = real.ledger.filter((l) => l.day >= week && l.day <= today);
+  const count = (c: Category) => recent.filter((l) => l.cat === c).length;
+  const areas = AREAS.filter(count).sort((a, b) => count(b) - count(a)).slice(0, 2);
+  return { xp, week: { week, done: recent.length, areas }, wins: [
     ...LEVELS.slice(1, levelOf(xp).index + 1).map((_, i) => `level:${i + 1}`),
     ...badges(real).filter((b) => b.now >= b.goal).map((b) => `badge:${b.name}`),
     ...WEEK_MARKS.filter((n) => run >= n).map((n) => `weeks:${n}`),
@@ -40,6 +48,9 @@ export function summary(wins: string[]) {
   const of = (kind: string) => wins.filter((w) => w.startsWith(`${kind}:`)).map((w) => w.slice(kind.length + 1));
   return { badges: of("badge"), weeks: Math.max(0, ...of("weeks").map(Number)) };
 }
+/** "4 activities this week, including Brain Gym" */
+export const weekText = (w: { done: number; areas: Category[] }) =>
+  `${w.done} ${w.done === 1 ? "activity" : "activities"} this week${w.areas.length ? `, including ${w.areas.map((c) => CATS[c].label).join(" and ")}` : ""}`;
 /** "became a sapling", to follow a name. */
 export function winText(win: string) {
   const [kind, value] = [win.slice(0, win.indexOf(":")), win.slice(win.indexOf(":") + 1)];
@@ -56,8 +67,17 @@ export interface Standing {
   /** Null until they earn XP. */
   place: number | null;
   xp: number; level: number; badges: string[]; weeks: number;
+  /** Null when there's nothing yet this week. */
+  week: { done: number; areas: Category[] } | null;
 }
-export interface Top { rows: Standing[]; me: Standing | null; tied: boolean; ahead: { name: string; by: number } | null }
+export interface Top {
+  rows: Standing[]; me: Standing | null; tied: boolean; ahead: { name: string; by: number } | null;
+  /** The newest level or achievement of the person in front, in the last two weeks. */
+  recent: string | null;
+  cheered: Record<string, string>;
+  /** How many people didn't fit in rows. */
+  more: number;
+}
 export interface Leaderboard {
   rows: Standing[];
   /** Cheers this person has sent today, by who they went to. */

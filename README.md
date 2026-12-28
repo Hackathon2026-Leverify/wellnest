@@ -25,7 +25,7 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 ## Missions and the checklist
 
 - An activity suggested on two or more of the last 14 days and left undone moves to the top of the day, up to half of the missions. Doing it once starts its count again. Skipping, postponing and days away do not count as misses, and a thumbs down stops it.
-- The sidebar checklist (a button at the top on phones) shows water, a walk and the missions still to do. It is worked out from what is already saved.
+- The checklist on the right (a button on smaller screens) shows water, a walk and the missions still to do. It is worked out from what is already saved.
 
 ## The garden
 
@@ -37,10 +37,10 @@ It sits on the Rewards & Achievements page. The rules are in `lib/garden.ts` and
 
 ## The leaderboard
 
-Everyone with an account is on it, ranked by XP. The first five are on the home page and the full list is at `/leaderboard`.
+Everyone with an account is on it, ranked by XP. The home page shows who is on top, what they're doing and everyone in order. More detail is at `/leaderboard`.
 
-- It shows a name, level, XP, achievements and longest run of active weeks. `lib/leaderboard.ts` lists everything that can be sent, and the server refuses any other achievement.
-- It never holds moods, notes, or which activities someone did or missed. Sample history isn't counted.
+- It shows a name, level, XP, achievements, longest run of active weeks, and this week's activity count with up to two areas. Mental Wellness is counted but never named. `lib/leaderboard.ts` lists everything that can be sent, and the server refuses anything else.
+- It never holds moods, notes, or the names of activities someone did or missed. Sample history isn't counted.
 - The same XP shares a place. People without XP are listed last, with no place.
 - Activity is saved per browser, so for someone who uses two, the higher XP counts.
 - Cheers are chosen from a fixed list, one per colleague per day. Only the person who gets a cheer can see it.

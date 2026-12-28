@@ -82,7 +82,7 @@ export function WellnessCards({ s, today }: { s: AppState; today: string }) {
           return (
             <li key={x.href}>
               <Link href={x.href} className={`group flex h-full flex-col rounded-card border border-line p-5 transition-shadow hover:shadow-card ${x.look}`}>
-                <span className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-ctl bg-white"><Art name={x.cats[0]} size={28} /></span><h3 className="grow">{x.title}</h3><ArrowRight size={18} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
+                <span className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-ctl bg-white"><Art name={x.cats[0]} size={28} /></span><h3 className="grow">{x.title}</h3><ArrowRight size={18} className="shrink-0 text-muted md:hidden xl:block transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
                 <span className="mt-4 flex flex-wrap items-baseline gap-x-2"><strong className="text-2xl font-bold tabular-nums">{mine.length}</strong><span className="text-muted">{mine.length === 1 ? "activity" : "activities"}, {mins} min in 7 days</span></span>
                 <span className="mt-auto flex gap-1.5 pt-3" role="img" aria-label={`Active on ${on.size} of the last 7 days`}>
                   {days.map((d) => <span key={d} className="flex-1 text-center text-xs text-muted" aria-hidden="true"><i className={`mb-1 block h-2 rounded-full ${on.has(d) ? "bg-secondary" : "bg-white"}`} />{fmtDay(d, { weekday: "narrow" })}</span>)}

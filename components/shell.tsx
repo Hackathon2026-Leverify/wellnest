@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Trophy, Users, Waves } from "lucide-react";
@@ -12,7 +12,7 @@ import { clearSample, ensureMissions, hasSample, openStore, setBoard, storageWor
 import type { User } from "@/lib/types";
 import { useStart } from "./activity";
 import { SignOut, UserProvider, useUser } from "./auth";
-import { Checklist } from "./checklist";
+import { Checklist, TodoCard } from "./checklist";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
@@ -37,14 +37,14 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
 function NavList({ path, cheers, onGo }: { path: string; cheers: number; onGo?: () => void }) {
   const groups = useUser()?.role === "admin" ? [...NAV, ADMIN_NAV] : NAV;
   return (
-    <nav aria-label="Main" className="space-y-4 lg:space-y-2">
+    <nav aria-label="Main" className="space-y-4">
       {groups.map((group, i) => (
-        <ul key={i} className="space-y-0.5 lg:space-y-0">
+        <ul key={i} className="space-y-0.5">
           {group.map(({ href, label, icon: Icon }) => {
             const on = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <li key={href}>
-                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-ctl px-3 lg:min-h-9 ${on ? "bg-tint-mid font-semibold text-primary-deep" : "text-muted hover:bg-tint-soft hover:text-ink"}`}>
+                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-ctl px-3 lg:min-h-10 ${on ? "bg-tint-mid font-semibold text-primary-deep" : "text-muted hover:bg-tint-soft hover:text-ink"}`}>
                   <Icon size={20} strokeWidth={on ? 2.2 : 1.8} className={`shrink-0 ${on ? "text-primary" : ""}`} aria-hidden="true" />{label}
                   {href === "/leaderboard" && cheers > 0 && <span className="ml-auto min-w-6 rounded-full bg-highlight px-1.5 text-center text-sm font-semibold text-ink">{cheers}<span className="sr-only"> new {cheers === 1 ? "cheer" : "cheers"}</span></span>}
                 </Link>
@@ -69,10 +69,6 @@ export function useToday() {
   return d;
 }
 
-const SHORT = "(max-height: 800px)";
-/** On a short screen the checklist shows fewer items, leaving room for the menu. */
-const useShort = () => useSyncExternalStore((l) => { const m = matchMedia(SHORT); m.addEventListener("change", l); return () => m.removeEventListener("change", l); }, () => matchMedia(SHORT).matches, () => false);
-
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   if (typeof window !== "undefined") openStore(user.id); // Before the first read, so nobody sees another account's data.
   const s = useStore();
@@ -82,7 +78,6 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [todo, setTodo] = useState(false);
   const { start, player } = useStart();
-  const short = useShort();
   const ready = !!s?.onboarded;
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   useEffect(() => { document.documentElement.classList.toggle("calm", !!s?.settings.reduceMotion); }, [s?.settings.reduceMotion]);
@@ -91,12 +86,12 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   // Keep the leaderboard up to date with this browser, and hear about new cheers.
   const [got, setGot] = useState(0);
   const device = s?.board.device;
-  const score = s?.onboarded ? JSON.stringify(scoreOf(s)) : null;
+  const score = s?.onboarded ? JSON.stringify(scoreOf(s, today)) : null;
   useEffect(() => {
     if (!score) return;
     if (!device) return setBoard({ device: uid() });
-    const { xp, wins } = JSON.parse(score) as ReturnType<typeof scoreOf>;
-    syncScore(device, xp, wins).then((n) => n !== null && setGot(n), () => {});
+    const { xp, wins, week } = JSON.parse(score) as ReturnType<typeof scoreOf>;
+    syncScore(device, xp, wins, week).then((n) => n !== null && setGot(n), () => {});
   }, [score, device]);
   const cheers = Math.max(0, got - (s?.board.seen ?? 0));
 
@@ -121,16 +116,12 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const names: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
   return (
     <UserProvider value={user}>
-    <div className="lg:grid lg:grid-cols-[276px_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white px-4 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white px-3 py-5 lg:flex">
         <Link href="/" className="mb-5 px-2"><Logo /></Link>
-        {/* Only the menu scrolls on a short screen, so the checklist is always in view. */}
         <div className="-mx-1 min-h-32 flex-1 overflow-y-auto px-1 pb-2 [scrollbar-width:thin]"><NavList path={path} cheers={cheers} /></div>
-        <section aria-labelledby="todo" className="max-h-[55dvh] shrink-0 overflow-y-auto rounded-card [scrollbar-width:thin] border border-line bg-page p-2">
-          <h2 id="todo" className="flex items-baseline justify-between px-2 pt-1 !text-base">Still to do today<span className="font-sans text-sm font-normal text-muted">{left} left</span></h2>
-          <Checklist tasks={tasks} max={short ? 2 : 4} onStart={start} />
-        </section>
+        <button onClick={() => setTodo(true)} className="btn btn-soft mt-2 w-full shrink-0 rail:hidden"><ListChecks size={18} aria-hidden="true" />{left ? `${left} still to do today` : "All done for today"}</button>
         <div className="mt-3 flex items-center gap-3 border-t border-line pl-1 pt-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-tint font-bold text-primary-deep" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
           <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block text-sm text-muted">{levelOf(totals(s).earned).name}, <strong className="font-semibold text-primary tabular-nums">{totals(s).earned} XP</strong></span></p>
@@ -142,7 +133,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
           <Link href="/"><Logo /></Link>
           <button onClick={() => setTodo(true)} aria-label={`Still to do today: ${left} left`} className="btn btn-soft tabular-nums"><ListChecks size={18} aria-hidden="true" />{left} left</button>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto max-w-[1160px] px-4 pb-32 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-[1160px] px-4 pb-32 pt-6 outline-none sm:px-6 lg:pb-16 rail:max-w-[1440px]">
           {!storageWorks() && <p role="alert" className="mb-5 rounded-card bg-note p-4"><strong>This browser isn't saving your data.</strong> You can use everything, but it will be gone when you close the page. Private windows often cause this.</p>}
           {hasSample(s) && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 rounded-card bg-note px-4 py-1.5">
@@ -150,7 +141,13 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
               <button className="btn -mr-2 !px-3 underline underline-offset-4" onClick={clearSample}>Remove sample history</button>
             </div>
           )}
-          {children}
+          {/* The home page has a panel of its own, with the leaderboard above the checklist. */}
+          {path === "/" ? children : (
+            <div className="rail:grid rail:grid-cols-[minmax(0,1fr)_var(--panel)] rail:gap-x-5">
+              <div className="min-w-0">{children}</div>
+              <aside aria-label="Today" className="sticky top-6 hidden self-start rail:block"><TodoCard tasks={tasks} onStart={start} /></aside>
+            </div>
+          )}
         </main>
       </div>
       <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">

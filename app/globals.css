@@ -26,7 +26,12 @@
   --shadow-card: 0 1px 2px rgb(66 24 52 / 0.04), 0 8px 24px -12px rgb(66 24 52 / 0.12);
   --radius-card: 18px;
   --radius-ctl: 12px;
+  /* From this width the panel on the right shows. Pages have less room beside it, so xl starts later than usual. */
+  --breakpoint-rail: 80rem;
+  --breakpoint-xl: 100rem;
 }
+:root { --panel: 296px; }
+@custom-variant tall (@media (min-height: 800px));
 
 @layer base {
   html { background: var(--color-page); color: var(--color-ink); -webkit-text-size-adjust: 100%; }

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ActivityCard, useStart } from "@/components/activity";
 import { Columns } from "@/components/charts";
+import { TodoCard } from "@/components/checklist";
 import { DigitalPatterns } from "@/components/insights";
 import { GrowthJourney } from "@/components/journey";
 import { MissionRow } from "@/components/mission";
@@ -11,6 +12,7 @@ import { BrainChallenge, Hero, LifePoints, WellnessCards } from "@/components/ov
 import { useToday } from "@/components/shell";
 import { Bar } from "@/components/ui";
 import { getActivity } from "@/lib/activities";
+import { checklist } from "@/lib/checklist";
 import { fmtDay, lastDays, parseDay } from "@/lib/dates";
 import { missionsFor, rank } from "@/lib/recommend";
 import { useApp } from "@/lib/store";
@@ -33,8 +35,14 @@ export function Dashboard({ leaders }: { leaders: ReactNode }) {
 
   return (
     <>
-      <Hero s={s} today={today} missions={open} onStart={start} />
-      {leaders}
+      <div className="rail:grid rail:grid-cols-[minmax(0,1fr)_var(--panel)] rail:grid-rows-[auto_1fr] rail:gap-x-5">
+      <div className="min-w-0"><Hero s={s} today={today} missions={open} onStart={start} /></div>
+      {/* Beside everything on a wide screen, and right under the greeting on a small one. It stays in view if it fits. */}
+      <aside aria-label="Leaderboard and today" className="mt-5 flex min-w-0 flex-col gap-4 self-start rail:col-start-2 rail:row-span-2 rail:row-start-1 rail:mt-0 rail:tall:sticky rail:tall:top-6 rail:tall:max-h-[calc(100dvh-3rem)]">
+        {leaders}
+        <div className="hidden shrink-0 rail:block"><TodoCard tasks={checklist(s, today)} onStart={start} /></div>
+      </aside>
+      <div className="min-w-0">
       <WellnessCards s={s} today={today} />
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -77,6 +85,8 @@ export function Dashboard({ leaders }: { leaders: ReactNode }) {
         <h2 id="pk" className="mb-4">You might also like</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{picks.map((p) => <ActivityCard key={p.activity.id} a={p.activity} onStart={start} />)}</div>
       </section>
+      </div>
+      </div>
       {player}
     </>
   );

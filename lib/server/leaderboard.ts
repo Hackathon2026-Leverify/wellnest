@@ -1,6 +1,8 @@
 import "server-only";
-import { ALL_WINS, CHEERS, summary, type Leaderboard, type Standing, type Top } from "../leaderboard";
+import { addDays, weekStart } from "../dates";
+import { ALL_WINS, AREAS, CHEERS, summary, type Leaderboard, type Standing, type Top } from "../leaderboard";
 import { levelOf } from "../rewards";
+import type { Category } from "../types";
 import { getUser } from "./auth";
 import { query } from "./db";
 
@@ -18,26 +20,34 @@ async function standings(me: string) {
     "SELECT u.id, u.name, MAX(s.xp) AS xp FROM wn.users u LEFT JOIN wn.leaderboard_scores s ON s.user_id = u.id GROUP BY u.id, u.name");
   const wins = await query<{ user_id: string; win: string; day: string }>("SELECT user_id, win, day FROM wn.leaderboard_wins");
   const by = Map.groupBy(wins, (w) => w.user_id);
+  const weeks = await query<{ user_id: string; done: number; areas: string }>("SELECT user_id, done, areas FROM wn.leaderboard_weeks WHERE week >= $1 AND done > 0 ORDER BY done", weekStart(today()));
+  const now = new Map(weeks.map((w) => [w.user_id, { done: Number(w.done), areas: w.areas.split(",").filter(Boolean) as Category[] }])); // The busiest browser is last, so it wins.
   const rows: Standing[] = people.map((p) => {
     const xp = Number(p.xp ?? 0);
     const { badges, weeks } = summary((by.get(p.id) ?? []).map((w) => w.win));
-    return { id: p.id, name: p.name, me: p.id === me, place: null, xp, level: levelOf(xp).index, badges, weeks };
+    return { id: p.id, name: p.name, me: p.id === me, place: null, xp, level: levelOf(xp).index, badges, weeks, week: now.get(p.id) ?? null };
   }).sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
   rows.forEach((r, i) => { r.place = r.xp ? (rows[i - 1]?.xp === r.xp ? rows[i - 1].place : i + 1) : null; });
   return { rows, wins };
 }
 
-/** For the home page: the first five, and the person asking if they aren't among them. */
+/** Cheers this person has sent today, by who they went to. */
+const cheeredBy = async (id: string) => Object.fromEntries((await query<{ to_user: string; kind: string }>("SELECT to_user, kind FROM wn.leaderboard_cheers WHERE from_user = $1 AND day = $2", id, today())).map((c) => [c.to_user, c.kind]));
+
+const SHOWN = 50;
+/** For the home page: the first fifty, and the person asking if they aren't among them. */
 export async function getTop(): Promise<Top | null> {
   const user = await getUser();
   if (!user) return null;
-  const { rows } = await standings(user.id);
+  const { rows, wins } = await standings(user.id);
   const at = rows.findIndex((r) => r.me), mine = rows[at];
   const above = rows.filter((r) => mine && r.xp > mine.xp).at(-1);
   return {
     me: mine ?? null, tied: rows.filter((r) => mine?.place && r.place === mine.place).length > 1,
     ahead: above ? { name: above.name, by: above.xp - mine.xp } : null,
-    rows: [...rows.slice(0, 5).filter((r) => r.place), ...(at >= 5 && mine.place ? [mine] : [])],
+    rows: [...rows.slice(0, SHOWN), ...(at >= SHOWN ? [mine] : [])], more: Math.max(0, rows.length - SHOWN - (at >= SHOWN ? 1 : 0)),
+    recent: wins.filter((w) => w.user_id === rows[0]?.id && !w.win.startsWith("weeks:") && w.day >= daysAgo(14)).sort((a, b) => b.day.localeCompare(a.day))[0]?.win ?? null,
+    cheered: await cheeredBy(user.id),
   };
 }
 
@@ -45,11 +55,10 @@ export async function getLeaderboard(): Promise<Leaderboard | null> {
   const user = await getUser();
   if (!user) return null;
   const { rows, wins } = await standings(user.id);
-  const sent = await query<{ to_user: string; kind: string }>("SELECT to_user, kind FROM wn.leaderboard_cheers WHERE from_user = $1 AND day = $2", user.id, today());
   const got = await query<{ name: string; kind: string; day: string }>("SELECT u.name, c.kind, c.day FROM wn.leaderboard_cheers c JOIN wn.users u ON u.id = c.from_user WHERE c.to_user = $1 ORDER BY c.at DESC", user.id);
   const names = new Map(rows.map((r) => [r.id, r.name]));
   return {
-    rows, cheered: Object.fromEntries(sent.map((c) => [c.to_user, c.kind])),
+    rows, cheered: await cheeredBy(user.id),
     // What someone had already earned when they first appeared has no day, so it doesn't flood the list.
     moments: wins.filter((w) => w.day >= daysAgo(14)).sort((a, b) => b.day.localeCompare(a.day)).slice(0, 8)
       .map((w) => ({ id: w.user_id, name: names.get(w.user_id) ?? "", win: w.win, day: w.day, mine: w.user_id === user.id })),
@@ -58,8 +67,16 @@ export async function getLeaderboard(): Promise<Leaderboard | null> {
   };
 }
 
+/** This week's count and areas, or null if they make no sense. A day's leeway covers people in other time zones. */
+function checkWeek(v: unknown) {
+  const { week, done, areas } = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  if (typeof week !== "string" || !/^\d{4}-\d\d-\d\d$/.test(week) || weekStart(week) !== week || week > addDays(today(), 1) || week < addDays(today(), -8)) return null;
+  if (typeof done !== "number" || !Number.isInteger(done) || done < 0 || done > 1000 || !Array.isArray(areas)) return null;
+  return { week, done, areas: AREAS.filter((a) => areas.includes(a)).sort((a, b) => areas.indexOf(a) - areas.indexOf(b)).slice(0, 2).join(",") };
+}
+
 /** Saves this browser's XP and anything newly earned. Null if nobody is signed in or the values make no sense. */
-export async function sync(device: unknown, xp: unknown, wins: unknown): Promise<{ cheers: number; changed: boolean } | null> {
+export async function sync(device: unknown, xp: unknown, wins: unknown, week: unknown): Promise<{ cheers: number; changed: boolean } | null> {
   const user = await getUser();
   if (!user || typeof device !== "string" || !/^[a-z0-9]{8,40}$/.test(device) || typeof xp !== "number" || !Number.isInteger(xp) || xp < 0 || xp > MAX_XP) return null;
   const known = await query<{ device: string }>("SELECT device FROM wn.leaderboard_scores WHERE user_id = $1", user.id);
@@ -67,8 +84,10 @@ export async function sync(device: unknown, xp: unknown, wins: unknown): Promise
   const saved = await query("INSERT INTO wn.leaderboard_scores AS b (user_id, device, xp) VALUES ($1, $2, $3) ON CONFLICT (user_id, device) DO UPDATE SET xp = excluded.xp WHERE b.xp <> excluded.xp RETURNING xp", user.id, device, xp);
   const ok = Array.isArray(wins) ? [...new Set(wins)].filter((w): w is string => typeof w === "string" && ALL_WINS.has(w)) : [];
   const added = ok.length ? await query(`INSERT INTO wn.leaderboard_wins (user_id, win, day) VALUES ${ok.map((_, i) => `($1, $${i + 3}, $2)`).join(", ")} ON CONFLICT (user_id, win) DO NOTHING RETURNING win`, user.id, known.length ? today() : "", ...ok) : [];
+  const w = checkWeek(week);
+  const busy = w ? await query("INSERT INTO wn.leaderboard_weeks AS b (user_id, device, week, done, areas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (user_id, device) DO UPDATE SET week = excluded.week, done = excluded.done, areas = excluded.areas WHERE b.week <> excluded.week OR b.done <> excluded.done OR b.areas <> excluded.areas RETURNING week", user.id, device, w.week, w.done, w.areas) : [];
   const [row] = await query<{ n: number | string }>("SELECT COUNT(*) AS n FROM wn.leaderboard_cheers WHERE to_user = $1", user.id);
-  return { cheers: Number(row.n), changed: saved.length + added.length > 0 };
+  return { cheers: Number(row.n), changed: saved.length + added.length + busy.length > 0 };
 }
 
 /** Back to no XP, achievements or cheers, for someone deleting their data. Their name stays listed. */
@@ -76,6 +95,7 @@ export async function reset(): Promise<boolean> {
   const user = await getUser();
   if (!user) return false;
   await query("DELETE FROM wn.leaderboard_scores WHERE user_id = $1", user.id);
+  await query("DELETE FROM wn.leaderboard_weeks WHERE user_id = $1", user.id);
   await query("DELETE FROM wn.leaderboard_wins WHERE user_id = $1", user.id);
   await query("DELETE FROM wn.leaderboard_cheers WHERE from_user = $1 OR to_user = $1", user.id);
   return true;

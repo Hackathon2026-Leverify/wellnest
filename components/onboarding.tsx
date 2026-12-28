@@ -74,7 +74,7 @@ export function Onboarding() {
             </>}
             {step === 3 && <>
               <ul className="space-y-2.5">
-                {["Your moods, journal and the activities you do are saved only in this browser, so they won't follow you to another device.", "Your account holds your name, email and sign-in times. Your admin can see those.", "Everyone is on the company leaderboard. Colleagues can see your name, level, XP, achievements and longest run of active weeks.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Every activity is voluntary. Skipping never costs you XP."].map((t) => (
+                {["Your moods, journal and the activities you do are saved only in this browser, so they won't follow you to another device.", "Your account holds your name, email and sign-in times. Your admin can see those.", "Everyone is on the company leaderboard. Colleagues can see your name, level, XP, achievements, active weeks, and how many activities you did this week in which areas. Mental Wellness is never named.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Every activity is voluntary. Skipping never costs you XP."].map((t) => (
                   <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-secondary" />{t}</li>
                 ))}
               </ul>

@@ -1,10 +1,25 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 import type { Task } from "@/lib/checklist";
 import { complete, setWater, undoComplete } from "@/lib/store";
 import type { Activity } from "@/lib/types";
+
+const SHORT = "(max-height: 999px)";
+/** On a short screen the panel shows fewer items. */
+const useShort = () => useSyncExternalStore((l) => { const m = matchMedia(SHORT); m.addEventListener("change", l); return () => m.removeEventListener("change", l); }, () => matchMedia(SHORT).matches, () => false);
+
+/** The checklist in the panel on the right. */
+export function TodoCard({ tasks, onStart }: { tasks: Task[]; onStart: (a: Activity) => void }) {
+  const short = useShort();
+  return (
+    <section aria-labelledby="todo" className="shrink-0 rounded-card border border-line bg-white p-3">
+      <h2 id="todo" className="flex items-baseline justify-between px-2 pb-1 pt-1">Still to do today<span className="text-sm font-normal text-muted">{tasks.filter((t) => !t.done).length} left</span></h2>
+      <Checklist tasks={tasks} max={short ? 3 : 4} onStart={onStart} />
+    </section>
+  );
+}
 
 /** What's still to do today. Ticking an item removes it, so the last one ticked stays below with an Undo. */
 export function Checklist({ tasks, max = Infinity, onStart, onGo }: { tasks: Task[]; max?: number; onStart: (a: Activity) => void; onGo?: () => void }) {
