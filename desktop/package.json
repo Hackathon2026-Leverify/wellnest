@@ -1,0 +1,42 @@
+{
+  "name": "deskbloom-desktop",
+  "productName": "DeskBloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeskBloom for Windows",
+  "author": "DeskBloom",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron make-icon.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "app.deskbloom.desktop",
+    "files": [
+      "main.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "DeskBloom-Setup.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
