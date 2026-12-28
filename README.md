@@ -19,6 +19,16 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 | Accounts, sign in and sign out, a list of participants for admins | Full Admin Dashboard, password reset by email |
 | Wellbeing data saved in this browser, separately for each account | |
 | Animated guidance for every physical activity | |
+| My Garden: five plants, discoveries, decorations, a daily Garden Moment | Any sensing of sessions or breaks. The focus timer is started by hand |
+
+## My Garden
+
+The rules are in `lib/garden.ts`, and the drawing is in `components/garden/`. Keep these true when changing it:
+
+- A plant takes in at most one day of care a day, so doing more never helps.
+- Nothing shrinks or expires. New growth waits until the person waters it.
+- Points, session length, mood and the simulated digital patterns never affect growth.
+- Insights describe what was logged. They never say how someone feels.
 
 ## Accounts
 

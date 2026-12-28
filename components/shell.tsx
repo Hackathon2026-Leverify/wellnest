@@ -2,16 +2,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Users, Waves } from "lucide-react";
+import { Award, BookOpen, Brain, ChartColumn, Flower2, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Users, Waves } from "lucide-react";
 import { dayKey } from "@/lib/dates";
 import { clearSample, ensureMissions, hasSample, openStore, storageWorks, totals, useStore, useToasts } from "@/lib/store";
 import type { User } from "@/lib/types";
 import { SignOut, UserProvider, useUser } from "./auth";
+import { SessionNudge } from "./garden/session";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
 const NAV = [
-  [{ href: "/", label: "My Dashboard", icon: House }, { href: "/missions", label: "Daily Missions", icon: ListChecks }],
+  [{ href: "/", label: "My Dashboard", icon: House }, { href: "/missions", label: "Daily Missions", icon: ListChecks }, { href: "/garden", label: "My Garden", icon: Flower2 }],
   [
     { href: "/physical", label: "Physical Wellness", icon: Footprints }, { href: "/mental", label: "Mental Wellness", icon: Waves }, { href: "/brain", label: "Brain Gym", icon: Brain },
     { href: "/nature", label: "Nature Passport", icon: TreePine }, { href: "/connection", label: "Human Connection", icon: Users }, { href: "/development", label: "Personal Development", icon: BookOpen },
@@ -70,12 +71,13 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const toasts = useToasts();
   const [menu, setMenu] = useState(false);
   const ready = !!s?.onboarded;
+  const garden = path === "/garden"; // Fills the space beside the menu instead of sitting in the page column.
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   useEffect(() => { document.documentElement.classList.toggle("calm", !!s?.settings.reduceMotion); }, [s?.settings.reduceMotion]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
 
   const live = (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-8">
+    <div role="status" aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4 ${garden ? "bottom-40 lg:bottom-24" : "bottom-24 lg:bottom-8"}`}>
       {toasts.map((t) => <div key={t.id} className="pop rounded-full bg-forest px-5 py-3 font-semibold text-white shadow-lg">{t.text}</div>)}
     </div>
   );
@@ -93,10 +95,10 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const short: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
   return (
     <UserProvider value={user}>
-    <div className="lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
+    <div className={`lg:grid lg:grid-cols-[284px_minmax(0,1fr)] ${garden ? "in-garden" : ""}`}>
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto px-4 py-6 lg:flex">
-        <Link href="/" className="mb-7 px-2"><Logo /></Link>
+        <Link href="/" className="mb-7 px-2"><Logo light={garden} /></Link>
         <NavList path={path} />
         <p className="mt-auto px-3.5 pt-6 text-soft"><strong className="font-display text-2xl text-forest tabular-nums">{totals(s).balance}</strong> LifePoints</p>
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pl-3.5 pt-3">
@@ -109,10 +111,10 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
           <Link href="/"><Logo /></Link>
           <span className="font-semibold text-forest tabular-nums">{totals(s).balance} points</span>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto max-w-[1160px] px-4 pb-32 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+        <main id="main" tabIndex={-1} className={garden ? "pt-4 outline-none lg:pt-0" : "mx-auto max-w-[1160px] px-4 pb-32 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-8"}>
           {!storageWorks() && <p role="alert" className="mb-5 rounded-2xl bg-sand p-4"><strong>This browser isn't saving your data.</strong> You can use everything, but it will be gone when you close the page. Private windows often cause this.</p>}
           {hasSample(s) && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-sand px-4 py-1.5 text-[#5c3318]">
+            <div className={`flex flex-wrap items-center justify-between gap-x-4 bg-sand px-4 py-1.5 text-[#5c3318] ${garden ? "" : "mb-5 rounded-2xl"}`}>
               <span>You're looking at sample history from before today.</span>
               <button className="btn -mr-2 !px-3 underline underline-offset-4" onClick={clearSample}>Remove sample history</button>
             </div>
@@ -128,6 +130,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         <button onClick={() => setMenu(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 text-sm text-soft"><Menu size={22} aria-hidden="true" />More</button>
       </nav>
       {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} onGo={() => setMenu(false)} /></div></Modal>}
+      <SessionNudge />
       {live}
     </div>
     </UserProvider>
