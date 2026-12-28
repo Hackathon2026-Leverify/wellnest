@@ -24,7 +24,7 @@ export const Art = ({ name, size = 48 }: { name: Category | string; size?: numbe
 
 /** Layered hills used as a scene, not a gradient. */
 export const Hills = ({ className = "" }: { className?: string }) => (
-  <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={className}>
+  <svg viewBox="0 0 800 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" className={className}>
     <rect width="800" height="220" fill="var(--color-tint-mid)" />
     <circle cx="640" cy="66" r="34" fill="var(--color-highlight)" />
     <path d="M0 130c90-50 170-52 260-14s170 34 270-8 190-30 270 4v108H0Z" fill="var(--color-violet-tint)" />

@@ -10,12 +10,12 @@ import { Choice, Sample } from "./ui";
 export function DigitalPatterns() {
   const s = useApp();
   const [id, setId] = useState(SIGNALS[0].id);
-  if (!s.settings.digitalInsights) return null;
+  if (!s.settings.examples) return null;
   const sig = SIGNALS.find((x) => x.id === id)!;
   const a = getActivity(sig.activityId)!;
   const max = Math.max(...sig.week);
   return (
-    <section className="mt-5 rounded-card bg-info p-5 sm:p-7" aria-labelledby="dp">
+    <section className="mt-9 rounded-card bg-info p-5 sm:p-7" aria-labelledby="dp">
       <div className="flex flex-wrap items-center gap-3"><h2 id="dp">Digital patterns</h2><Sample>Simulated. Your computer is not being monitored.</Sample></div>
       <p className="mt-2 max-w-2xl">This shows how a future desktop companion could suggest breaks. These are example numbers, not yours.</p>
       <div className="mt-4"><Choice label="Pattern" options={SIGNALS.map((x) => ({ value: x.id, label: x.label }))} value={id} onChange={setId} /></div>
@@ -46,7 +46,7 @@ export function DigitalPatterns() {
           </div>
         </div>
       </div>
-      <p className="mt-5 text-muted">Computer activity can't show how someone feels, so this never estimates stress, burnout or performance. <Link href="/settings" className="underline underline-offset-4">Turn this off in Settings</Link></p>
+      <p className="mt-5 text-muted">Computer activity can't show how someone feels, so this never estimates stress, burnout or performance. <Link href="/settings" className="underline underline-offset-4">Hide example features in Settings</Link></p>
     </section>
   );
 }

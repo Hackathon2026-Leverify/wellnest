@@ -37,8 +37,8 @@ export function GrowthJourney({ s }: { s: AppState }) {
   return (
     <section className="card mt-5 sm:!p-7" aria-labelledby="gj">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div><h2 id="gj">Your growth journey</h2><p className="mt-1 text-muted">{level.next ? `You're ${aLevel(level.name)}. ${level.next.left} XP more and you'll be ${aLevel(level.next.name)}.` : "You've grown all the way to an old oak."} It only ever grows.</p></div>
-        <Link href="/rewards" className="btn btn-text -mx-[.7rem] -mt-1.5">See your garden, {viewGarden(s).percent}% in bloom</Link>
+        <div><h2 id="gj">Your growth journey</h2><p className="mt-1 text-muted">You have <strong className="text-primary tabular-nums">{earned.toLocaleString("en-GB")} XP</strong>. {level.next ? `You're ${aLevel(level.name)}. ${level.next.left} XP more and you'll be ${aLevel(level.next.name)}.` : "You've grown all the way to an old oak."} It only ever grows.</p></div>
+        <Link href="/rewards#gd" className="btn btn-text -mx-[.7rem] -mt-1.5">See your garden, {viewGarden(s).percent}% in bloom</Link>
       </div>
       <div className="relative mt-6">
         {/* The vine runs from the middle of the first column to the middle of the last. */}

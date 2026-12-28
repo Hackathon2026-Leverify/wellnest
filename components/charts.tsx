@@ -79,10 +79,10 @@ export function HBars({ rows, unit, color = "var(--color-secondary)" }: { rows: 
   return (
     <ul className="space-y-2.5">
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[7.2rem_minmax(0,1fr)] items-center gap-3">
+        <li key={r.label} className="grid grid-cols-[8.75rem_minmax(0,1fr)] items-center gap-3">
           <span>{r.label}</span>
           <span className="flex items-center gap-2">
-            <i className="h-4 rounded-r-[4px]" style={{ minWidth: r.value ? 3 : 0, width: `${(r.value / max) * 72}%`, background: color }} />
+            <i className="h-4 rounded-r-[4px]" style={{ minWidth: r.value ? 3 : 0, width: `${(r.value / max) * 64}%`, background: color }} />
             <span className="whitespace-nowrap tabular-nums text-muted">{r.value} {unit}</span>
           </span>
         </li>

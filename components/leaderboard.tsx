@@ -64,7 +64,7 @@ export function LeaderPanel({ top }: { top: Top | "down" }) {
             </div>
           </div>
         )}
-        {rest.length > 0 && <ol tabIndex={0} aria-label="Everyone else, in order" className="max-h-80 min-h-0 overflow-y-auto [scrollbar-width:thin] rail:tall:max-h-none">
+        {rest.length > 0 && <ol tabIndex={0} aria-label="Everyone else, in order" className="max-h-80 min-h-0 max-sm:max-h-56 overflow-y-auto [scrollbar-width:thin] rail:tall:max-h-none">
           {rest.map((r) => (
             <li key={r.id} className={`flex items-center gap-2.5 rounded-ctl px-1.5 py-1 ${r.me ? "bg-tint-soft" : ""}`}>
               <Place place={r.place} small />
@@ -110,7 +110,9 @@ export function LeaderboardPage({ board }: { board: Leaderboard }) {
   const shown = all || find.trim() ? found : found.filter((r, i) => i < FIRST || r.me);
   return (
     <>
-      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by the XP they've earned. Colleagues see your name, level, XP, achievements, active weeks in a row, and this week's activity count and areas. Mental Wellness is never named. {ABOUT_XP}</PageHead>
+      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by XP.</PageHead>
+      <details className="-mt-4 mb-6 max-w-2xl"><summary className="py-1.5 font-semibold text-primary">How XP works, and what colleagues can see</summary>
+        <p className="mt-1">{ABOUT_XP}</p><p className="mt-2">Colleagues see your name, level, XP, achievements, active weeks in a row, and this week's activity count with up to two areas. Mental Wellness is never named.</p></details>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <section className="card" aria-labelledby="rk">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 id="rk">Standings</h2>

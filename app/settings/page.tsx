@@ -25,8 +25,6 @@ export default function SettingsPage() {
     const x: Record<string, string> = {};
     if (!p.name.trim()) x.name = "Enter a name.";
     if (!p.focus.length) x.focus = "Choose at least one focus area.";
-    if (!p.workStart || !p.workEnd) x.hours = "Enter both times.";
-    else if (p.workStart === p.workEnd) x.hours = "Start and finish can't be the same time.";
     setErr(x);
     if (Object.keys(x).length) return;
     const { interests, careerGoal, ...rest } = p;
@@ -60,11 +58,7 @@ export default function SettingsPage() {
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div><label htmlFor="sn" className="font-semibold">Name</label><input id="sn" className="field mt-1.5" maxLength={40} value={p.name} aria-invalid={!!err.name} aria-describedby="snh sne" onChange={(e) => setP({ ...p, name: e.target.value })} /><p id="snh" className="mt-1.5 text-sm text-muted">Colleagues see this name on the leaderboard.</p><FieldError id="sne">{err.name}</FieldError></div>
           <div><label htmlFor="sw" className="font-semibold">Where you work</label><select id="sw" className="field mt-1.5" value={p.workStyle} onChange={(e) => setP({ ...p, workStyle: e.target.value as typeof p.workStyle })}>{["Remote", "Hybrid", "On-site"].map((v) => <option key={v}>{v}</option>)}</select></div>
-          <div><label htmlFor="ws" className="font-semibold">Work starts</label><input id="ws" type="time" className="field mt-1.5" value={p.workStart} onChange={(e) => setP({ ...p, workStart: e.target.value })} aria-describedby="hre" /></div>
-          <div><label htmlFor="we" className="font-semibold">Work ends</label><input id="we" type="time" className="field mt-1.5" value={p.workEnd} onChange={(e) => setP({ ...p, workEnd: e.target.value })} aria-describedby="hre" /></div>
         </div>
-        <FieldError id="hre">{err.hours}</FieldError>
-        <p className="mt-2 text-muted">Work hours are kept for the future desktop companion. Nothing uses them yet.</p>
         <p className="mb-2 mt-5 font-semibold">Focus areas</p>
         <div className="flex flex-wrap gap-2">{CAT_KEYS.map((c) => <button key={c} type="button" className="chip" aria-pressed={p.focus.includes(c)} onClick={() => setP({ ...p, focus: p.focus.includes(c) ? p.focus.filter((x) => x !== c) : [...p.focus, c] })}>{CATS[c].label}</button>)}</div>
         <FieldError id="fce">{err.focus}</FieldError>
@@ -80,12 +74,11 @@ export default function SettingsPage() {
         <div className="mt-2 divide-y divide-line">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3"><label htmlFor="mp" className="font-semibold">Missions suggested each day</label><select id="mp" className="field !w-auto" value={s.settings.missionsPerDay} onChange={(e) => setSettings({ missionsPerDay: +e.target.value })}>{[2, 3, 4, 5, 6, 7].map((v) => <option key={v}>{v}</option>)}</select></div>
           <Toggle label="Reduce motion" hint="Turns off animation. Your device's own setting is always respected." checked={s.settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} />
+          <Toggle label="Show example features" hint="Previews of ideas that aren't ready yet, using made-up people and numbers: digital patterns, coffee matches, team groups and rewards to spend XP on." checked={s.settings.examples} onChange={(examples) => setSettings({ examples })} />
         </div></section>
       <section className="card mt-5" aria-labelledby="pr"><h2 id="pr">Privacy</h2>
         <div className="mt-2 divide-y divide-line">
           <Toggle label="Mood check-ins" hint="Turning this off hides them. Past check-ins stay until you delete them." checked={s.settings.moodCheckins} onChange={(moodCheckins) => setSettings({ moodCheckins })} />
-          <Toggle label="Digital patterns" hint="Shows a simulated example on your dashboard. No real monitoring exists in this version." checked={s.settings.digitalInsights} onChange={(digitalInsights) => setSettings({ digitalInsights })} />
-          <Toggle label="Coffee matching" hint="Off unless you choose it." checked={s.settings.socialMatching} onChange={(socialMatching) => setSettings({ socialMatching })} />
           <div className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">Leaderboard</p><p className="text-muted">Everyone with an account is on it. Colleagues see your name, level, XP, achievements, active weeks in a row, and how many activities you did this week in which areas. Mental Wellness is never named.</p></div><Link href="/leaderboard" className="btn btn-soft">Open leaderboard</Link></div>
         </div></section>
       <section className="card mt-5" aria-labelledby="ac"><h2 id="ac">Account</h2>

@@ -42,14 +42,14 @@ export default function Connection() {
   return (
     <>
       <PageHead title="Human Connection">Reasons to talk to people about something other than work. All of it is voluntary.</PageHead>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className={`grid gap-5 lg:grid-cols-2 ${s.settings.examples ? "items-start" : ""}`}>
         <div className="grid gap-5">
-          <section className="rounded-card bg-primary p-6 text-white sm:p-8" aria-labelledby="cp">
+          <section className="flex flex-col items-start justify-center rounded-card bg-primary p-6 text-white sm:p-8" aria-labelledby="cp">
             <h2 id="cp" className="!text-lg text-tint-soft">Something to ask</h2>
             <p className="mt-3 min-h-28 font-display text-3xl leading-tight" aria-live="polite">{PROMPTS[p]}</p>
             <button className="btn bg-white text-primary hover:bg-tint-soft" onClick={() => setP((p + 1 + Math.floor(Math.random() * (PROMPTS.length - 1))) % PROMPTS.length)}><Shuffle size={18} />Another question</button>
           </section>
-          <section className="card" aria-labelledby="cm">
+          {s.settings.examples && <section className="card" aria-labelledby="cm">
             <div className="flex flex-wrap items-center gap-3"><h2 id="cm">Coffee matches</h2><Sample>Example people</Sample></div>
             <Toggle label="Include me in coffee matching" hint="Off unless you turn it on. Only your name, role and shared interests would be visible to matches." checked={s.settings.socialMatching} onChange={(socialMatching) => setSettings({ socialMatching })} />
             {s.settings.socialMatching ? (
@@ -58,11 +58,11 @@ export default function Connection() {
                   <button className="btn btn-soft" disabled={asked.includes(x.id)} onClick={() => { setAsked([...asked, x.id]); toast("Demo invite only. Nothing was sent."); }}>{asked.includes(x.id) ? "Demo invite made" : "Invite for coffee"}</button></li>
               ))}</ul>
             ) : <p className="text-muted">Turn this on to see how matching would work.</p>}
-          </section>
+          </section>}
         </div>
         <ThankYou />
       </div>
-      <section className="mt-9" aria-labelledby="tg">
+      {s.settings.examples && <section className="mt-9" aria-labelledby="tg">
         <div className="mb-4 flex flex-wrap items-center gap-3"><h2 id="tg">Team challenges and groups</h2><Sample>Example teams and groups</Sample></div>
         <div className="grid gap-4 md:grid-cols-2">
           {TEAM.map((t) => {
@@ -79,7 +79,7 @@ export default function Connection() {
             return <article key={g.id} className="card flex items-center justify-between gap-4"><div><h3>{g.name}</h3><p className="mt-1">{g.about}</p></div><button className={`btn shrink-0 ${on ? "btn-text" : "btn-soft"}`} aria-label={`${on ? "Leave" : "Join"} ${g.name}`} onClick={() => toggleIn("groups", g.id)}>{on ? "Leave" : "Join"}</button></article>;
           })}
         </div>
-      </section>
+      </section>}
       <Library cats={["connection"]} title="Ways to connect today" />
     </>
   );

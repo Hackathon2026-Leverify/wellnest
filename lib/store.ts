@@ -20,7 +20,7 @@ export const emptyState = (): AppState => ({
   version: 1,
   onboarded: false,
   profile: { name: "", workStyle: "Remote", focus: [], interests: [], careerGoal: "", minutes: 15, workStart: "09:00", workEnd: "17:30", seated: false, indoorOnly: false },
-  settings: { missionsPerDay: 5, hydrationTarget: 6, moodCheckins: true, digitalInsights: true, reduceMotion: false, socialMatching: false },
+  settings: { missionsPerDay: 5, hydrationTarget: 6, moodCheckins: true, examples: false, reduceMotion: false, socialMatching: false },
   ledger: [], missions: {}, postponed: {}, games: [], moods: [], journal: [], goals: [], roadmap: [], humanFirst: [],
   redeemed: [], feedback: {}, water: {}, groups: [], challenges: [], board: { device: "", seen: 0 },
 });

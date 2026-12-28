@@ -13,7 +13,7 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 
 | Works now | Simulated or not built |
 | --- | --- |
-| Onboarding, missions, LifePoints, progress, settings | Digital patterns (sample numbers, no monitoring) |
+| Onboarding, missions, XP, progress, settings | Digital patterns (sample numbers, no monitoring) |
 | Five Brain Gym games, Human First challenges | Coffee matches, team totals and groups (example people) |
 | Breathing, mood, journal, water, nature stamps, roadmaps, goals | Reward catalogue (nothing is ordered) |
 | Accounts, sign in and sign out, a list of participants for admins | Full Admin Dashboard, password reset by email |
@@ -21,6 +21,8 @@ Or in a terminal: `npm install`, then `npm run dev`, then open http://localhost:
 | Animated guidance for every physical activity | |
 | A garden on the Rewards page that blooms from completed activities | |
 | A leaderboard of everyone with an account, with cheers between colleagues | |
+
+The simulated features are hidden until someone turns on "Show example features" in Settings.
 
 ## Missions and the checklist
 
@@ -77,6 +79,7 @@ To make someone an admin, have them create an account first, then run `node scri
 - `lib/auth-actions.ts`, `components/auth.tsx`: sign-in forms
 
 - `lib/activities.ts`: every activity, with sources
+- `components/activity-art.tsx`: one picture per activity
 - `lib/moves.ts`: the animated movements, step by step
 - `lib/store.ts`: all state, saving and points. Replace `load` and `save` to move to Supabase
 - `lib/recommend.ts`, `lib/checklist.ts`: how missions are chosen and ordered, and what the checklist shows

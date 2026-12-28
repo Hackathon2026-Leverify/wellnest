@@ -1,14 +1,14 @@
 import { MOVES } from "./moves";
 import type { Activity, Category, PointType } from "./types";
 
-export const CATS: Record<Category, { label: string; short: string; href: string; type: PointType }> = {
-  physical: { label: "Physical Wellness", short: "Body", href: "/physical", type: "wellbeing" },
-  mental: { label: "Mental Wellness", short: "Mind", href: "/mental", type: "wellbeing" },
-  brain: { label: "Brain Gym", short: "Thinking", href: "/brain", type: "development" },
-  nature: { label: "Nature Passport", short: "Nature", href: "/nature", type: "wellbeing" },
-  connection: { label: "Human Connection", short: "People", href: "/connection", type: "wellbeing" },
-  development: { label: "Personal Development", short: "Growth", href: "/development", type: "development" },
-  digital: { label: "Digital habits", short: "Screen habits", href: "/mental", type: "wellbeing" },
+export const CATS: Record<Category, { label: string; href: string; type: PointType }> = {
+  physical: { label: "Physical Wellness", href: "/physical", type: "wellbeing" },
+  mental: { label: "Mental Wellness", href: "/mental", type: "wellbeing" },
+  brain: { label: "Brain Gym", href: "/brain", type: "development" },
+  nature: { label: "Nature Passport", href: "/nature", type: "wellbeing" },
+  connection: { label: "Human Connection", href: "/connection", type: "wellbeing" },
+  development: { label: "Personal Development", href: "/development", type: "development" },
+  digital: { label: "Digital habits", href: "/mental", type: "wellbeing" },
 };
 export const CAT_KEYS = Object.keys(CATS) as Category[];
 

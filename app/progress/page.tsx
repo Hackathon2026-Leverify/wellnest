@@ -28,7 +28,8 @@ export default function Progress() {
     return { rows, from: periods[0].tip, inRange };
   }, [s.ledger, range, metric, today]);
   const unit = { n: "activities", mins: "minutes", points: "XP" }[metric];
-  const cats = CAT_KEYS.map((c) => ({ label: CATS[c].short, value: inRange.filter((l) => l.cat === c).reduce((n, l) => n + l.mins, 0) })).sort((a, b) => b.value - a.value);
+  // One bar per section of the menu, so digital habits count toward Mental Wellness, where they live.
+  const cats = CAT_KEYS.filter((c) => c !== "digital").map((c) => ({ label: CATS[c].label, value: inRange.filter((l) => CATS[l.cat].href === CATS[c].href).reduce((n, l) => n + l.mins, 0) })).sort((a, b) => b.value - a.value);
   const skills = s.games.filter((g) => g.skill === skill).slice(-12);
   const moods = [...s.moods].sort((a, b) => a.day.localeCompare(b.day)).slice(-21);
   return (

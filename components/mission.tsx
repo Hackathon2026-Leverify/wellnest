@@ -4,14 +4,10 @@ import { CalendarArrowDown, Check, Clock, Ellipsis, Play, RefreshCw, SkipForward
 import { CATS, getActivity, pointsFor } from "@/lib/activities";
 import type { missionsFor } from "@/lib/recommend";
 import { complete, replaceMission, setMission, undoComplete } from "@/lib/store";
-import type { Activity, Category } from "@/lib/types";
-import { Art } from "./art";
+import type { Activity } from "@/lib/types";
+import { ActivityArt } from "./activity-art";
 
 export type MissionView = ReturnType<typeof missionsFor>[number];
-const TINT: Record<Category, string> = { physical: "bg-tint-mid", mental: "bg-info", brain: "bg-note", nature: "bg-tint-mid", connection: "bg-note", development: "bg-note", digital: "bg-info" };
-
-export const Emblem = ({ cat, size = 48 }: { cat: Category; size?: number }) => <span className={`grid shrink-0 place-items-center rounded-ctl ${TINT[cat]}`} style={{ width: size, height: size }}><Art name={cat} size={size * 0.64} /></span>;
-
 /** Category, time and XP, always in this order. */
 export const Tags = ({ a, light = false }: { a: Activity; light?: boolean }) => (
   <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[.8125rem] sm:gap-x-3.5 sm:text-sm ${light ? "text-tint-soft" : "text-muted"}`}>
@@ -31,6 +27,8 @@ export function SetAside({ m, a }: { m: MissionView; a: Activity }) {
   );
 }
 
+export const MoreButton = ({ a, open, onClick }: { a: Activity; open: boolean; onClick: () => void }) => <button className="btn btn-text w-11 !px-0" title="Skip, move or replace" aria-label={`Skip, move or replace ${a.title}`} aria-expanded={open} onClick={onClick}><Ellipsis size={20} /></button>;
+
 export const ChangeButtons = ({ a }: { a: Activity }) => <>
   <button className="btn btn-text" onClick={() => setMission(a.id, "skipped")}><SkipForward size={18} />Skip</button>
   <button className="btn btn-text" onClick={() => setMission(a.id, "postponed")}><CalendarArrowDown size={18} />Tomorrow</button>
@@ -47,17 +45,17 @@ export function MissionRow({ m, onStart }: { m: MissionView; onStart: (a: Activi
   return (
     <li className={`rounded-ctl border p-3.5 ${done ? "border-transparent bg-tint-soft" : active ? "border-tint bg-white" : "border-line bg-white"}`}>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
-        {done ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ctl bg-secondary text-white"><Check size={24} aria-hidden="true" /></span> : <Emblem cat={a.cat} />}
+        {done ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ctl bg-secondary text-white"><Check size={24} aria-hidden="true" /></span> : <ActivityArt a={a} className="h-12 w-12" />}
         <div className="min-w-0 flex-1 basis-36">
           <h3 className={done ? "!text-muted" : ""}>{a.title}</h3>
           <div className="mt-1"><Tags a={a} /></div>
-          {!done && <p className="mt-1 text-sm text-muted">{m.missed ? <span className="font-semibold text-primary-deep">Missed {m.missed} times lately, so it's near the top</span> : m.reason}</p>}
+          {!done && <p className={`mt-1 text-sm text-muted ${m.missed ? "" : "max-sm:hidden"}`}>{m.missed ? <span className="font-semibold text-primary-deep">Missed {m.missed} times lately, so it's near the top</span> : m.reason}</p>}
         </div>
         <div className="ml-auto flex items-center gap-1">
           {done ? <><span className="px-1 font-semibold text-primary">Done</span><button className="btn btn-text" aria-label={`Undo ${a.title}`} onClick={() => undoComplete(a.id)}>Undo</button></> : <>
             <button className={`btn ${active ? "btn-main" : "btn-soft"}`} aria-label={`${active ? "Continue" : "Start"} ${a.title}`} onClick={() => onStart(a)}><Play size={15} fill="currentColor" aria-hidden="true" />{active ? "Continue" : "Start"}</button>
             <button className="btn btn-text w-11 !px-0" title="Mark as done" aria-label={`Mark ${a.title} as done`} onClick={() => complete(a.id)}><Check size={20} /></button>
-            <button className="btn btn-text w-11 !px-0" title="More options" aria-label={`More options for ${a.title}`} aria-expanded={more} onClick={() => setMore(!more)}><Ellipsis size={20} /></button>
+            <MoreButton a={a} open={more} onClick={() => setMore(!more)} />
           </>}
         </div>
       </div>

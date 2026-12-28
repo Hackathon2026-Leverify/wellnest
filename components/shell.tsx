@@ -7,8 +7,7 @@ import { checklist } from "@/lib/checklist";
 import { dayKey } from "@/lib/dates";
 import { scoreOf } from "@/lib/leaderboard";
 import { syncScore } from "@/lib/leaderboard-actions";
-import { levelOf } from "@/lib/rewards";
-import { clearSample, ensureMissions, hasSample, openStore, setBoard, storageWorks, totals, uid, useStore, useToasts } from "@/lib/store";
+import { clearSample, ensureMissions, hasSample, openStore, setBoard, storageWorks, uid, useStore, useToasts } from "@/lib/store";
 import type { User } from "@/lib/types";
 import { useStart } from "./activity";
 import { SignOut, UserProvider, useUser } from "./auth";
@@ -81,7 +80,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const ready = !!s?.onboarded;
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   useEffect(() => { document.documentElement.classList.toggle("calm", !!s?.settings.reduceMotion); }, [s?.settings.reduceMotion]);
-  useEffect(() => { window.scrollTo(0, 0); }, [path]);
+  useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, [path]);
 
   // Keep the leaderboard up to date with this browser, and hear about new cheers.
   const [got, setGot] = useState(0);
@@ -113,7 +112,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const tasks = checklist(s, today);
   const left = tasks.filter((t) => !t.done).length;
   const tabs = [NAV[0][0], NAV[0][1], NAV[1][0], NAV[1][2]];
-  const names: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Move" };
+  const names: Record<string, string> = { "/": "Home", "/missions": "Missions", "/brain": "Brain Gym", "/physical": "Physical" };
   return (
     <UserProvider value={user}>
     <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -124,7 +123,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         <button onClick={() => setTodo(true)} className="btn btn-soft mt-2 w-full shrink-0 rail:hidden"><ListChecks size={18} aria-hidden="true" />{left ? `${left} still to do today` : "All done for today"}</button>
         <div className="mt-3 flex items-center gap-3 border-t border-line pl-1 pt-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-tint font-bold text-primary-deep" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
-          <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block text-sm text-muted">{levelOf(totals(s).earned).name}, <strong className="font-semibold text-primary tabular-nums">{totals(s).earned} XP</strong></span></p>
+          <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block truncate text-sm text-muted" title={user.email}>{user.email}</span></p>
           <SignOut icon className="btn btn-text w-11 shrink-0 !px-0" />
         </div>
       </aside>

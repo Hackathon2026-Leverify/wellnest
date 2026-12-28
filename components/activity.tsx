@@ -1,15 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, Pause, Play, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Clock, Pause, Play, ThumbsDown, ThumbsUp } from "lucide-react";
 import { ACTIVITIES, CATS, pointsFor } from "@/lib/activities";
 import { addMission, complete, doneToday, setFeedback, setMission, undoComplete, useApp } from "@/lib/store";
 import { dayKey } from "@/lib/dates";
 import type { Activity, Category } from "@/lib/types";
 import { hasMove } from "@/lib/moves";
-import { Art } from "./art";
+import { ActivityArt } from "./activity-art";
 import { GuidedPlayer } from "./guided";
-import { MovePreview } from "./mover";
 import { Choice, Modal } from "./ui";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -94,26 +93,23 @@ export function FeedbackButtons({ a }: { a: Activity }) {
   );
 }
 
-const TINT: Record<Category, string> = { physical: "bg-tint-mid", mental: "bg-info", brain: "bg-note", nature: "bg-tint-mid", connection: "bg-note", development: "bg-info", digital: "bg-info" };
-
 export function ActivityCard({ a, onStart }: { a: Activity; onStart: (a: Activity) => void }) {
   const s = useApp();
   const done = doneToday(s, a.id);
   const [live, setLive] = useState(false);
-  const move = hasMove(a.id);
   return (
-    <article className="flex flex-col overflow-hidden rounded-card border border-line bg-white" onPointerEnter={(e) => e.pointerType === "mouse" && setLive(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setLive(false)}>
-      {move ? (
-        <button className="relative block w-full" onClick={() => onStart(a)} onFocus={() => setLive(true)} onBlur={() => setLive(false)} aria-label={`Watch how to do ${a.title}`}>
-          <MovePreview id={a.id} playing={live} className="aspect-[16/11] w-full overflow-hidden" />
-          <span className={`absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-white text-primary transition-opacity ${live ? "opacity-0" : ""}`}><Play size={20} fill="currentColor" /></span>
-        </button>
-      ) : <div className={`relative flex h-24 items-end overflow-hidden px-5 ${TINT[a.cat]}`}><span className="absolute -right-4 -top-5 opacity-25"><Art name={a.cat} size={150} /></span><Art name={a.cat} size={68} /></div>}
-      <div className="flex grow flex-col p-5">
-      <div className="flex items-start justify-between gap-2"><div><h3 className="!text-xl">{a.title}</h3><Facts a={a} /></div><span className="-mr-3 -mt-2"><FeedbackButtons a={a} /></span></div>
-      <p className="mt-3">{a.desc}</p>
-      <details className="mt-2 grow">
-        <summary className="py-1.5 font-semibold text-primary">Benefits and other ways to do it</summary>
+    <article className="flex flex-col rounded-card border border-line bg-white p-4" onPointerEnter={(e) => e.pointerType === "mouse" && setLive(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setLive(false)}>
+      <div className="flex gap-4">
+        {hasMove(a.id) ? (
+          <button className="relative h-24 w-24 shrink-0 self-start rounded-ctl sm:h-28 sm:w-28" onClick={() => onStart(a)} onFocus={() => setLive(true)} onBlur={() => setLive(false)} aria-label={`Watch how to do ${a.title}`}>
+            <ActivityArt a={a} playing={live} className="h-full w-full" />
+            <span className={`absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full bg-white text-primary transition-opacity ${live ? "opacity-0" : ""}`}><Play size={14} fill="currentColor" aria-hidden="true" /></span>
+          </button>
+        ) : <ActivityArt a={a} className="h-24 w-24 sm:h-28 sm:w-28" />}
+        <div className="min-w-0"><h3 className="!text-[1.0625rem]">{a.title}</h3><Facts a={a} /><p className="mt-1.5">{a.desc}</p></div>
+      </div>
+      <details className="mt-1.5 grow">
+        <summary className="py-1.5 text-sm font-semibold text-primary">Benefits and other ways to do it</summary>
         <div className="space-y-2 pb-1">
           <Evidence a={a} />
           {a.alt && <p className="text-[.95rem]"><strong>Another way:</strong> {a.alt}</p>}
@@ -121,10 +117,10 @@ export function ActivityCard({ a, onStart }: { a: Activity; onStart: (a: Activit
           {a.safety && <p className="text-[.95rem]"><strong>Take care:</strong> {a.safety}</p>}
         </div>
       </details>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-1">
         {done ? <><span className="btn bg-tint-mid"><Check size={18} />Done today</span><button className="btn btn-text" onClick={() => undoComplete(a.id)}>Undo</button></>
           : <><button className="btn btn-main" onClick={() => onStart(a)}>Start</button><button className="btn btn-text" onClick={() => addMission(a.id)}>Add to today</button></>}
-      </div>
+        <span className="-mr-2 ml-auto"><FeedbackButtons a={a} /></span>
       </div>
     </article>
   );
@@ -138,19 +134,22 @@ export function Library({ cats, title, exclude = [] }: { cats: Category[]; title
   const kinds = ["All", ...new Set(all.map((a) => a.kind!))];
   const [kind, setKind] = useState("All");
   const [seated, setSeated] = useState(s.profile.seated);
-  const list = all.filter((a) => (kind === "All" || a.kind === kind) && (!seated || a.seated || a.alt));
+  const [quick, setQuick] = useState(false);
+  const canFilterQuick = all.some((a) => a.mins <= 5) && all.some((a) => a.mins > 5);
+  const list = all.filter((a) => (kind === "All" || a.kind === kind) && (!quick || a.mins <= 5) && (!seated || a.seated || a.alt));
   const canFilterSeated = cats.includes("physical") || cats.includes("nature");
   return (
     <section className="mt-9">
       <h2 className="mb-4">{title}</h2>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Choice label={`Filter ${CATS[cats[0]].label} activities`} options={kinds.map((k) => ({ value: k, label: k }))} value={kind} onChange={setKind} />
+        {canFilterQuick && <button className="chip" aria-pressed={quick} onClick={() => setQuick(!quick)}><Clock size={16} aria-hidden="true" />5 minutes or less</button>}
         {canFilterSeated && <button className="chip" aria-pressed={seated} onClick={() => setSeated(!seated)}>Has a seated or gentler version</button>}
       </div>
       {list.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.map((a) => <ActivityCard key={a.id} a={a} onStart={start} />)}</div>
       ) : (
-        <div className="card"><p>Nothing matches both filters.</p><button className="btn btn-soft mt-3" onClick={() => { setKind("All"); setSeated(false); }}>Clear filters</button></div>
+        <div className="card"><p>Nothing matches these filters.</p><button className="btn btn-soft mt-3" onClick={() => { setKind("All"); setSeated(false); setQuick(false); }}>Clear filters</button></div>
       )}
       {player}
     </section>

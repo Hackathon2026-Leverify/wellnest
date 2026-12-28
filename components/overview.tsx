@@ -5,13 +5,12 @@ import { getActivity, pointsFor } from "@/lib/activities";
 import { GAMES } from "@/lib/brain";
 import { fmtDay, lastDays, parseDay } from "@/lib/dates";
 import { messageFor } from "@/lib/messages";
-import { levelOf } from "@/lib/rewards";
-import { doneToday, totals } from "@/lib/store";
+import { doneToday } from "@/lib/store";
 import type { Activity, AppState, Category } from "@/lib/types";
 import { Art } from "./art";
 import { useUser } from "./auth";
-import { Emblem, Tags, type MissionView } from "./mission";
-import { Bar } from "./ui";
+import { ActivityArt } from "./activity-art";
+import { Tags, type MissionView } from "./mission";
 
 /** Missions done today, as a ring that fills. */
 function DayRing({ done, of }: { done: number; of: number }) {
@@ -45,7 +44,7 @@ export function Hero({ s, today, missions, onStart }: { s: AppState; today: stri
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3.5 rounded-ctl bg-white p-4 text-ink">
         {a ? <>
-          <Emblem cat={a.cat} size={52} />
+          <ActivityArt a={a} className="h-14 w-14" />
           <div className="min-w-0 flex-1 basis-36">
             <p className="text-sm font-semibold text-muted">{next!.status === "active" ? "In progress" : done ? "Next, if you'd like" : "A good place to start"}</p>
             <h2 className="!text-lg">{a.title}</h2>
@@ -82,9 +81,9 @@ export function WellnessCards({ s, today }: { s: AppState; today: string }) {
           const on = new Set(mine.map((l) => l.day));
           return (
             <li key={x.href}>
-              <Link href={x.href} className={`group flex h-full flex-col rounded-card border border-line p-5 transition-shadow hover:shadow-card ${x.look}`}>
+              <Link href={x.href} className={`group flex h-full flex-col rounded-card border border-line p-4 transition-shadow sm:p-5 hover:shadow-card ${x.look}`}>
                 <span className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-ctl bg-white"><Art name={x.cats[0]} size={28} /></span><h3 className="grow">{x.title}</h3><ArrowRight size={18} className="shrink-0 text-muted md:hidden xl:block transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
-                <span className="mt-4 flex flex-wrap items-baseline gap-x-2"><strong className="text-2xl font-bold tabular-nums">{mine.length}</strong><span className="text-muted">{mine.length === 1 ? "activity" : "activities"}, {mins} min in 7 days</span></span>
+                <span className="mt-2 flex flex-wrap items-baseline sm:mt-4 gap-x-2"><strong className="text-2xl font-bold tabular-nums">{mine.length}</strong><span className="text-muted">{mine.length === 1 ? "activity" : "activities"}, {mins} min in 7 days</span></span>
                 <span className="mt-auto flex gap-1.5 pt-3" role="img" aria-label={`Active on ${on.size} of the last 7 days`}>
                   {days.map((d) => <span key={d} className="flex-1 text-center text-xs text-muted" aria-hidden="true"><i className={`mb-1 block h-2 rounded-full ${on.has(d) ? "bg-secondary" : "bg-white"}`} />{fmtDay(d, { weekday: "narrow" })}</span>)}
                 </span>
@@ -97,33 +96,18 @@ export function WellnessCards({ s, today }: { s: AppState; today: string }) {
   );
 }
 
-export function LifePoints({ s }: { s: AppState }) {
-  const t = totals(s), level = levelOf(t.earned);
-  return (
-    <section className="card" aria-labelledby="lp">
-      <div className="flex items-center justify-between gap-3"><h2 id="lp">LifePoints</h2><span className="badge text-sm">{level.name}</span></div>
-      <p className="mt-2 text-4xl font-bold tracking-tight text-primary tabular-nums">{t.earned.toLocaleString("en-GB")} <span className="text-lg font-semibold text-muted">XP</span></p>
-      <div className="mt-4"><Bar value={t.earned - level.from} max={level.next ? level.next.at - level.from : 1} label={level.next ? `Progress to ${level.next.name}` : "Final level reached"} /></div>
-      <p className="mt-2 text-muted">{level.next ? <><strong className="text-ink tabular-nums">{level.next.left} XP</strong> to {level.next.name}</> : "You've reached the final level."}</p>
-      <dl className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-ctl bg-tint-soft p-3"><dt className="flex items-center gap-2 text-sm text-muted"><i className="h-2.5 w-2.5 rounded-full bg-secondary" />Wellbeing</dt><dd className="mt-0.5 text-xl font-bold tabular-nums">{t.wellbeing}</dd></div>
-        <div className="rounded-ctl bg-info p-3"><dt className="flex items-center gap-2 text-sm text-muted"><i className="h-2.5 w-2.5 rounded-full bg-violet" />Development</dt><dd className="mt-0.5 text-xl font-bold tabular-nums">{t.development}</dd></div>
-      </dl>
-      <Link href="/rewards" className="btn btn-text -mb-2 -ml-2 mt-2">{t.balance} XP to spend<ArrowRight size={16} aria-hidden="true" /></Link>
-    </section>
-  );
-}
-
-/** The Brain Gym game among today's missions, or a different one each day. */
+/** A Brain Gym game that isn't among today's missions, different each day. */
 export function BrainChallenge({ s, today, missions, onStart }: { s: AppState; today: string; missions: MissionView[]; onStart: (a: Activity) => void }) {
-  const g = GAMES.find((x) => missions.some((m) => m.activityId === `game-${x.id}`)) ?? GAMES[Math.floor(parseDay(today).getTime() / 864e5) % GAMES.length];
+  const others = GAMES.filter((x) => !missions.some((m) => m.activityId === `game-${x.id}`));
+  const games = others.length ? others : GAMES;
+  const g = games[Math.floor(parseDay(today).getTime() / 864e5) % games.length];
   const a = getActivity(`game-${g.id}`)!;
   const last = s.games.filter((x) => x.game === g.id).at(-1);
   const played = doneToday(s, a.id);
   return (
     <section className="flex flex-col rounded-card border border-line bg-info p-5 sm:p-6" aria-labelledby="bc">
       <div className="flex items-start justify-between gap-4">
-        <div><p className="text-sm font-semibold text-primary">Today's brain challenge</p><h2 id="bc" className="mt-0.5 !text-xl">{g.title}</h2></div>
+        <div><p className="text-sm font-semibold text-primary">Today's brain challenge</p><h3 id="bc" className="mt-0.5 !text-xl">{g.title}</h3></div>
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-ctl bg-white"><Art name={g.art} size={38} /></span>
       </div>
       <p className="mt-2">{g.about}</p>

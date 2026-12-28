@@ -48,15 +48,15 @@ export function rank(s: AppState, day: string): Pick[] {
   const missed = missedOften(s, day);
   const times = new Map<string, number>();
   for (const l of s.ledger) if (l.day >= addDays(day, -28) && l.day < day) times.set(l.activityId, (times.get(l.activityId) ?? 0) + 1);
-  const signalIds = new Set(s.settings.digitalInsights ? SIGNALS.map((x) => x.activityId) : []);
+  const signalIds = new Set(s.settings.examples ? SIGNALS.map((x) => x.activityId) : []);
 
   return ACTIVITIES.filter((a) => !(s.profile.indoorOnly && a.outdoor && !a.indoor) && !(s.profile.seated && !a.seated && !a.alt))
     .map((a) => {
       const f: [number, string][] = [[0.1, "Adds some variety to your day"]];
-      if (s.profile.focus.includes(a.cat)) f.push([2.5, `You chose ${CATS[a.cat].short.toLowerCase()} as a focus`]);
+      if (s.profile.focus.includes(a.cat)) f.push([2.5, `You chose ${CATS[a.cat].label} as a focus`]);
       if (a.interests?.some((i) => s.profile.interests.includes(i))) f.push([2, `Matches your interest in ${a.interests.find((i) => s.profile.interests.includes(i))!.toLowerCase()}`]);
       if (s.feedback[a.id] === "up") f.push([2.8, "You liked this one before"]);
-      if (week.length > 3 && !weekCats.has(a.cat)) f.push([1.6, `Something different: no ${CATS[a.cat].short.toLowerCase()} activity yet this week`]);
+      if (week.length > 3 && !weekCats.has(a.cat)) f.push([1.6, `Something different: no ${CATS[a.cat].label} activity yet this week`]);
       const misses = missed.get(a.id);
       if (misses) f.push([3 + Math.min(misses, 5) * 0.5, missNote(misses)]);
       if ((times.get(a.id) ?? 0) >= 3) f.push([1.4, "You do this one often"]);

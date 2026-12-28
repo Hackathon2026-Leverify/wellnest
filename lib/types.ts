@@ -81,7 +81,8 @@ export interface Settings {
   missionsPerDay: number;
   hydrationTarget: number;
   moodCheckins: boolean;
-  digitalInsights: boolean;
+  /** Shows previews of ideas that aren't built yet, with made-up data. */
+  examples: boolean;
   reduceMotion: boolean;
   socialMatching: boolean;
 }
