@@ -44,8 +44,8 @@ export function HumanFirst() {
     <>
       <Link href="/brain" className="btn btn-text -ml-3 mb-2"><ChevronLeft size={18} />Brain Gym</Link>
       <h1>Human First, AI Second</h1>
-      <p className="mt-2 max-w-2xl text-lg text-soft">Think it through yourself, commit to an answer, and only then compare. {i === daily ? "This is today's challenge." : ""}</p>
-      <section className="mt-6 rounded-[28px] bg-forest p-6 text-white sm:p-9"><h2 className="!text-lg text-leaf">{c.title}</h2><p className="mt-2 max-w-3xl font-display text-2xl leading-snug sm:text-[1.7rem]">{c.question}</p></section>
+      <p className="mt-2 max-w-2xl text-lg text-muted">Think it through yourself, commit to an answer, and only then compare. {i === daily ? "This is today's challenge." : ""}</p>
+      <section className="mt-6 rounded-card bg-primary p-6 text-white sm:p-9"><h2 className="!text-lg text-tint-soft">{c.title}</h2><p className="mt-2 max-w-3xl font-display text-2xl leading-snug sm:text-[1.7rem]">{c.question}</p></section>
       {!show ? (
         <form onSubmit={submit} noValidate className="card mt-5 max-w-3xl">
           <label htmlFor="ha" className="font-semibold">Your answer</label>
@@ -55,12 +55,12 @@ export function HumanFirst() {
           <textarea id="hr" rows={4} className="field mt-1.5" value={f.reasoning} aria-invalid={!!err.reasoning} aria-describedby="hre" onChange={(e) => setF({ ...f, reasoning: e.target.value })} />
           <FieldError id="hre">{err.reasoning}</FieldError>
           <button className="btn btn-main mt-4">Lock in my answer</button>
-          <p className="mt-3 text-soft">The explanation stays hidden until you've answered. Take a walk first if you're stuck.</p>
+          <p className="mt-3 text-muted">The explanation stays hidden until you've answered. Take a walk first if you're stuck.</p>
         </form>
       ) : (
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
           <section className="card"><h2>Your thinking</h2><p className="mt-3 whitespace-pre-wrap break-words font-semibold">{saved.answer}</p><p className="mt-2 whitespace-pre-wrap break-words">{saved.reasoning}</p><button className="btn btn-text -ml-3 mt-2" onClick={() => { setRedo(true); setFb(null); }}>Answer again</button></section>
-          <section className="rounded-[22px] bg-dew p-5 sm:p-6"><h2>One explanation</h2><p className="mt-3">{c.answer}</p><h3 className="mt-5">Other ways in</h3><ul className="mt-2 list-disc space-y-1.5 pl-5">{c.alternatives.map((a) => <li key={a}>{a}</li>)}</ul></section>
+          <section className="rounded-card bg-tint-soft p-5 sm:p-6"><h2>One explanation</h2><p className="mt-3">{c.answer}</p><h3 className="mt-5">Other ways in</h3><ul className="mt-2 list-disc space-y-1.5 pl-5">{c.alternatives.map((a) => <li key={a}>{a}</li>)}</ul></section>
           <section className="card lg:col-span-2" aria-live="polite">
             <h2>Check your reasoning</h2>
             {fb === null ? <><p className="mt-2">Compare your reasoning with the explanation first. Then see what you covered and what to think about next.</p><button className="btn btn-main mt-4" onClick={feedback}>Check my reasoning</button></>

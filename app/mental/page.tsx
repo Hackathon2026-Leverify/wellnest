@@ -22,11 +22,11 @@ function Mood() {
   return (
     <section className="card" aria-labelledby="md">
       <h2 id="md">How are you, honestly?</h2>
-      <p className="mt-1 text-soft">Optional, and worth no points. It's only for you.</p>
+      <p className="mt-1 text-muted">Optional, and worth no points. It's only for you.</p>
       <div className="mt-4 grid grid-cols-5 gap-1.5" role="group" aria-label="Mood">
         {MOODS.map((m, i) => (
-          <button key={m} aria-pressed={mine?.mood === i + 1} onClick={() => log(i + 1)} className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold ${mine?.mood === i + 1 ? "bg-forest text-white" : "bg-dew hover:bg-leaf"}`}>
-            <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e9c383" /><g stroke="#4d3018" strokeWidth="2.400" strokeLinecap="round" fill="none"><path d="M11.500 11.500v2M20.500 11.500v2" /><path d={FACES[i]} /></g></svg>{m}
+          <button key={m} aria-pressed={mine?.mood === i + 1} onClick={() => log(i + 1)} className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-card text-sm font-semibold ${mine?.mood === i + 1 ? "bg-primary text-white" : "bg-tint-soft hover:bg-tint-mid"}`}>
+            <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--color-highlight)" /><g stroke="var(--color-ink)" strokeWidth="2.400" strokeLinecap="round" fill="none"><path d="M11.500 11.500v2M20.500 11.500v2" /><path d={FACES[i]} /></g></svg>{m}
           </button>
         ))}
       </div>
@@ -58,7 +58,7 @@ function Journal() {
   return (
     <section className="card" aria-labelledby="jr">
       <h2 id="jr">Private journal</h2>
-      <p className="mt-1 flex items-start gap-2 text-soft"><Lock size={17} className="mt-1 shrink-0" />Saved only in this browser. Your employer can't read it through this app.</p>
+      <p className="mt-1 flex items-start gap-2 text-muted"><Lock size={17} className="mt-1 shrink-0" />Saved only in this browser. Your employer can't read it through this app.</p>
       <div className="mt-4"><Choice label="Entry type" options={[{ value: "journal", label: "Free writing" }, { value: "gratitude", label: "Three good things" }]} value={kind} onChange={(k) => { setKind(k as typeof kind); setErr(""); }} /></div>
       <form onSubmit={save} noValidate className="mt-4">
         {kind === "journal" ? <>
@@ -82,7 +82,7 @@ export default function Mental() {
       <Breathing />
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-2"><Mood /><Journal /></div>
       <Library cats={["mental", "digital"]} title="Mindfulness, resets and time off screens" exclude={["breathing", "journal", "gratitude"]} />
-      <section className="mt-9 rounded-[28px] bg-sand p-6 sm:p-7">
+      <section className="mt-9 rounded-card bg-note p-6 sm:p-7">
         <h2>If things feel heavy</h2>
         <p className="mt-2 max-w-3xl">These activities support everyday wellbeing. They don't diagnose or replace care. If you're struggling, a doctor, a counsellor or your workplace's assistance programme can help. <a className="font-semibold underline underline-offset-4" href="https://findahelpline.com" target="_blank" rel="noreferrer">findahelpline.com</a> lists free support lines by country. If you might be in danger, call your local emergency number now.</p>
       </section>

@@ -33,20 +33,20 @@ export function Game({ id }: { id: GameId }) {
     <>
       <Link href="/brain" className="btn btn-text -ml-3 mb-2"><ChevronLeft size={18} />Brain Gym</Link>
       <h1>{g.title}</h1>
-      <p className="mt-2 max-w-2xl text-lg text-soft">{g.about}</p>
+      <p className="mt-2 max-w-2xl text-lg text-muted">{g.about}</p>
       <div className="mb-7 mt-4"><Choice label="Level" options={g.levels.map((l, i) => ({ value: (i + 1) as Level, label: `${i + 1}. ${l}` }))} value={level} onChange={(l) => again(l)} /></div>
       {res ? (
-        <section className="pop max-w-2xl rounded-[28px] bg-forest p-6 text-white sm:p-9" aria-live="polite">
-          <p className="text-leaf">{g.skill}, level {level}</p>
+        <section className="pop max-w-2xl rounded-card bg-primary p-6 text-white sm:p-9" aria-live="polite">
+          <p className="text-tint-soft">{g.skill}, level {level}</p>
           <p className="font-display text-6xl font-semibold tabular-nums">{res.score}</p>
           <p className="mt-3 text-lg">{res.note}</p>
-          {mine.length > 1 && <p className="mt-1 text-leaf">Your earlier scores: {mine.slice(-6, -1).map((r) => r.score).join(", ")}.</p>}
+          {mine.length > 1 && <p className="mt-1 text-tint-soft">Your earlier scores: {mine.slice(-6, -1).map((r) => r.score).join(", ")}.</p>}
           <div className="mt-6 flex flex-wrap gap-2">
-            <button className="btn bg-white text-forest" onClick={() => again()}>Play again</button>
-            {level < 3 && <button className="btn bg-moss text-white" onClick={() => again((level + 1) as Level)}>Try level {level + 1}</button>}
+            <button className="btn bg-white text-primary" onClick={() => again()}>Play again</button>
+            {level < 3 && <button className="btn btn-main" onClick={() => again((level + 1) as Level)}>Try level {level + 1}</button>}
             <Link href="/brain" className="btn text-white underline underline-offset-4">Back to Brain Gym</Link>
           </div>
-          <p className="mt-5 text-leaf">{g.scoring} Points count once a day, so there's no need to keep playing.</p>
+          <p className="mt-5 text-tint-soft">{g.scoring} Points count once a day, so there's no need to keep playing.</p>
         </section>
       ) : <Play key={`${id}-${level}-${round}`} level={level} onFinish={finish} />}
     </>

@@ -35,10 +35,10 @@ export function Player({ a, onClose }: { a: Activity; onClose: () => void }) {
   const last = i === a.steps.length - 1;
   return (
     <Modal title={a.title} onClose={onClose}>
-      <p className="mt-1 text-soft">{a.desc}</p>
-      {s.profile.indoorOnly && a.indoor ? <p className="mt-3 rounded-2xl bg-mist p-3"><strong>Indoor version:</strong> {a.indoor}</p> : null}
-      <div className="mt-5 rounded-2xl bg-dew p-5">
-        <p className="text-soft">Step {i + 1} of {a.steps.length}</p>
+      <p className="mt-1 text-muted">{a.desc}</p>
+      {s.profile.indoorOnly && a.indoor ? <p className="mt-3 rounded-card bg-info p-3"><strong>Indoor version:</strong> {a.indoor}</p> : null}
+      <div className="mt-5 rounded-card bg-tint-soft p-5">
+        <p className="text-muted">Step {i + 1} of {a.steps.length}</p>
         <p className="mt-1 min-h-20 font-display text-xl leading-snug" aria-live="polite">{a.steps[i]}</p>
         <div className="mt-3 flex gap-2">
           <button className="btn btn-text" disabled={!i} style={{ opacity: i ? 1 : 0.4 }} onClick={() => setI(i - 1)}>Back</button>
@@ -56,18 +56,18 @@ export function Player({ a, onClose }: { a: Activity; onClose: () => void }) {
           {a.indoor && !s.profile.indoorOnly && <p><strong>Indoors:</strong> {a.indoor}</p>}
         </div>
       )}
-      {a.safety && <p className="mt-3 rounded-2xl bg-sand p-3"><strong>Take care:</strong> {a.safety}</p>}
+      {a.safety && <p className="mt-3 rounded-card bg-note p-3"><strong>Take care:</strong> {a.safety}</p>}
       <button className="btn btn-main mt-6 w-full" onClick={() => { complete(a.id); onClose(); }}><Check size={18} />I've done this</button>
     </Modal>
   );
 }
 
 export const Facts = ({ a }: { a: Activity }) => (
-  <p className="text-soft">{a.mins} min, {a.difficulty.toLowerCase()}, {pointsFor(a)} {pointType(a)} points</p>
+  <p className="text-muted">{a.mins} min, {a.difficulty.toLowerCase()}, {pointsFor(a)} {pointType(a)} points</p>
 );
 
 export const Evidence = ({ a }: { a: Activity }) => (
-  <p className="text-[.95rem]"><strong>Why it may help:</strong> {a.benefit}.{a.evidence && <span className="text-soft"> Source: {a.evidence}</span>}</p>
+  <p className="text-[.95rem]"><strong>Why it may help:</strong> {a.benefit}.{a.evidence && <span className="text-muted"> Source: {a.evidence}</span>}</p>
 );
 
 /** Starts an activity: opens the page where it happens, or the step-by-step player. */
@@ -88,13 +88,13 @@ export function FeedbackButtons({ a }: { a: Activity }) {
   const f = useApp().feedback[a.id];
   return (
     <span className="flex">
-      <button className={`btn btn-text w-11 !px-0 ${f === "up" ? "bg-leaf" : ""}`} aria-pressed={f === "up"} aria-label={`More like ${a.title}`} title="More like this" onClick={() => setFeedback(a.id, "up")}><ThumbsUp size={18} /></button>
-      <button className={`btn btn-text w-11 !px-0 ${f === "down" ? "bg-sand" : ""}`} aria-pressed={f === "down"} aria-label={`Fewer like ${a.title}`} title="Not for me" onClick={() => setFeedback(a.id, "down")}><ThumbsDown size={18} /></button>
+      <button className={`btn btn-text w-11 !px-0 ${f === "up" ? "bg-tint-mid" : ""}`} aria-pressed={f === "up"} aria-label={`More like ${a.title}`} title="More like this" onClick={() => setFeedback(a.id, "up")}><ThumbsUp size={18} /></button>
+      <button className={`btn btn-text w-11 !px-0 ${f === "down" ? "bg-note" : ""}`} aria-pressed={f === "down"} aria-label={`Fewer like ${a.title}`} title="Not for me" onClick={() => setFeedback(a.id, "down")}><ThumbsDown size={18} /></button>
     </span>
   );
 }
 
-const TINT: Record<Category, string> = { physical: "#cfe3c4", mental: "#cfe2f0", brain: "#f7d6bd", nature: "#cfe3c4", connection: "#f9e2ad", development: "#f3dfc3", digital: "#c3d6e8" };
+const TINT: Record<Category, string> = { physical: "bg-tint-mid", mental: "bg-info", brain: "bg-note", nature: "bg-tint-mid", connection: "bg-note", development: "bg-info", digital: "bg-info" };
 
 export function ActivityCard({ a, onStart }: { a: Activity; onStart: (a: Activity) => void }) {
   const s = useApp();
@@ -102,18 +102,18 @@ export function ActivityCard({ a, onStart }: { a: Activity; onStart: (a: Activit
   const [live, setLive] = useState(false);
   const move = hasMove(a.id);
   return (
-    <article className="flex flex-col overflow-hidden rounded-[22px] bg-white" onPointerEnter={(e) => e.pointerType === "mouse" && setLive(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setLive(false)}>
+    <article className="flex flex-col overflow-hidden rounded-card border border-line bg-white" onPointerEnter={(e) => e.pointerType === "mouse" && setLive(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setLive(false)}>
       {move ? (
         <button className="relative block w-full" onClick={() => onStart(a)} onFocus={() => setLive(true)} onBlur={() => setLive(false)} aria-label={`Watch how to do ${a.title}`}>
           <MovePreview id={a.id} playing={live} className="aspect-[16/11] w-full overflow-hidden" />
-          <span className={`absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-white text-forest shadow-md transition-opacity ${live ? "opacity-0" : ""}`}><Play size={20} fill="currentColor" /></span>
+          <span className={`absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-white text-primary transition-opacity ${live ? "opacity-0" : ""}`}><Play size={20} fill="currentColor" /></span>
         </button>
-      ) : <div className="relative flex h-24 items-end overflow-hidden px-5" style={{ background: TINT[a.cat] }}><span className="absolute -right-4 -top-5 opacity-25"><Art name={a.cat} size={150} /></span><Art name={a.cat} size={68} /></div>}
+      ) : <div className={`relative flex h-24 items-end overflow-hidden px-5 ${TINT[a.cat]}`}><span className="absolute -right-4 -top-5 opacity-25"><Art name={a.cat} size={150} /></span><Art name={a.cat} size={68} /></div>}
       <div className="flex grow flex-col p-5">
       <div className="flex items-start justify-between gap-2"><div><h3 className="!text-xl">{a.title}</h3><Facts a={a} /></div><span className="-mr-3 -mt-2"><FeedbackButtons a={a} /></span></div>
       <p className="mt-3">{a.desc}</p>
       <details className="mt-2 grow">
-        <summary className="py-1.5 font-semibold text-forest">Benefits and other ways to do it</summary>
+        <summary className="py-1.5 font-semibold text-primary">Benefits and other ways to do it</summary>
         <div className="space-y-2 pb-1">
           <Evidence a={a} />
           {a.alt && <p className="text-[.95rem]"><strong>Another way:</strong> {a.alt}</p>}
@@ -122,7 +122,7 @@ export function ActivityCard({ a, onStart }: { a: Activity; onStart: (a: Activit
         </div>
       </details>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {done ? <><span className="btn bg-leaf"><Check size={18} />Done today</span><button className="btn btn-text" onClick={() => undoComplete(a.id)}>Undo</button></>
+        {done ? <><span className="btn bg-tint-mid"><Check size={18} />Done today</span><button className="btn btn-text" onClick={() => undoComplete(a.id)}>Undo</button></>
           : <><button className="btn btn-main" onClick={() => onStart(a)}>Start</button><button className="btn btn-text" onClick={() => addMission(a.id)}>Add to today</button></>}
       </div>
       </div>

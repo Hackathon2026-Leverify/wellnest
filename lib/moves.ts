@@ -54,9 +54,8 @@ export interface MoveStep {
   scroll?: number;
   /** Shows how full the glass is while pouring. */
   pour?: boolean;
-  scene?: Move["scene"];
 }
-export interface Move { person: 0 | 1 | 2 | 3; scene: "sun" | "mist" | "leaf" | "clay" | "night" | "park"; steps: MoveStep[] }
+export interface Move { /** Walk past trees instead of windows. */ outdoors?: boolean; steps: MoveStep[] }
 
 export const REST: Pose = { hx: 175, foot: null, torso: 0, curl: 0, head: 0, turn: 0, sx: 0, sy: 0, twist: 0, an: [9, 5], af: [-9, -5], ln: [4, 2], lf: [-4, -2], handN: null, handF: null, tn: null, tf: null, bendN: 1, bendF: 1, thigh: 1, lift: 0, eyes: 1, breath: 0 };
 
@@ -77,7 +76,7 @@ const walk = (speed: number, stride: number, elbow: number, extra: Partial<Pose>
 };
 
 export const MOVES: Record<string, Move> = {
-  "desk-stretch": { person: 0, scene: "sun", steps: [
+  "desk-stretch": { steps: [
     { text: "Sit tall. Lift your shoulders as you breathe in, then let them drop.", secs: 24, view: "front", base: SIT_FRONT, cam: [65, 58, 220], props: ["chair"], feel: { at: "shoulders", label: "Tops of your shoulders" },
       frames: [{ p: { sy: -11, breath: 1 }, move: 2, hold: 0.8, cue: "Breathe in, lift" }, { p: { sy: 3, breath: 0 }, move: 2.2, hold: 1.2, cue: "Breathe out, drop" }] },
     { text: "Lower one ear toward your shoulder. Hold, then change sides.", secs: 40, view: "front", base: SIT_FRONT, cam: HEAD_CAM, props: ["chair"], feel: { at: "neckL", label: "Side of your neck" },
@@ -87,14 +86,14 @@ export const MOVES: Record<string, Move> = {
     { text: "Clasp your hands in front, push them away and round your upper back.", secs: 25, view: "side", base: { ...SIT_SIDE, bendF: 1 }, cam: [55, 62, 245], props: ["chair"], feel: { at: "back", label: "Between your shoulder blades" },
       frames: [{ p: { an: [55, 95], af: [55, 95], curl: 0, head: 0 }, move: 1.6, hold: 0.5, cue: "Clasp your hands" }, { p: { an: [82, 86], af: [80, 86], curl: 22, head: 26, torso: 4 }, move: 2, hold: 4, cue: "Push away and hold" }] },
   ] },
-  "stand-reset": { person: 1, scene: "leaf", steps: [
+  "stand-reset": { steps: [
     { text: "Stand up and shake out your arms and legs.", secs: 25, view: "front", cue: "Loose and easy",
       loop: (t) => { const a = Math.sin(t * 13), b = Math.sin(t * 1.6); const k = Math.max(0, b), j = Math.max(0, -b); return { an: [26 + 5 * a, 18 + 22 * a], af: [-26 + 5 * a, -18 + 22 * a], ln: [4 + k * (14 + 3 * a), 2 + k * 8 * a], lf: [-4 - j * (14 + 3 * a), -2 + j * 8 * a], torso: 2 * b, sy: a }; } },
     { text: "Rise onto your toes, then lower slowly. Ten times, holding your desk if you like.", secs: 40, view: "side", base: { ...STAND_SIDE, hx: 150, ln: [1, 0], lf: [-1, 0], tn: [205, 168], af: [4, 8], bendN: -1 }, props: ["desk"], feel: { at: "calfN", label: "Calves" },
       frames: [{ p: { lift: 15 }, move: 1, hold: 0.8, cue: "Rise up" }, { p: { lift: 0 }, move: 1.7, hold: 0.4, cue: "Lower slowly" }] },
     { text: "Walk to the furthest point in the room and back.", secs: 45, view: "side", loop: walk(0.8, 24, 16), scroll: 62, cue: "Easy pace", props: [] },
   ] },
-  "seated-twist": { person: 2, scene: "mist", steps: [
+  "seated-twist": { steps: [
     { text: "Sit tall and turn your upper body to one side. Hold, then turn the other way.", secs: 40, view: "front", base: { ...SIT_FRONT, bendF: -1 }, cam: [45, 50, 260], props: ["chair"], feel: { at: "back", label: "Middle of your back" },
       frames: [{ p: { twist: 1, turn: 1, tf: [203, 214], tn: [214, 192] }, move: 2, hold: 3, cue: "Turn and hold" }, { p: { twist: 0, turn: 0, tf: [148, 206], tn: [202, 206] }, move: 1.6, hold: 0.5, cue: "Back to the middle" }, { p: { twist: -1, turn: -1, tn: [147, 214], tf: [136, 192] }, move: 2, hold: 3, cue: "Other side" }, { p: { twist: 0, turn: 0, tf: [148, 206], tn: [202, 206] }, move: 1.6, hold: 0.5, cue: "Back to the middle" }] },
     { text: "Reach one arm up and over in a long curve. Change sides.", secs: 40, view: "front", base: SIT_FRONT, cam: [35, 12, 280], props: ["chair"], feel: { at: "sideL", label: "Along your side" },
@@ -102,7 +101,7 @@ export const MOVES: Record<string, Move> = {
     { text: "Clasp your hands behind you, draw your shoulders back and open your chest.", secs: 25, view: "side", base: { ...SIT_SIDE, hx: 160 }, cam: [40, 58, 245], props: ["stool"], feel: { at: "chest", label: "Across your chest" },
       frames: [{ p: { an: [-24, -30], af: [-20, -28], curl: 3 }, move: 1.6, hold: 0.6, cue: "Clasp behind you" }, { p: { an: [-52, -58], af: [-50, -56], curl: -8, head: -10, torso: -2, sx: -4 }, move: 2, hold: 3.5, cue: "Lift your chest, hold" }] },
   ] },
-  "wrist-reset": { person: 3, scene: "clay", steps: [
+  "wrist-reset": { steps: [
     { text: "Stretch one arm out. Use the other hand to ease your fingers up, then down.", secs: 40, view: "side", base: { ...SIT_SIDE, hx: 125, an: [84, 88], bendF: -1 }, cam: [78, 92, 180], props: ["chair"], feel: { at: "forearmN", label: "Your forearm" },
       frames: [{ p: { handN: 172, tf: [189, 146] }, move: 1.6, hold: 3, cue: "Fingers up, hold" }, { p: { handN: 88, tf: [168, 190] }, move: 1, hold: 0.2, cue: "Relax" }, { p: { handN: 8, tf: [195, 180] }, move: 1.6, hold: 3, cue: "Fingers down, hold" }, { p: { handN: 88, tf: [168, 190] }, move: 1, hold: 0.2, cue: "Relax, then change arms" }] },
     { text: "Circle both wrists slowly, five times each way.", secs: 25, view: "front", base: SIT_FRONT, cam: [65, 58, 220], props: ["chair"], cue: "Slow circles",
@@ -110,15 +109,15 @@ export const MOVES: Record<string, Move> = {
     { text: "Let your arms hang and shake your hands loose.", secs: 15, view: "front", base: SIT_FRONT, cam: [50, 55, 250], props: ["chair"], cue: "Shake them out",
       loop: (t) => { const a = Math.sin(t * 15); return { an: [34 + 3 * a, 14 + 14 * a], af: [-34 + 3 * a, -14 + 14 * a], handN: 6 + 38 * a, handF: -6 + 38 * a }; } },
   ] },
-  "leg-stretch": { person: 0, scene: "leaf", steps: [
+  "leg-stretch": { steps: [
     { text: "Hands on a wall, one foot back. Bend the front knee and press the back heel down. Change legs.", secs: 40, view: "side", base: { hx: 168, tn: [240, 134], tf: [240, 129], bendN: -1, bendF: -1 }, props: ["wall"], feel: { at: "calfF", label: "Back of your lower leg" },
       frames: [{ p: { ln: [28, 2], lf: [-26, -26], torso: 8, hx: 162 }, move: 1.6, hold: 0.8, cue: "Step back" }, { p: { ln: [44, -14], lf: [-36, -34], torso: 14, hx: 176 }, move: 2, hold: 4, cue: "Lean in and hold" }] },
     { text: "Hold the wall and bring one heel toward your seat. Knees together. Change legs.", secs: 40, view: "side", base: { ...STAND_SIDE, hx: 180, tf: [240, 126], bendF: 1, lf: [1, 0], torso: 2 }, props: ["wall"], feel: { at: "thighN", label: "Front of your thigh" },
-      frames: [{ p: { ln: [3, -2], tn: [186, 172], bendN: 1 }, move: 1.4, hold: 0.5, cue: "Stand tall" }, { p: { ln: [-3, -148], tn: [153, 186], bendN: 1 }, move: 1.8, hold: 4, cue: "Heel up and hold" }] },
+      frames: [{ p: { ln: [3, -2], tn: [186, 172], bendN: 1 }, move: 1.4, hold: 0.5, cue: "Stand tall" }, { p: { ln: [-3, -138], tn: [148, 180], bendN: 1 }, move: 1.8, hold: 4, cue: "Heel up and hold" }] },
     { text: "One heel forward, toes up. Lean from your hips with a long back. Change legs.", secs: 40, view: "side", base: { ...STAND_SIDE, hx: 160 }, props: [], feel: { at: "backThighN", label: "Back of your thigh" },
       frames: [{ p: { ln: [28, 28], lf: [2, 0], torso: 0, an: [20, 40], af: [16, 36] }, move: 1.6, hold: 0.6, cue: "Heel forward" }, { p: { ln: [38, 38], lf: [32, -30], torso: 42, head: 6, an: [16, 30], af: [12, 26], hx: 148 }, move: 2, hold: 4, cue: "Lean forward and hold" }] },
   ] },
-  "chair-strength": { person: 1, scene: "clay", steps: [
+  "chair-strength": { steps: [
     { text: "Stand up from your chair and sit back down slowly, ten times.", secs: 45, view: "side", base: { foot: 200 }, props: ["chair"], feel: { at: "thighN", label: "Thighs and seat" },
       frames: [{ p: { ln: [88, 2], lf: [86, -3], torso: 2, an: [60, 80], af: [56, 78] }, move: 1.6, hold: 0.5, cue: "Sit slowly" }, { p: { ln: [82, -14], lf: [80, -17], torso: 34, head: -8, an: [80, 86], af: [76, 84] }, move: 0.9, hold: 0.1, cue: "Lean forward" }, { p: { ln: [2, 0], lf: [-1, -2], torso: 0, head: 0, an: [10, 20], af: [6, 16] }, move: 1.3, hold: 0.7, cue: "Stand tall" }, { p: { ln: [82, -14], lf: [80, -17], torso: 34, head: -8, an: [80, 86], af: [76, 84] }, move: 1.6, hold: 0.1, cue: "Hips back" }] },
     { text: "Push-ups against a wall. Keep your body in one straight line, ten times.", secs: 40, view: "side", base: { foot: 125, tn: [240, 132], tf: [240, 127], bendN: -1, bendF: -1 }, props: ["wall"], feel: { at: "chest", label: "Chest and arms" },
@@ -128,29 +127,29 @@ export const MOVES: Record<string, Move> = {
     { text: "Rest for a minute. Go round once more if you feel good.", secs: 60, view: "front", props: [],
       frames: [{ p: { an: [48, -52], af: [-48, 52], sy: -4, breath: 1 }, move: 2.4, hold: 0.4, cue: "Breathe in" }, { p: { an: [46, -50], af: [-46, 50], sy: 1, breath: 0 }, move: 3, hold: 0.6, cue: "Breathe out" }] },
   ] },
-  "walk-10": { person: 2, scene: "park", steps: [
+  "walk-10": { outdoors: true, steps: [
     { text: "Start with two easy minutes to warm up.", secs: 120, view: "side", loop: walk(0.75, 22, 14), scroll: 55, cue: "Warm up" },
     { text: "Pick up the pace for six minutes. You should be able to talk, but not sing.", secs: 360, view: "side", loop: walk(1.15, 30, 72), scroll: 118, cue: "Brisk, arms swinging" },
     { text: "Slow right down for the last two.", secs: 120, view: "side", loop: walk(0.65, 20, 12), scroll: 45, cue: "Cool down" },
   ] },
-  "walk-meeting": { person: 3, scene: "park", steps: [
-    { text: "Choose a call with no screen sharing. Tell the other person you'll be walking.", secs: 60, view: "front", base: { tn: [203, 88], bendN: -1, handN: 190 }, scene: "clay", props: ["phoneEar"], cam: [35, 32, 280],
+  "walk-meeting": { outdoors: true, steps: [
+    { text: "Choose a call with no screen sharing. Tell the other person you'll be walking.", secs: 60, view: "front", base: { tn: [203, 88], bendN: -1, handN: 190 }, props: ["phoneEar"], cam: [35, 32, 280],
       frames: [{ p: { head: 5, af: [-30, -70], sy: 0 }, move: 1.1, hold: 0.5, cue: "Set it up" }, { p: { head: -2, af: [-18, -10], sy: 1 }, move: 1.1, hold: 0.9, cue: "Set it up" }] },
     { text: "Walk at a pace that lets you talk comfortably.", secs: 1080, view: "side", loop: walk(0.85, 24, 18, { tn: [186, 92], bendN: -1, handN: 200 }), scroll: 66, props: ["phoneEar"], cue: "Walk and talk" },
-    { text: "Write down any actions as soon as you're back.", secs: 60, view: "side", scene: "clay", base: { ...SIT_SIDE, hx: 130, tf: [196, 170], bendN: -1, bendF: -1, torso: 8, head: 16 }, props: ["chair", "farDesk", "pen"], loop: (t) => ({ tn: [208 + 9 * Math.sin(t * 1.3), 168 + 1.8 * Math.sin(t * 11)] as XY }), cue: "Note it down" },
+    { text: "Write down any actions as soon as you're back.", secs: 60, view: "side", base: { ...SIT_SIDE, hx: 130, tf: [196, 170], bendN: -1, bendF: -1, torso: 8, head: 16 }, props: ["chair", "farDesk", "pen"], loop: (t) => ({ tn: [208 + 9 * Math.sin(t * 1.3), 168 + 1.8 * Math.sin(t * 11)] as XY }), cue: "Note it down" },
   ] },
-  hydrate: { person: 1, scene: "mist", steps: [
+  hydrate: { steps: [
     { text: "Get up and walk to the kitchen or tap.", secs: 20, view: "side", loop: walk(0.85, 24, 16), scroll: 66, cue: "Leave the chair" },
     { text: "Fill a glass or bottle.", secs: 15, view: "side", base: { ...STAND_SIDE, hx: 140, tn: [208, 146], af: [6, 14], bendN: -1, head: 12, torso: 4 }, props: ["tap", "glass"], pour: true, frames: [{ p: { sy: 0 }, move: 2, hold: 1, cue: "Fill it up" }, { p: { sy: -1 }, move: 2, hold: 1, cue: "Fill it up" }] },
     { text: "Drink some now and keep the rest within reach.", secs: 20, view: "side", base: { ...STAND_SIDE, hx: 165, af: [2, 8], bendN: -1 }, cam: [70, 28, 215], props: ["glass"],
       frames: [{ p: { tn: [212, 138], head: 0 }, move: 1.3, hold: 0.8, cue: "Pause" }, { p: { tn: [184, 102], head: -14, torso: -3 }, move: 1.3, hold: 1.8, cue: "Take a drink" }] },
   ] },
-  "eye-rest": { person: 2, scene: "sun", steps: [
+  "eye-rest": { steps: [
     { text: "Look at the furthest thing you can see for 20 seconds.", secs: 20, view: "side", base: { ...STAND_SIDE, hx: 110 }, props: ["window"], frames: [{ p: { sy: -1 }, move: 2, hold: 0.5, cue: "Look far away" }, { p: { sy: 1 }, move: 2, hold: 0.5, cue: "Let your eyes relax" }] },
     { text: "Blink slowly, ten times.", secs: 25, view: "face", cam: [105, 48, 140], frames: [{ p: { eyes: 0 }, move: 0.7, hold: 0.7, cue: "Close" }, { p: { eyes: 1 }, move: 0.7, hold: 0.9, cue: "Open" }] },
     { text: "Notice one detail out there you hadn't seen before.", secs: 15, view: "side", base: { ...STAND_SIDE, hx: 110 }, props: ["windowbird"], frames: [{ p: { head: -6 }, move: 2, hold: 1, cue: "What's new?" }, { p: { head: 2 }, move: 2, hold: 1, cue: "What's new?" }] },
   ] },
-  "evening-routine": { person: 3, scene: "night", steps: [
+  "evening-routine": { steps: [
     { text: "Pick a time for your last screen tonight, and close the laptop.", secs: 60, view: "side", base: { ...SIT_SIDE, hx: 130, bendN: -1, bendF: -1, head: 8 }, props: ["chair", "farDesk", "laptop", "lamp"], frames: [{ p: { tn: [222, 146], tf: [200, 170] }, move: 1.2, hold: 0.8, cue: "Last screen" }, { p: { tn: [224, 168], tf: [200, 170] }, move: 1.5, hold: 1.8, cue: "Close it" }] },
     { text: "Choose something to do after it: a book, a bath, music.", secs: 60, view: "side", base: { ...SIT_SIDE, hx: 150, tn: [196, 158], tf: [200, 154], bendN: -1, bendF: -1, head: 20, curl: 6 }, props: ["chair", "book", "lamp"], frames: [{ p: { sy: -1.5, breath: 1 }, move: 2.4, hold: 0.3, cue: "Unwind" }, { p: { sy: 1, breath: 0 }, move: 2.8, hold: 0.5, cue: "Unwind" }] },
     { text: "Put your charger somewhere other than the bedside.", secs: 60, view: "side", base: { ...STAND_SIDE, hx: 165, bendN: -1 }, props: ["shelf", "phoneN"], frames: [{ p: { tn: [205, 138] }, move: 1.2, hold: 0.6, cue: "Phone down" }, { p: { tn: [228, 134], torso: 5 }, move: 1.5, hold: 1.8, cue: "Leave it there" }] },

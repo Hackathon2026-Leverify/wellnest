@@ -25,24 +25,24 @@ export default function Development() {
         <div className="mt-3 flex flex-wrap gap-2">{INTERESTS.map((i) => <button key={i} className="chip" aria-pressed={chosen.includes(i)} onClick={() => setProfile({ interests: chosen.includes(i) ? chosen.filter((x) => x !== i) : [...chosen, i] })}>{i}</button>)}</div>
         <label htmlFor="cg" className="mt-5 block font-semibold">Career direction (optional)</label>
         <input id="cg" className="field mt-1.5 max-w-xl" maxLength={120} value={s.profile.careerGoal} onChange={(e) => setProfile({ careerGoal: e.target.value })} placeholder="Lead a small team within two years" />
-        <p className="mt-2 text-soft">Saved as you type. Interests shape your daily missions.</p>
+        <p className="mt-2 text-muted">Saved as you type. Interests shape your daily missions.</p>
       </section>
       <section className="mt-5 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]" aria-label="Learning roadmaps">
         <ul className="grid content-start gap-2">
           {maps.map((m) => (
-            <li key={m.id}><button aria-pressed={open === m.id} onClick={() => setOpen(m.id)} className={`w-full rounded-2xl p-4 text-left ${open === m.id ? "bg-forest text-white" : "bg-white hover:bg-dew"}`}>
-              <strong className="font-display text-lg font-semibold">{m.title}</strong><span className={`block ${open === m.id ? "text-leaf" : "text-soft"}`}>{doneIn(m)} of {m.steps.length} steps</span></button></li>
+            <li key={m.id}><button aria-pressed={open === m.id} onClick={() => setOpen(m.id)} className={`w-full rounded-card border border-line p-4 text-left ${open === m.id ? "bg-primary text-white" : "bg-white hover:bg-tint-soft"}`}>
+              <strong className="font-display text-lg font-semibold">{m.title}</strong><span className={`block ${open === m.id ? "text-tint-soft" : "text-muted"}`}>{doneIn(m)} of {m.steps.length} steps</span></button></li>
           ))}
         </ul>
         <div className="card">
           <h2>{map.title}</h2>
-          <p className="mb-4 mt-1 text-soft">{map.about}</p>
+          <p className="mb-4 mt-1 text-muted">{map.about}</p>
           <Bar value={doneIn(map)} max={map.steps.length} label={`${map.title} progress`} />
-          <ol className="mt-4 divide-y divide-oat">
+          <ol className="mt-4 divide-y divide-line">
             {map.steps.map((x) => {
               const on = s.roadmap.includes(x.id);
-              return <li key={x.id}><button role="checkbox" aria-checked={on} onClick={() => toggleIn("roadmap", x.id)} className="flex min-h-14 w-full items-start gap-3.5 rounded-xl py-3 text-left hover:bg-dew">
-                <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${on ? "border-moss bg-moss text-white" : "border-[#a79f87]"}`}>{on && <Check size={16} />}</span>
+              return <li key={x.id}><button role="checkbox" aria-checked={on} onClick={() => toggleIn("roadmap", x.id)} className="flex min-h-14 w-full items-start gap-3.5 rounded-xl py-3 text-left hover:bg-tint-soft">
+                <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${on ? "border-secondary bg-secondary text-white" : "border-edge"}`}>{on && <Check size={16} />}</span>
                 <span><strong className="block">{x.title}</strong>{x.how}</span></button></li>;
             })}
           </ol>
@@ -57,14 +57,14 @@ export default function Development() {
         </form>
         <FieldError id="ge">{err}</FieldError>
         {s.goals.length ? (
-          <ul className="mt-4 divide-y divide-oat">{s.goals.map((g) => (
+          <ul className="mt-4 divide-y divide-line">{s.goals.map((g) => (
             <li key={g.id} className="flex items-center gap-3 py-2">
-              <button role="checkbox" aria-checked={g.done} aria-label={g.text} className="grid h-11 w-11 shrink-0 place-items-center" onClick={() => update((x) => ({ ...x, goals: x.goals.map((y) => (y.id === g.id ? { ...y, done: !y.done } : y)) }))}><span className={`grid h-7 w-7 place-items-center rounded-full border-2 ${g.done ? "border-moss bg-moss text-white" : "border-[#a79f87]"}`}>{g.done && <Check size={16} />}</span></button>
-              <span className="grow"><span className={g.done ? "text-soft line-through" : "font-semibold"}>{g.text}</span><span className="block text-soft">{g.area}</span></span>
+              <button role="checkbox" aria-checked={g.done} aria-label={g.text} className="grid h-11 w-11 shrink-0 place-items-center" onClick={() => update((x) => ({ ...x, goals: x.goals.map((y) => (y.id === g.id ? { ...y, done: !y.done } : y)) }))}><span className={`grid h-7 w-7 place-items-center rounded-full border-2 ${g.done ? "border-secondary bg-secondary text-white" : "border-edge"}`}>{g.done && <Check size={16} />}</span></button>
+              <span className="grow"><span className={g.done ? "text-muted line-through" : "font-semibold"}>{g.text}</span><span className="block text-muted">{g.area}</span></span>
               <button className="btn btn-text w-11 !px-0" aria-label={`Delete goal: ${g.text}`} onClick={() => update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id) }))}><Trash2 size={18} /></button>
             </li>
           ))}</ul>
-        ) : <p className="mt-4 text-soft">No goals yet. One is plenty.</p>}
+        ) : <p className="mt-4 text-muted">No goals yet. One is plenty.</p>}
       </section>
       <Library cats={["development"]} title="Practise something today" />
     </>

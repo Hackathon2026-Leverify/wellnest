@@ -7,7 +7,7 @@ import { Shell } from "@/components/shell";
 import { getUser } from "@/lib/server/auth";
 
 export const metadata: Metadata = { title: "DeskBloom", description: "Less strain. More gain." };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17402f" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a52f67" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();

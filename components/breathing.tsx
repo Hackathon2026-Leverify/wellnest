@@ -34,12 +34,12 @@ export function Breathing() {
   }
   const on = t !== null;
   return (
-    <section className="grid gap-7 rounded-[28px] bg-lake p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" aria-labelledby="br">
+    <section className="grid gap-7 rounded-card border border-line bg-info p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" aria-labelledby="br">
       <div className="relative mx-auto grid aspect-square w-full max-w-72 place-items-center">
         {[1, 0.86, 0.72].map((k, i) => (
-          <i key={k} className="breath absolute inset-0 rounded-full" style={{ background: ["#4a7ba9", "#86b2d6", "#dfeaf3"][i], transform: `scale(${phase[2] * k})`, transitionDuration: on ? `${phase[1]}s` : ".6s" }} />
+          <i key={k} className="breath absolute inset-0 rounded-full" style={{ background: ["var(--color-violet)", "var(--color-violet-tint)", "#fff"][i], transform: `scale(${phase[2] * k})`, transitionDuration: on ? `${phase[1]}s` : ".6s" }} />
         ))}
-        <div className="relative text-center text-forest"><p className="font-display text-xl leading-tight">{finished && !on ? "Well done" : phase[0]}</p>{on && <p className="font-display text-3xl tabular-nums" aria-hidden="true">{count}</p>}</div>
+        <div className="relative text-center text-primary-deep"><p className="font-display text-xl leading-tight">{finished && !on ? "Well done" : phase[0]}</p>{on && <p className="font-display text-3xl tabular-nums" aria-hidden="true">{count}</p>}</div>
         <span className="sr-only" aria-live="polite">{on ? phase[0] : ""}</span>
       </div>
       <div>
@@ -48,10 +48,10 @@ export function Breathing() {
         <p className="mt-2.5">{pat.note}</p>
         <div className="mt-4"><Choice label="Length" options={[1, 3, 5].map((v) => ({ value: v, label: `${v} min` }))} value={mins} onChange={(v) => { setMins(v); setT(null); }} /></div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button className="btn bg-white text-forest hover:bg-mist" onClick={() => { setFinished(false); setT(on ? null : 0); }}>{on ? "Stop" : finished ? "Go again" : "Begin"}</button>
+          <button className="btn btn-main" onClick={() => { setFinished(false); setT(on ? null : 0); }}>{on ? "Stop" : finished ? "Go again" : "Begin"}</button>
           {on && <span className="tabular-nums" aria-hidden="true">{Math.floor((total - t) / 60)}:{String((total - t) % 60).padStart(2, "0")} left</span>}
         </div>
-        <p className="mt-4 text-mist">Keep it comfortable. If you feel light-headed, go back to breathing normally{calm ? ". Animation is off, so follow the words and count." : "."}</p>
+        <p className="mt-4 text-muted">Keep it comfortable. If you feel light-headed, go back to breathing normally{calm ? ". Animation is off, so follow the words and count." : "."}</p>
       </div>
     </section>
   );

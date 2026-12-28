@@ -26,7 +26,7 @@ export function Stage({ id, step: i, playing, className = "" }: { id: string; st
     </div>
   );
 }
-const Cue = ({ children }: { children: string }) => <p aria-hidden="true" className="absolute inset-x-2 bottom-3 mx-auto w-fit rounded-full bg-forest px-4 py-1.5 text-center font-display text-lg leading-tight text-white">{children}</p>;
+const Cue = ({ children }: { children: string }) => <p aria-hidden="true" className="absolute inset-x-2 bottom-3 mx-auto w-fit rounded-full bg-primary px-4 py-1.5 text-center font-display text-lg leading-tight text-white">{children}</p>;
 
 /** Follow-along player: each step runs for its own time, then moves on by itself. */
 export function GuidedPlayer({ a, indoorOnly, onClose }: { a: Activity; indoorOnly: boolean; onClose: () => void }) {
@@ -49,16 +49,16 @@ export function GuidedPlayer({ a, indoorOnly, onClose }: { a: Activity; indoorOn
   }, [on, left, i, end]);
   return (
     <Modal title={a.title} onClose={onClose} wide>
-      <Stage id={a.id} step={i} playing={on} className="mt-3 aspect-[5/4] max-h-[46dvh] w-full rounded-[24px]" />
+      <Stage id={a.id} step={i} playing={on} className="mt-3 aspect-[5/4] max-h-[46dvh] w-full rounded-card" />
       <div className="mt-3 flex gap-1.5" role="group" aria-label="Steps">
         {m.steps.map((s, k) => (
           <button key={k} aria-label={`Step ${k + 1}: ${s.text}`} aria-current={k === i ? "step" : undefined} onClick={() => go(k)} className="flex h-8 flex-1 items-center">
-            <span className="h-2 w-full overflow-hidden rounded-full bg-oat"><i className="block h-full rounded-full bg-moss" style={{ width: `${k < i || end ? 100 : k > i ? 0 : (1 - left / s.secs) * 100}%` }} /></span>
+            <span className="h-2 w-full overflow-hidden rounded-full bg-line"><i className="block h-full rounded-full bg-secondary" style={{ width: `${k < i || end ? 100 : k > i ? 0 : (1 - left / s.secs) * 100}%` }} /></span>
           </button>
         ))}
       </div>
       <p className="font-display text-xl leading-snug" aria-live="polite">{step.text}</p>
-      {step.feel && <p className="mt-1.5 flex items-center gap-2 text-soft"><i className="h-3 w-3 shrink-0 rounded-full bg-[#ff4d2e]/70" />You should feel it here: {step.feel.label.toLowerCase()}</p>}
+      {step.feel && <p className="mt-1.5 flex items-center gap-2 text-muted"><i className="h-3 w-3 shrink-0 rounded-full bg-glow" />You should feel it here: {step.feel.label.toLowerCase()}</p>}
       <div className="mt-4 flex items-center gap-2">
         <button className="btn btn-soft w-12 !px-0" aria-label="Previous step" disabled={!i} onClick={() => go(i - 1)}><ChevronLeft size={20} /></button>
         <button className="btn btn-soft min-w-32" onClick={() => (end ? go(0) : setOn(!on))}>{on ? <Pause size={18} /> : <Play size={18} />}{on ? "Pause" : end ? "Start over" : "Play"}</button>
@@ -67,10 +67,10 @@ export function GuidedPlayer({ a, indoorOnly, onClose }: { a: Activity; indoorOn
       </div>
       <button className="btn btn-main mt-4 w-full" onClick={() => { complete(a.id); onClose(); }}><Check size={18} />I've done this</button>
       <div className="mt-4 space-y-2">
-        {indoorOnly && a.indoor && <p className="rounded-2xl bg-mist p-3"><strong>Indoor version:</strong> {a.indoor}</p>}
+        {indoorOnly && a.indoor && <p className="rounded-card bg-info p-3"><strong>Indoor version:</strong> {a.indoor}</p>}
         {a.alt && <p><strong>Another way:</strong> {a.alt}</p>}
         {a.indoor && !indoorOnly && <p><strong>Indoors:</strong> {a.indoor}</p>}
-        <p className="rounded-2xl bg-sand p-3"><strong>Take care:</strong> {a.safety ?? "Move within a comfortable range and stop if anything hurts."}</p>
+        <p className="rounded-card bg-note p-3"><strong>Take care:</strong> {a.safety ?? "Move within a comfortable range and stop if anything hurts."}</p>
       </div>
     </Modal>
   );
@@ -95,19 +95,19 @@ export function MoveWithMe({ get, onStart }: { get: (id: string) => Activity; on
     return () => clearTimeout(h);
   }, [on, calm, i, dwell, m]);
   return (
-    <section className="overflow-hidden rounded-[32px] bg-forest text-white" aria-labelledby="mw">
+    <section className="overflow-hidden rounded-card bg-primary text-white" aria-labelledby="mw">
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Stage id={area.id} step={i} playing={on} className="aspect-[5/4] w-full lg:aspect-auto lg:min-h-[430px]" />
         <div className="flex flex-col p-6 sm:p-8">
           <h2 id="mw" className="!text-3xl">Where do you feel it?</h2>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Body area">{AREAS.map((x, n) => <button key={x.id} aria-pressed={n === k} onClick={() => { setK(n); setI(0); setOn(true); }} className={`min-h-11 rounded-full px-4 font-semibold ${n === k ? "bg-[#f2c14e] text-ink" : "bg-white/12 text-white hover:bg-white/25"}`}>{x.label}</button>)}</div>
-          <p className="mt-6 text-leaf">{area.hint}</p>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Body area">{AREAS.map((x, n) => <button key={x.id} aria-pressed={n === k} onClick={() => { setK(n); setI(0); setOn(true); }} className={`min-h-11 rounded-ctl px-4 font-semibold ${n === k ? "bg-highlight text-ink" : "bg-white/12 text-white hover:bg-white/25"}`}>{x.label}</button>)}</div>
+          <p className="mt-6 text-tint-soft">{area.hint}</p>
           <p className="font-display text-2xl leading-tight">{a.title}</p>
           <p className="mt-2 min-h-20" >{m.steps[i].text}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-            <button className="btn bg-white text-forest hover:bg-dew" onClick={() => onStart(a)}><Play size={18} />Follow along, {a.mins} min</button>
+            <button className="btn btn-main" onClick={() => onStart(a)}><Play size={18} />Follow along, {a.mins} min</button>
             {!calm && <button className="btn text-white hover:bg-white/15" onClick={() => setOn(!on)}>{on ? <Pause size={18} /> : <Play size={18} />}{on ? "Pause" : "Play"}</button>}
-            <span className="ml-auto flex gap-1">{m.steps.map((s, n) => <button key={n} aria-label={`Show step ${n + 1}: ${s.text}`} aria-current={n === i ? "step" : undefined} onClick={() => setI(n)} className="grid h-11 w-7 place-items-center"><i className={`h-2.5 rounded-full ${n === i ? "w-6 bg-[#f2c14e]" : "w-2.5 bg-white/45"}`} /></button>)}</span>
+            <span className="ml-auto flex gap-1">{m.steps.map((s, n) => <button key={n} aria-label={`Show step ${n + 1}: ${s.text}`} aria-current={n === i ? "step" : undefined} onClick={() => setI(n)} className="grid h-11 w-7 place-items-center"><i className={`h-2.5 rounded-full ${n === i ? "w-6 bg-highlight" : "w-2.5 bg-white/45"}`} /></button>)}</span>
           </div>
         </div>
       </div>

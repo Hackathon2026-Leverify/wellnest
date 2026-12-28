@@ -1,60 +1,82 @@
 @import "tailwindcss";
 
+/* Warm Sunrise: the app's colours, named by what they do. Change the theme here. The garden has its own in garden.css. */
 @theme {
-  --color-cream: #faf4e6;
-  --color-oat: #efe5cf;
-  --color-line: #e0d5bc;
-  --color-forest: #17402f;
-  --color-moss: #2f7d4f;
-  --color-leaf: #cfe3c4;
-  --color-dew: #e8f1e1;
-  --color-river: #5b93c9;
-  --color-lake: #2f5f8c;
-  --color-mist: #dfeaf3;
-  --color-clay: #a8613a;
-  --color-sand: #f3dfc3;
-  --color-ink: #2a2c22;
-  --color-soft: #5d5c4c;
+  --color-page: #fff8f2;
+  --color-line: #f5ddd0;
+  --color-edge: #a37a72; /* Outlines of inputs and empty checkboxes, which need 3:1. */
+  --color-primary: #a52f67; /* Berry: large panels, headings, the current page. */
+  --color-primary-deep: #7d2350;
+  --color-secondary: #c23c5c; /* Rose: main buttons and progress. */
+  --color-secondary-deep: #a62f4c;
+  --color-tint: #f7a98f;
+  --color-tint-mid: #ffd9cd;
+  --color-tint-soft: #ffeee7;
+  --color-info: #ece4fc;
+  --color-note: #ffe8ae;
+  --color-highlight: #ffd166; /* Streaks, earned badges and the chosen option on berry. Carries ink text. */
+  --color-violet: #8a63d2;
+  --color-violet-tint: #c4aeee;
+  --color-wood: #d2541b;
+  --color-glow: #ff5a36; /* Where a stretch is felt. */
+  --color-alert: #9c2f1c;
+  --color-ink: #33202a;
+  --color-muted: #6c5560;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-display: "Gabarito Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
-  --radius-card: 22px;
+  --radius-card: 16px;
+  --radius-ctl: 10px;
 }
 
 @layer base {
-  html { background: var(--color-cream); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  html { background: var(--color-page); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; font-weight: 600; text-wrap: balance; color: var(--color-primary); }
+  .bg-primary :is(h1, h2, h3) { color: inherit; }
   h1 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem); }
   h2 { font-size: 1.4rem; }
   h3 { font-size: 1.1rem; }
   button, summary, label[for], select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-lake); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
   dialog { margin: auto; color: inherit; }
-  dialog::backdrop { background: rgb(23 64 47 / 0.55); }
+  dialog::backdrop { background: rgb(51 32 42 / 0.5); }
 }
 
 @layer components {
-  .card { background: #fff; border-radius: var(--radius-card); padding: 1.35rem; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .5rem 1.05rem; border-radius: 999px; font-weight: 600; line-height: 1.2; transition: background-color .15s, color .15s; }
-  .btn:focus-visible { border-radius: 999px; }
-  .btn-main { background: var(--color-moss); color: #fff; }
-  .btn-main:hover { background: #256840; }
-  .btn-main:disabled { background: #c9ccbb; color: #55574a; }
-  .btn-soft { background: var(--color-dew); color: var(--color-forest); }
-  .btn-soft:hover { background: var(--color-leaf); }
-  .btn-soft:disabled { opacity: .55; }
-  .btn-text { color: var(--color-forest); padding-inline: .7rem; }
-  .btn-text:hover { background: var(--color-dew); }
-  .btn-danger { background: #fbe9e1; color: #8a3213; }
-  .btn-danger:hover { background: #f6d6c8; }
-  .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem 1rem; border-radius: 999px; background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); font-weight: 500; }
-  .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-moss); }
-  .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-forest); color: #fff; box-shadow: none; }
-  .field { width: 100%; min-height: 46px; padding: .6rem .9rem; border-radius: 14px; background: #fff; border: 1.5px solid #a79f87; font-size: 1rem; }
-  .field:focus { outline: 3px solid var(--color-river); outline-offset: 0; border-color: var(--color-lake); }
-  .field[aria-invalid="true"] { border-color: #a33a16; }
-  .sample { display: inline-block; background: var(--color-sand); color: #6b3a1c; border-radius: 6px; padding: .05rem .5rem; font-size: .84rem; font-weight: 600; }
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 1.35rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .5rem 1.05rem; border-radius: var(--radius-ctl); font-weight: 600; line-height: 1.2; transition: background-color .15s, color .15s; }
+  .btn:focus-visible, .chip:focus-visible { border-radius: var(--radius-ctl); }
+  .bg-primary :focus-visible { outline-color: #fff; }
+  .btn.bg-white { box-shadow: inset 0 0 0 1.5px var(--color-line); }
+  .btn-main { background: var(--color-secondary); color: #fff; }
+  .btn-main:hover { background: var(--color-secondary-deep); }
+  .bg-primary .btn-main { background: var(--color-highlight); color: var(--color-ink); }
+  .bg-primary .btn-main:hover { background: var(--color-note); }
+  .bg-primary .bg-white .btn-main { background: var(--color-secondary); color: #fff; }
+  .bg-primary .bg-white .btn-main:hover { background: var(--color-secondary-deep); }
+  .btn-main:disabled { background: var(--color-line); color: var(--color-muted); }
+  .btn-solid { background: var(--color-primary); color: #fff; }
+  .btn-solid:hover { background: var(--color-primary-deep); }
+  .btn-soft { background: var(--color-tint-soft); color: var(--color-primary-deep); box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
+  .btn-soft:hover { background: var(--color-tint-mid); }
+  .btn-soft:disabled { background: var(--color-page); color: var(--color-muted); box-shadow: inset 0 0 0 1.5px var(--color-line); }
+  .btn-text { color: var(--color-primary-deep); padding-inline: .7rem; }
+  .btn-text:hover { background: var(--color-tint-mid); }
+  .btn-danger { background: var(--color-tint-soft); color: var(--color-alert); box-shadow: inset 0 0 0 1.5px var(--color-alert); }
+  .btn-danger:hover { background: var(--color-tint-mid); }
+  .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem 1rem; border-radius: var(--radius-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); font-weight: 500; }
+  .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
+  .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-primary); color: #fff; box-shadow: none; }
+  .field { width: 100%; min-height: 46px; padding: .6rem .9rem; border-radius: var(--radius-ctl); background: #fff; border: 1.5px solid var(--color-edge); font-size: 1rem; }
+  .field:focus { outline: 3px solid var(--color-tint); outline-offset: 0; border-color: var(--color-primary); }
+  .field[aria-invalid="true"] { border-color: var(--color-alert); }
+  .bar { background: var(--color-line); }
+  .bar > div { background: var(--color-secondary); }
+  .bg-primary .bar { background: var(--color-primary-deep); }
+  .bg-primary .bar > div { background: var(--color-highlight); }
+  .badge { display: inline-block; width: fit-content; background: var(--color-highlight); color: var(--color-ink); border-radius: 999px; padding: .2rem .8rem; font-weight: 600; }
+  .sample { display: inline-block; background: var(--color-note); color: var(--color-ink); border-radius: 6px; padding: .05rem .5rem; font-size: .84rem; font-weight: 600; }
 }
 
 .breath { transition: transform linear; }

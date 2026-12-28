@@ -1,12 +1,18 @@
-/* The garden picture on the Rewards page. Its colours follow the time of day. */
-.g-stage { position: relative; overflow: hidden; aspect-ratio: 5 / 4; background: var(--sky2); --petal1: #efe6ff; --petal2: #b79ae6; --petal3: #7a5cb8; }
+/* The garden picture on the Rewards page. It is always a bright day. It has colours of its own, separate from the app's theme: each flower has three, light to dark. */
+.g-stage { position: relative; overflow: hidden; aspect-ratio: 5 / 4; background: var(--sky2);
+  --sky1: #3d9fe3; --sky2: #9ad7f7; --sky3: #fff2d2; --orb: #ffdf7e; --mist: #ffffff;
+  --far1: #a3d2ea; --far2: #7fcab0; --far3: #4fae7b;
+  --ground1: #abdf7c; --ground2: #63bd63; --ground3: #37985a; --path1: #fdebc8; --path2: #e2c48e;
+  --grass1: #cdf08f; --grass2: #4aa95b; --front1: #2c8c57; --front2: #45a868; --water1: #9aecf4; --water2: #2a9bd3;
+  --coral1: #ffd3bd; --coral2: #ff7f5c; --coral3: #dc4630;
+  --sun1: #fff3b5; --sun2: #ffcb3d; --sun3: #ee9413;
+  --rose1: #ffdbe9; --rose2: #fb77aa; --rose3: #d13a7c;
+  --violet1: #eadfff; --violet2: #a67cf0; --violet3: #6f42c4;
+  --lily1: #ffffff; --lily2: #ffc4dc; --lily3: #ee6fa3;
+}
 @media (min-width: 640px) { .g-stage { aspect-ratio: 2 / 1; } }
 .g-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .g-mist { position: absolute; left: -10%; width: 120%; height: 20%; background: linear-gradient(transparent, color-mix(in srgb, var(--mist) 45%, transparent) 60%, transparent); will-change: transform; }
-.g-stage[data-light="night"] { --sky1: #071a24; --sky2: #0f3440; --sky3: #2d5f66; --orb: #f3ecd2; --stars: .9; --moon: 1; --mist: #a9d4d0; --far1: #1c4d53; --far2: #113a3e; --far3: #0b2b2d; --ground1: #1d5548; --ground2: #0f3a33; --ground3: #061f1c; --path1: #6e8b80; --path2: #29463f; --grass1: #2f7d65; --grass2: #1a5647; --front1: #051b19; --front2: #082723; --water1: #4fa7ab; --water2: #0d4650; }
-.g-stage[data-light="dusk"] { --sky1: #232551; --sky2: #6d5b94; --sky3: #e0a9ae; --orb: #ffe6c0; --stars: .4; --moon: 0; --mist: #eac9dc; --far1: #6b6794; --far2: #3c5069; --far3: #1d3d46; --ground1: #326a58; --ground2: #1a4a41; --ground3: #0a2a28; --path1: #b79f9a; --path2: #4f5a57; --grass1: #46937a; --grass2: #256555; --front1: #0c2328; --front2: #123033; --water1: #b597cf; --water2: #3a5479; }
-.g-stage[data-light="dawn"] { --sky1: #7f9fc4; --sky2: #cdbfdc; --sky3: #fbe5cf; --orb: #fff3d3; --stars: 0; --moon: 0; --mist: #fff1e4; --far1: #a3b7c6; --far2: #6d9a9c; --far3: #3f7672; --ground1: #6fae8b; --ground2: #3a7f69; --ground3: #1b5146; --path1: #ead9c0; --path2: #a3a48c; --grass1: #7fc198; --grass2: #46937a; --front1: #14463d; --front2: #1c564a; --water1: #bfe3e2; --water2: #5b9aa8; }
-.g-stage[data-light="day"] { --sky1: #5fa9b8; --sky2: #a9d8d3; --sky3: #f4f0dc; --orb: #fffbe6; --stars: 0; --moon: 0; --mist: #f6fbf0; --far1: #92c0b5; --far2: #569585; --far3: #2f7364; --ground1: #6cb588; --ground2: #38856a; --ground3: #175245; --path1: #f0e3c6; --path2: #b3ab88; --grass1: #8fd09b; --grass2: #4b9d7a; --front1: #11493d; --front2: #185a4b; --water1: #a5e2de; --water2: #3d95a0; }
 
 /* Movement. All of it stops with the reduced motion settings in globals.css, and every element rests in its finished state. */
 @keyframes g-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.6deg); } }
@@ -16,14 +22,12 @@
 @keyframes g-bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 @keyframes g-ripple { from { transform: scale(.05); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes g-glint { from { transform: scaleX(.6); } to { transform: scaleX(1.25); } }
-@keyframes g-twinkle { 50% { opacity: .2; } }
 @keyframes g-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
 @keyframes g-swim { 0% { transform: translate(-34px, 4px) scaleX(1); } 42% { transform: translate(40px, -7px) scaleX(1); } 50% { transform: translate(44px, -2px) scaleX(-1); } 92% { transform: translate(-32px, 9px) scaleX(-1); } 100% { transform: translate(-34px, 4px) scaleX(1); } }
 @keyframes g-flap { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
 @keyframes g-fly0 { 0%, 100% { transform: translate(1080px, 620px); } 25% { transform: translate(1190px, 560px); } 50% { transform: translate(1290px, 640px); } 75% { transform: translate(1150px, 690px); } }
 @keyframes g-fly1 { 0%, 100% { transform: translate(560px, 560px); } 30% { transform: translate(690px, 480px); } 60% { transform: translate(640px, 640px); } 80% { transform: translate(500px, 610px); } }
 @keyframes g-fly2 { 0%, 100% { transform: translate(900px, 380px); } 30% { transform: translate(1000px, 440px); } 65% { transform: translate(790px, 470px); } }
-@keyframes g-mote { 0%, 100% { transform: translate(0, 0); opacity: .1; } 30% { transform: translate(26px, -30px); opacity: .95; } 65% { transform: translate(-18px, -58px); opacity: .3; } }
 .g-sway { animation: g-sway 5.5s ease-in-out infinite alternate; }
 .g-leaf { opacity: 0; animation: g-leaf 13s linear infinite; }
 .g-grow { animation: g-grow 1.5s cubic-bezier(.25,.8,.3,1); }
@@ -31,11 +35,9 @@
 .g-bob { animation: g-bob 2.8s ease-in-out infinite alternate; }
 .g-ripple { transform-box: fill-box; transform-origin: center; animation: g-ripple 7.8s ease-out infinite backwards; opacity: .3; }
 .g-glint { transform-box: fill-box; transform-origin: center; animation: g-glint 3.6s ease-in-out infinite alternate; }
-.g-twinkle { animation: g-twinkle 5s ease-in-out infinite; }
 .g-drift { animation: g-drift 28s ease-in-out infinite alternate; }
 .g-fish { animation: g-swim 16s ease-in-out infinite; }
 .g-flap { animation: g-flap .28s ease-in-out infinite alternate; }
 .g-fly0 { transform: translate(1190px, 560px); animation: g-fly0 24s ease-in-out infinite; }
 .g-fly1 { transform: translate(690px, 480px); animation: g-fly1 31s ease-in-out infinite; }
 .g-fly2 { transform: translate(1000px, 440px); animation: g-fly2 27s ease-in-out infinite; }
-.g-mote { opacity: .5; animation: g-mote 9s ease-in-out infinite; }

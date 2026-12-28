@@ -39,5 +39,3 @@ export function growthNote(s: AppState, cat: Category) {
   const verb = p.id === "flowers" || p.id === "vines" ? "are" : "is";
   return STEPS.includes(n) ? `. Your ${p.name} ${verb} now at ${STAGES[stageOf(n)]}` : `, and your ${p.name} grew`;
 }
-
-export const lightNow = (hour = new Date().getHours()) => (hour < 5 || hour >= 21 ? "night" : hour < 9 ? "dawn" : hour < 17 ? "day" : "dusk");

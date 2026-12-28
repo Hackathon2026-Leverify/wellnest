@@ -18,11 +18,11 @@ function Water() {
   };
   const fill = Math.min(1, n / goal);
   return (
-    <section className="grid items-center gap-6 rounded-[28px] bg-mist p-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:p-7" aria-labelledby="wt">
+    <section className="grid items-center gap-6 rounded-card bg-info p-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:p-7" aria-labelledby="wt">
       <svg viewBox="0 0 100 130" className="mx-auto h-36" aria-hidden="true">
         <defs><clipPath id="glass"><path d="M14 8h72l-9 106a9 9 0 0 1-9 8H32a9 9 0 0 1-9-8Z" /></clipPath></defs>
-        <g clipPath="url(#glass)"><rect width="100" height="130" fill="#fff" /><rect width="100" height="130" y={122 - fill * 100} fill="#5b93c9" style={{ transition: "y .5s" }} /></g>
-        <path d="M14 8h72l-9 106a9 9 0 0 1-9 8H32a9 9 0 0 1-9-8Z" fill="none" stroke="#2f5f8c" strokeWidth="4" strokeLinejoin="round" />
+        <g clipPath="url(#glass)"><rect width="100" height="130" fill="#fff" /><rect width="100" height="130" y={122 - fill * 100} fill="var(--color-violet)" style={{ transition: "y .5s" }} /></g>
+        <path d="M14 8h72l-9 106a9 9 0 0 1-9 8H32a9 9 0 0 1-9-8Z" fill="none" stroke="var(--color-primary)" strokeWidth="4" strokeLinejoin="round" />
       </svg>
       <div>
         <h2 id="wt">Water today</h2>
@@ -34,7 +34,7 @@ function Water() {
             <select id="wtt" className="field !w-auto" value={goal} onChange={(e) => setSettings({ hydrationTarget: +e.target.value })}>{[3, 4, 5, 6, 7, 8, 9, 10].map((v) => <option key={v}>{v}</option>)}</select>
           </label>
         </div>
-        <p className="mt-3 text-soft">Needs vary with your body, the weather and activity. If you've been told to limit fluids, follow that advice.</p>
+        <p className="mt-3 text-muted">Needs vary with your body, the weather and activity. If you've been told to limit fluids, follow that advice.</p>
       </div>
     </section>
   );
@@ -49,7 +49,7 @@ export default function Physical() {
       <Library cats={["physical"]} title="All movements" />
       <div className="mt-9"><Water /></div>
       {player}
-      <section className="mt-9 rounded-[28px] bg-sand p-6 sm:p-7">
+      <section className="mt-9 rounded-card bg-note p-6 sm:p-7">
         <h2>Before you start</h2>
         <ul className="mt-3 max-w-3xl list-disc space-y-1.5 pl-5">
           <li>Move within a comfortable range, and stop if you feel pain, dizziness or shortness of breath.</li>

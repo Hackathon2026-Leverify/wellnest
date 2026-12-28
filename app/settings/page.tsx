@@ -54,32 +54,32 @@ export default function SettingsPage() {
           <div><label htmlFor="we" className="font-semibold">Work ends</label><input id="we" type="time" className="field mt-1.5" value={p.workEnd} onChange={(e) => setP({ ...p, workEnd: e.target.value })} aria-describedby="hre" /></div>
         </div>
         <FieldError id="hre">{err.hours}</FieldError>
-        <p className="mt-2 text-soft">Work hours are kept for the future desktop companion. Nothing uses them yet.</p>
+        <p className="mt-2 text-muted">Work hours are kept for the future desktop companion. Nothing uses them yet.</p>
         <p className="mb-2 mt-5 font-semibold">Focus areas</p>
         <div className="flex flex-wrap gap-2">{CAT_KEYS.map((c) => <button key={c} type="button" className="chip" aria-pressed={p.focus.includes(c)} onClick={() => setP({ ...p, focus: p.focus.includes(c) ? p.focus.filter((x) => x !== c) : [...p.focus, c] })}>{CATS[c].label}</button>)}</div>
         <FieldError id="fce">{err.focus}</FieldError>
         <p className="mb-2 mt-5 font-semibold">Longest activity to suggest</p>
         <Choice label="Longest activity" options={[5, 10, 15, 30].map((v) => ({ value: v, label: `${v} min` }))} value={p.minutes} onChange={(minutes) => setP({ ...p, minutes })} />
-        <div className="mt-3 divide-y divide-oat">
+        <div className="mt-3 divide-y divide-line">
           <Toggle label="Seated or low-impact versions" hint="Only suggest activities that have one." checked={p.seated} onChange={(seated) => setP({ ...p, seated })} />
           <Toggle label="Keep me indoors" hint="Outdoor activities show their indoor version." checked={p.indoorOnly} onChange={(indoorOnly) => setP({ ...p, indoorOnly })} />
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-main" disabled={!dirty}>Save changes</button><span className="text-soft">{dirty ? "You have unsaved changes." : "New focus areas shape tomorrow's missions. Use \"Suggest a new set\" to apply them today."}</span></div>
+        <div className="mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-main" disabled={!dirty}>Save changes</button><span className="text-muted">{dirty ? "You have unsaved changes." : "New focus areas shape tomorrow's missions. Use \"Suggest a new set\" to apply them today."}</span></div>
       </form>
-      <section className="card mt-5" aria-labelledby="ap"><h2 id="ap">App preferences</h2><p className="text-soft">These save straight away.</p>
-        <div className="mt-2 divide-y divide-oat">
+      <section className="card mt-5" aria-labelledby="ap"><h2 id="ap">App preferences</h2><p className="text-muted">These save straight away.</p>
+        <div className="mt-2 divide-y divide-line">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3"><label htmlFor="mp" className="font-semibold">Missions suggested each day</label><select id="mp" className="field !w-auto" value={s.settings.missionsPerDay} onChange={(e) => setSettings({ missionsPerDay: +e.target.value })}>{[2, 3, 4, 5, 6, 7].map((v) => <option key={v}>{v}</option>)}</select></div>
           <Toggle label="Reduce motion" hint="Turns off animation. Your device's own setting is always respected." checked={s.settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} />
         </div></section>
       <section className="card mt-5" aria-labelledby="pr"><h2 id="pr">Privacy</h2>
-        <div className="mt-2 divide-y divide-oat">
+        <div className="mt-2 divide-y divide-line">
           <Toggle label="Mood check-ins" hint="Turning this off hides them. Past check-ins stay until you delete them." checked={s.settings.moodCheckins} onChange={(moodCheckins) => setSettings({ moodCheckins })} />
           <Toggle label="Digital patterns" hint="Shows a simulated example on your dashboard. No real monitoring exists in this version." checked={s.settings.digitalInsights} onChange={(digitalInsights) => setSettings({ digitalInsights })} />
           <Toggle label="Coffee matching" hint="Off unless you choose it." checked={s.settings.socialMatching} onChange={(socialMatching) => setSettings({ socialMatching })} />
         </div></section>
       <section className="card mt-5" aria-labelledby="ac"><h2 id="ac">Account</h2>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="min-w-0 break-words"><strong>{user?.name}</strong><br /><span className="text-soft">{user?.email}{user?.role === "admin" && ", admin"}</span></p><SignOut /></div>
-        <p className="mt-3 text-soft">Your admin can see your name, email and when you sign in.</p></section>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="min-w-0 break-words"><strong>{user?.name}</strong><br /><span className="text-muted">{user?.email}{user?.role === "admin" && ", admin"}</span></p><SignOut /></div>
+        <p className="mt-3 text-muted">Your admin can see your name, email and when you sign in.</p></section>
       <section className="card mt-5" aria-labelledby="dt"><h2 id="dt">Your data</h2><p className="mt-1 max-w-2xl">Your moods, journal and activity are stored in this browser, unencrypted, so anyone using this browser profile could open them. Only your account details and sign-in times are kept on the DeskBloom server.</p>
         <div className="mt-4 flex flex-wrap gap-2"><button className="btn btn-soft" onClick={exportData}>{PREVIEW ? "Copy my data" : "Export my data"}</button>{hasSample(s) && <button className="btn btn-soft" onClick={clearSample}>Remove sample history</button>}<button className="btn btn-danger" onClick={() => setAsk("private")}>Delete moods and journal</button><button className="btn btn-danger" onClick={() => setAsk("all")}>Delete everything</button></div></section>
       {ask && <Modal title={ask === "all" ? "Delete everything?" : "Delete moods and journal?"} onClose={() => setAsk(null)}><p className="mt-3">{ask === "all" ? "This removes your profile, points, notes and history from this browser, and takes you back to the start. Your account stays. It can't be undone." : "This removes every mood check-in, journal entry, gratitude list and field note. Your points stay. It can't be undone."}</p>

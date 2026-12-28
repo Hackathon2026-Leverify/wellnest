@@ -1,7 +1,7 @@
 "use client";
 import { memo, useMemo, type ReactNode } from "react";
-import { lightNow, type PlantId, type PlantView } from "@/lib/garden";
-import { AwarenessPlant, BalancePond, ConnectionVines, Defs, FocusTree, RecoveryFlowers, seeded } from "./plants";
+import type { PlantId, PlantView } from "@/lib/garden";
+import { AwarenessPlant, BalancePond, ConnectionVines, Defs, FocusTree, type Hue, RecoveryFlowers, seeded } from "./plants";
 import "./garden.css";
 
 const W = 1600, H = 900;
@@ -37,9 +37,12 @@ const Layer = ({ children }: { children: ReactNode }) => (
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="g-layer">{children}</svg>
 );
 
+const Cloud = ({ x, y, k }: { x: number; y: number; k: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`}><path d="M-120 20C-150 20-152-18-118-20-116-52-66-62-48-36-34-78 34-80 46-34 70-52 108-38 106-10 140-10 140 20 112 20Z" fill="#fff" opacity=".92" /><path d="M-120 20C-138 20-146 6-139-6-120 8 100 8 129 4 130 14 124 20 112 20Z" fill="#cfe9f8" /></g>
+);
+
 const Backdrop = memo(function Backdrop() {
   const rows = useMemo(() => [forest(11, 440, 130, 250, 62), forest(29, 490, 130, 270, 80), forest(53, 535, 90, 215, 104)], []);
-  const stars = useMemo(() => { const r = seeded(99); return Array.from({ length: 90 }, () => [r() * W, r() * 330, 0.5 + r() * 1.500, r() * 6]); }, []);
   return (
     <>
       <Layer>
@@ -49,9 +52,8 @@ const Backdrop = memo(function Backdrop() {
           <radialGradient id="orbG" cx=".38" cy=".34" r=".75"><stop offset="0" stopColor="#fffdf4" /><stop offset="1" stopColor="var(--orb)" /></radialGradient>
         </defs>
         <rect x="-60" y="-60" width={W + 120} height={H + 120} fill="url(#sky)" />
-        <g style={{ opacity: "var(--stars)" }}>{stars.map(([x, y, r, d], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fdf8ea" className={i % 4 ? "" : "g-twinkle"} style={i % 4 ? undefined : { animationDelay: `-${d}s` }} />)}</g>
         <circle cx="1010" cy="165" r="390" fill="url(#halo)" /><circle cx="1010" cy="165" r="54" fill="url(#orbG)" />
-        <g style={{ opacity: "var(--moon)" }} fill="#c9c3b2"><circle cx="996" cy="150" r="9" opacity=".3" /><circle cx="1027" cy="176" r="13" opacity=".25" /><circle cx="1004" cy="191" r="6" opacity=".3" /></g>
+        <g className="g-drift"><Cloud x={250} y={150} k={1.05} /><Cloud x={690} y={95} k={0.7} /><Cloud x={1370} y={170} k={0.95} /></g>
       </Layer>
       <Layer><path d={rows[0]} fill="var(--far1)" /></Layer>
       <div className="g-mist g-drift" style={{ top: "35%" }} />
@@ -66,6 +68,7 @@ const Backdrop = memo(function Backdrop() {
   );
 });
 
+const MEADOW = ["lily1", "sun2", "rose2", "violet2", "coral2"];
 const Ground = memo(function Ground() {
   const tufts = useMemo(() => {
     const r = seeded(7);
@@ -83,12 +86,12 @@ const Ground = memo(function Ground() {
       <path d="M-60 545C180 500 420 528 660 512S1180 506 1340 526 1560 520 1660 540S2000 520 2240 534V960H-60Z" fill="url(#g1)" />
       <ellipse cx="960" cy="640" rx="620" ry="170" fill="url(#pool)" />
       <path d="M760 960C700 890 520 880 505 812 492 750 612 700 700 640 760 600 785 575 792 548H838C846 580 812 610 742 660 660 716 600 762 640 806 690 850 900 880 960 960Z" fill="url(#pathG)" opacity=".85" />
-      {[[815, 566, 17, 4], [778, 592, 22, 5], [728, 628, 27, 7], [660, 676, 31, 8], [598, 722, 35, 10], [566, 778, 39, 12], [606, 830, 45, 14], [722, 872, 54, 16]].map(([x, y, a, b]) => <g key={y}><ellipse cx={x + 3} cy={y + b * 0.5} rx={a} ry={b} fill="#04201d" opacity=".35" /><ellipse cx={x} cy={y} rx={a} ry={b} fill="url(#stoneG)" opacity=".85" /></g>)}
+      {[[815, 566, 17, 4], [778, 592, 22, 5], [728, 628, 27, 7], [660, 676, 31, 8], [598, 722, 35, 10], [566, 778, 39, 12], [606, 830, 45, 14], [722, 872, 54, 16]].map(([x, y, a, b]) => <g key={y}><ellipse cx={x + 3} cy={y + b * 0.5} rx={a} ry={b} fill="#8a6a3c" opacity=".35" /><ellipse cx={x} cy={y} rx={a} ry={b} fill="url(#stoneG)" opacity=".85" /></g>)}
       <path d="M-60 742C120 700 280 770 420 850S560 960 560 960H-60ZM2240 720C2000 760 1820 670 1660 700 1520 690 1430 790 1290 838S1120 960 1120 960H2240Z" fill="url(#g2)" opacity=".75" />
       {tufts.map((t, i) => (
         <g key={i} transform={`translate(${t.x.toFixed(0)} ${t.y.toFixed(0)}) scale(${t.k.toFixed(2)})`}>
           <path d="M-9 0C-9-10-14-17-19-22-10-19-5-10-4 0ZM-3 0C-4-14-2-25 1-34 4-22 4-12 3 0ZM4 0C5-10 10-18 17-23 12-13 10-7 9 0Z" fill={t.t > 0.5 ? "var(--grass1)" : "var(--grass2)"} />
-          {t.t > 0.86 && <circle cy="-35" cx="1" r="4" fill="var(--petal1)" />}
+          {t.t > 0.7 && <g transform="translate(1 -36)">{[0, 72, 144, 216, 288].map((a) => <circle key={a} cy="-4.500" r="3.600" fill={`var(--${MEADOW[i % 5]})`} transform={`rotate(${a})`} />)}<circle r="2.600" fill="#fff3b5" /></g>}
         </g>
       ))}
     </g>
@@ -102,19 +105,19 @@ const Foreground = memo(function Foreground() {
   return <Layer><g transform="translate(-34 930)"><Fern /></g><g transform="translate(1640 930)"><Fern flip={-1} /></g><g transform="translate(1390 985) scale(.8)"><Fern flip={-1} /></g></Layer>;
 });
 
-const Butterfly = ({ i }: { i: number }) => (
-  <g className={`g-fly g-fly${i}`}><g transform="scale(.9)"><g className="g-flap"><path d="M0 0C-6-18-24-20-23-6-22 2-8 4 0 0Z" fill="var(--petal2)" /><path d="M0 1C-10 2-17 9-11 14-5 17-1 8 0 1Z" fill="var(--petal3)" /></g><g transform="scale(-1 1)"><g className="g-flap"><path d="M0 0C-6-18-24-20-23-6-22 2-8 4 0 0Z" fill="var(--petal1)" /><path d="M0 1C-10 2-17 9-11 14-5 17-1 8 0 1Z" fill="var(--petal2)" /></g></g><path d="M0-7V9" stroke="#2b2430" strokeWidth="2.600" strokeLinecap="round" /></g></g>
-);
+const WINGS: Hue[] = ["violet", "coral", "sun"];
+const Butterfly = ({ i }: { i: number }) => { const wing = (n: number) => `var(--${WINGS[i]}${n})`; return (
+  <g className={`g-fly g-fly${i}`}><g transform="scale(.9)"><g className="g-flap"><path d="M0 0C-6-18-24-20-23-6-22 2-8 4 0 0Z" fill={wing(2)} /><path d="M0 1C-10 2-17 9-11 14-5 17-1 8 0 1Z" fill={wing(3)} /></g><g transform="scale(-1 1)"><g className="g-flap"><path d="M0 0C-6-18-24-20-23-6-22 2-8 4 0 0Z" fill={wing(2)} /><path d="M0 1C-10 2-17 9-11 14-5 17-1 8 0 1Z" fill={wing(3)} /></g></g><path d="M0-7V9" stroke="#2b2430" strokeWidth="2.600" strokeLinecap="round" /></g></g>
+); };
 
 /** A picture of the garden as it stands. There is nothing to press: it grows from activities elsewhere in the app. */
 export function Scene({ plants, label }: { plants: Record<PlantId, PlantView>; label: string }) {
-  const light = lightNow();
   const lively = Math.max(...Object.values(plants).map((p) => p.stage));
   const at = (id: PlantId, x: number, y: number, k: number, art: ReactNode) => (
     <g transform={`translate(${x} ${y}) scale(${k})`}><g key={plants[id].stage} className="g-grow">{art}</g></g>
   );
   return (
-    <div role="img" aria-label={label} className="g-stage" data-light={light}>
+    <div role="img" aria-label={label} className="g-stage">
       <Backdrop />
       <Layer>
         <Defs />
@@ -124,8 +127,7 @@ export function Scene({ plants, label }: { plants: Record<PlantId, PlantView>; l
         {at("tree", 455, 640, 1, <FocusTree stage={plants.tree.stage} />)}
         {at("pond", 815, 718, 1, <BalancePond stage={plants.pond.stage} />)}
         {at("flowers", 1165, 772, 1, <RecoveryFlowers stage={plants.flowers.stage} />)}
-        {light !== "night" && Array.from({ length: Math.min(3, lively) }, (_, i) => <Butterfly key={i} i={i} />)}
-        {light !== "day" && Array.from({ length: lively * 6 }, (_, i) => <circle key={i} cx={120 + ((i * 397) % 1360)} cy={470 + ((i * 173) % 340)} r="3" fill="#f3f7a8" className="g-mote" style={{ animationDelay: `${(i * -1.7) % 9}s`, animationDuration: `${7 + (i % 5)}s` }} />)}
+        {Array.from({ length: Math.min(3, lively) }, (_, i) => <Butterfly key={i} i={i} />)}
       </Layer>
       <Foreground />
     </div>

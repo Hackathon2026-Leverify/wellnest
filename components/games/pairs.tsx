@@ -33,8 +33,8 @@ export function Pairs({ level, onFinish }: GameProps) {
           return (
             <button key={i} aria-label={`Card ${i + 1}, ${open ? NAME[k] : "face down"}${done ? ", matched" : ""}`} aria-disabled={open || up.length === 2}
               onClick={() => { if (open || up.length === 2) return; setUp([...up, i]); if (up.length === 1) setTurns(turns + 1); }}
-              className={`flip grid aspect-square place-items-center rounded-2xl ${done ? "bg-leaf" : open ? "bg-white ring-2 ring-forest" : "bg-forest hover:bg-moss"}`}>
-              {open ? <span className="pop"><Art name={k} size={54} /></span> : <svg viewBox="0 0 40 40" width="34" aria-hidden="true"><g fill="none" stroke="#5f8f73" strokeWidth="2"><circle cx="20" cy="20" r="16" /><circle cx="19" cy="21" r="10" /><circle cx="18" cy="21.500" r="4" /></g></svg>}
+              className={`flip grid aspect-square place-items-center rounded-card ${done ? "bg-tint-mid" : open ? "bg-white ring-2 ring-primary" : "bg-primary hover:bg-secondary"}`}>
+              {open ? <span className="pop"><Art name={k} size={54} /></span> : <svg viewBox="0 0 40 40" width="34" aria-hidden="true"><g fill="none" stroke="var(--color-tint)" strokeWidth="2"><circle cx="20" cy="20" r="16" /><circle cx="19" cy="21" r="10" /><circle cx="18" cy="21.500" r="4" /></g></svg>}
             </button>
           );
         })}

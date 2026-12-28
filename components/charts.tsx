@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 
-export const SERIES = { wellbeing: { label: "Wellbeing", color: "#2f7d4f" }, development: { label: "Development", color: "#5b93c9" } };
+export const SERIES = { wellbeing: { label: "Wellbeing", color: "var(--color-secondary)" }, development: { label: "Development", color: "var(--color-violet)" } };
 export interface Row { key: string; label: string; tip: string; wellbeing: number; development: number }
 
 const niceMax = (v: number) => {
@@ -32,12 +32,12 @@ export function Columns({ rows, unit, height = 180 }: { rows: Row[]; unit: strin
         <div className="max-h-72 overflow-y-auto">
           <table className="w-full text-left tabular-nums">
             <thead><tr className="border-b border-line"><th className="py-1.5">Period</th><th>Wellbeing</th><th>Development</th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.key} className="border-b border-oat"><td className="py-1.5">{r.tip}</td><td>{r.wellbeing}</td><td>{r.development}</td></tr>)}</tbody>
+            <tbody>{rows.map((r) => <tr key={r.key} className="border-b border-line"><td className="py-1.5">{r.tip}</td><td>{r.wellbeing}</td><td>{r.development}</td></tr>)}</tbody>
           </table>
         </div>
       ) : (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
-          <div className="relative w-7 text-right text-sm text-soft" style={{ height }} aria-hidden="true">
+          <div className="relative w-7 text-right text-sm text-muted" style={{ height }} aria-hidden="true">
             {[max, max / 2, 0].map((v) => <span key={v} className="absolute right-0 -translate-y-1/2 tabular-nums" style={{ top: height - (v / max) * height }}>{v}</span>)}
           </div>
           <div className="relative" style={{ height }} onMouseLeave={() => setOn(null)}>
@@ -57,14 +57,14 @@ export function Columns({ rows, unit, height = 180 }: { rows: Row[]; unit: strin
               })}
             </div>
             {on !== null && (
-              <div className="pointer-events-none absolute -top-2 z-10 w-max max-w-52 -translate-x-1/2 -translate-y-full rounded-xl bg-forest px-3 py-2 text-white" style={{ left: `clamp(5.5rem, ${((on + 0.5) / rows.length) * 100}%, calc(100% - 5.5rem))` }}>
+              <div className="pointer-events-none absolute -top-2 z-10 w-max max-w-52 -translate-x-1/2 -translate-y-full rounded-xl bg-primary px-3 py-2 text-white" style={{ left: `clamp(5.5rem, ${((on + 0.5) / rows.length) * 100}%, calc(100% - 5.5rem))` }}>
                 <strong className="block">{rows[on].tip}</strong>
                 {rows[on].wellbeing + rows[on].development === 0 ? "A quiet one" : <>{rows[on].wellbeing} wellbeing, {rows[on].development} development {unit}</>}
               </div>
             )}
           </div>
           <span />
-          <div className="mt-1.5 flex text-sm text-soft" aria-hidden="true">
+          <div className="mt-1.5 flex text-sm text-muted" aria-hidden="true">
             {rows.map((r, i) => <span key={r.key} className="flex-1 overflow-visible whitespace-nowrap text-center">{(rows.length - 1 - i) % every === 0 ? <span className="inline-block -mx-4">{r.label}</span> : ""}</span>)}
           </div>
         </div>
@@ -74,7 +74,7 @@ export function Columns({ rows, unit, height = 180 }: { rows: Row[]; unit: strin
 }
 
 /** One measure across categories: one hue, value written at the end of each bar. */
-export function HBars({ rows, unit, color = "#2f7d4f" }: { rows: { label: string; value: number }[]; unit: string; color?: string }) {
+export function HBars({ rows, unit, color = "var(--color-secondary)" }: { rows: { label: string; value: number }[]; unit: string; color?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ul className="space-y-2.5">
@@ -83,7 +83,7 @@ export function HBars({ rows, unit, color = "#2f7d4f" }: { rows: { label: string
           <span>{r.label}</span>
           <span className="flex items-center gap-2">
             <i className="h-4 rounded-r-[4px]" style={{ minWidth: r.value ? 3 : 0, width: `${(r.value / max) * 72}%`, background: color }} />
-            <span className="whitespace-nowrap tabular-nums text-soft">{r.value} {unit}</span>
+            <span className="whitespace-nowrap tabular-nums text-muted">{r.value} {unit}</span>
           </span>
         </li>
       ))}
@@ -102,23 +102,23 @@ export function LineChart({ points, max, min = 0, unit, ticks, height = 170 }: {
   return (
     <div>
       <div className="flex min-h-8 items-center justify-between gap-3">
-        <span aria-live="polite">{p ? <><strong>{p.label}</strong>, {p.value}{unit}</> : <span className="text-soft">{points[0].label} to {points.at(-1)!.label}</span>}</span>
+        <span aria-live="polite">{p ? <><strong>{p.label}</strong>, {p.value}{unit}</> : <span className="text-muted">{points[0].label} to {points.at(-1)!.label}</span>}</span>
         <ViewSwitch table={table} set={setTable} />
       </div>
       {table ? (
-        <table className="w-full text-left tabular-nums"><tbody>{points.map((q, i) => <tr key={i} className="border-b border-oat"><td className="py-1">{q.label}</td><td>{q.value}{unit}</td></tr>)}</tbody></table>
+        <table className="w-full text-left tabular-nums"><tbody>{points.map((q, i) => <tr key={i} className="border-b border-line"><td className="py-1">{q.label}</td><td>{q.value}{unit}</td></tr>)}</tbody></table>
       ) : (
         <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
-          <div className="relative w-14 text-right text-sm text-soft" style={{ height }} aria-hidden="true">{ticks.map((t) => <span key={t.v} className="absolute right-0 -translate-y-1/2" style={{ top: y(t.v) }}>{t.label}</span>)}</div>
+          <div className="relative w-14 text-right text-sm text-muted" style={{ height }} aria-hidden="true">{ticks.map((t) => <span key={t.v} className="absolute right-0 -translate-y-1/2" style={{ top: y(t.v) }}>{t.label}</span>)}</div>
           <div className="relative" style={{ height }} onMouseLeave={() => setOn(null)}>
             <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-              {ticks.map((t) => <line key={t.v} x1="0" x2={W} y1={y(t.v)} y2={y(t.v)} stroke="#e0d5bc" vectorEffect="non-scaling-stroke" />)}
-              <polyline points={points.map((q, i) => `${x(i)},${y(q.value)}`).join(" ")} fill="none" stroke="#2f5f8c" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              {ticks.map((t) => <line key={t.v} x1="0" x2={W} y1={y(t.v)} y2={y(t.v)} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />)}
+              <polyline points={points.map((q, i) => `${x(i)},${y(q.value)}`).join(" ")} fill="none" stroke="var(--color-primary)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             </svg>
             {points.map((q, i) => (
               <button key={`${id}${i}`} type="button" aria-label={`${q.label}: ${q.value}${unit}`} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={() => setOn(i)}
                 className="absolute flex h-8 w-6 -translate-x-1/2 -translate-y-1/2 cursor-default items-center justify-center" style={{ left: `${(x(i) / W) * 100}%`, top: y(q.value) }}>
-                <i className={`rounded-full bg-lake ring-2 ring-white ${on === i ? "h-3.5 w-3.5" : "h-2.5 w-2.5"}`} />
+                <i className={`rounded-full bg-violet ring-2 ring-white ${on === i ? "h-3.5 w-3.5" : "h-2.5 w-2.5"}`} />
               </button>
             ))}
           </div>

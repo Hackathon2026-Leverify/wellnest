@@ -15,16 +15,16 @@ export function Claims({ level, onFinish }: GameProps) {
   };
   return (
     <div className="max-w-3xl">
-      <p className="text-soft">Claim {i + 1} of {qs.length}</p>
-      <blockquote className="mt-2 rounded-[26px] bg-forest p-6 font-display text-2xl leading-snug text-white sm:p-8">{q.claim}</blockquote>
+      <p className="text-muted">Claim {i + 1} of {qs.length}</p>
+      <blockquote className="mt-2 rounded-card bg-primary p-6 font-display text-2xl leading-snug text-white sm:p-8">{q.claim}</blockquote>
       <h2 className="mb-3 mt-6">Which is the strongest objection?</h2>
       <div className="space-y-2.5">
         {q.order.map((k) => {
           const shown = pick !== null, best = k === q.best;
-          return <button key={k} aria-disabled={shown} onClick={() => { if (shown) return; setPick(k); if (best) setRight(right + 1); }} className={`min-h-14 w-full rounded-2xl px-5 py-3 text-left text-lg ${shown ? (best ? "bg-leaf font-semibold" : k === pick ? "bg-sand" : "bg-white opacity-60") : "bg-white hover:bg-dew"}`}>{q.options[k]}{shown && best && <span className="block font-normal">Strongest objection</span>}{shown && !best && k === pick && <span className="block">Your choice</span>}</button>;
+          return <button key={k} aria-disabled={shown} onClick={() => { if (shown) return; setPick(k); if (best) setRight(right + 1); }} className={`min-h-14 w-full rounded-ctl border border-line px-5 py-3 text-left text-lg ${shown ? (best ? "bg-tint-mid font-semibold" : k === pick ? "bg-note" : "bg-white opacity-60") : "bg-white hover:bg-tint-soft"}`}>{q.options[k]}{shown && best && <span className="block font-normal">Strongest objection</span>}{shown && !best && k === pick && <span className="block">Your choice</span>}</button>;
         })}
       </div>
-      <div role="status">{pick !== null && <div className="pop mt-5 rounded-2xl bg-white p-5"><p><strong>{pick === q.best ? "Yes." : "There's a stronger one."}</strong> {q.why}</p><button className="btn btn-main mt-4" onClick={next}>{i < qs.length - 1 ? "Next claim" : "See result"}</button></div>}</div>
+      <div role="status">{pick !== null && <div className="pop mt-5 rounded-card border border-line bg-white p-5"><p><strong>{pick === q.best ? "Yes." : "There's a stronger one."}</strong> {q.why}</p><button className="btn btn-main mt-4" onClick={next}>{i < qs.length - 1 ? "Next claim" : "See result"}</button></div>}</div>
     </div>
   );
 }

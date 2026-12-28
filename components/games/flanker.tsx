@@ -51,7 +51,7 @@ export function Flanker({ level, onFinish }: GameProps) {
     <div className="card max-w-xl">
       <p className="text-lg">Look only at the bird in the middle. Which way does it face?</p>
       {level === 3 && <p className="mt-2">Read the rule above the flock each time. When it says <strong>Opposite</strong>, answer the other way.</p>}
-      <p className="mt-2 text-soft">Use the buttons, or the left and right arrow keys. There's no time limit. This game relies on sight, and the other four don't.</p>
+      <p className="mt-2 text-muted">Use the buttons, or the left and right arrow keys. There's no time limit. This game relies on sight, and the other four don't.</p>
       <button className="btn btn-main mt-5" onClick={() => { setI(0); t0.current = performance.now(); }}>Begin</button>
     </div>
   );
@@ -59,13 +59,13 @@ export function Flanker({ level, onFinish }: GameProps) {
   const birds = [...r.flock.slice(0, half), r.mid, ...r.flock.slice(half)];
   return (
     <div className="max-w-3xl">
-      <p className="text-soft tabular-nums">Round {i + 1} of {rounds.length}</p>
-      <div className={`mt-2 rounded-[28px] px-3 py-8 text-center ${last === null ? "bg-mist" : last ? "bg-leaf" : "bg-sand"}`}>
+      <p className="text-muted tabular-nums">Round {i + 1} of {rounds.length}</p>
+      <div className={`mt-2 rounded-card px-3 py-8 text-center ${last === null ? "bg-info" : last ? "bg-tint-mid" : "bg-note"}`}>
         {level === 3 && <p className="mb-5 font-display text-2xl">{r.opposite ? "Opposite" : "Same direction"}</p>}
         <div className="flex items-center justify-center gap-1 sm:gap-3">{birds.map((b, k) => <span key={k} className="max-w-20 flex-1 [&>svg]:h-auto [&>svg]:w-full" style={{ transform: b === "left" ? "scaleX(-1)" : undefined }}><Art name="bird" size={64} /></span>)}</div>
         <p role="status" className="mt-5 min-h-7 font-semibold">{last === null ? "" : last ? "Right" : "Other way"}</p>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3"><button className="btn btn-main min-h-16 text-lg" onClick={() => answer("left")}><ArrowLeft />Left</button><button className="btn btn-main min-h-16 text-lg" onClick={() => answer("right")}>Right<ArrowRight /></button></div>
+      <div className="mt-4 grid grid-cols-2 gap-3"><button className="btn btn-solid min-h-16 text-lg" onClick={() => answer("left")}><ArrowLeft />Left</button><button className="btn btn-solid min-h-16 text-lg" onClick={() => answer("right")}>Right<ArrowRight /></button></div>
     </div>
   );
 }

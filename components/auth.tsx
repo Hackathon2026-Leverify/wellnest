@@ -20,11 +20,11 @@ export const SignOut = ({ className = "btn btn-soft" }: { className?: string }) 
 export function Welcome({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <aside className="relative flex min-h-64 flex-col overflow-hidden bg-forest p-6 text-white sm:p-10">
+      <aside className="relative flex min-h-64 flex-col overflow-hidden bg-primary p-6 text-white sm:p-10">
         <Logo light />
         <div className="relative z-10 mt-7 max-w-md lg:mt-20">
           <p className="font-display text-3xl leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
-          <p className="mt-4 hidden text-lg text-leaf sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
+          <p className="mt-4 hidden text-lg text-tint-soft sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
         </div>
         <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />
       </aside>
@@ -44,7 +44,7 @@ export function AuthScreen() {
     <Welcome>
       <div className="mx-auto w-full max-w-md">
         <h1 ref={head} tabIndex={-1} className="outline-none">{joining ? "Create your account" : "Welcome back"}</h1>
-        <p className="mt-2 text-lg text-soft">{joining ? "Then four quick questions to set up your day." : "Sign in to pick up where you left off."}</p>
+        <p className="mt-2 text-lg text-muted">{joining ? "Then four quick questions to set up your day." : "Sign in to pick up where you left off."}</p>
         <AuthForm key={joining ? "up" : "in"} joining={joining} />
         <p className="mt-4 text-center">
           {joining ? "Already have an account?" : "New here?"}
@@ -78,10 +78,10 @@ function AuthForm({ joining }: { joining: boolean }) {
           <input id="ap" name="password" type={show ? "text" : "password"} className="field !pr-20" autoComplete={joining ? "new-password" : "current-password"} aria-invalid={!!errors.password} aria-describedby="aph ape" />
           <button type="button" className="btn btn-text absolute right-1 top-0.5" aria-pressed={show} aria-label="Show password" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
         </div>
-        {joining && <p id="aph" className="mt-1.5 text-soft">At least 10 characters.</p>}
+        {joining && <p id="aph" className="mt-1.5 text-muted">At least 10 characters.</p>}
         <FieldError id="ape">{errors.password}</FieldError>
       </div>
-      {joining && <p className="flex gap-3 rounded-2xl bg-dew p-4 text-forest"><Lock size={19} className="mt-0.5 shrink-0" aria-hidden="true" />Your admin can see your name, email and when you sign in. They can't see your moods, journal or activity.</p>}
+      {joining && <p className="flex gap-3 rounded-card bg-tint-soft p-4 text-primary"><Lock size={19} className="mt-0.5 shrink-0" aria-hidden="true" />Your admin can see your name, email and when you sign in. They can't see your moods, journal or activity.</p>}
       <FieldError id="af">{errors.form}</FieldError>
       <button className="btn btn-main w-full" disabled={pending}>{pending ? "One moment" : joining ? "Create account" : "Sign in"}</button>
     </form>

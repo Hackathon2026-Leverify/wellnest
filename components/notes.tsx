@@ -17,7 +17,7 @@ export function Notes({ kinds, title }: { kinds: JournalEntry["kind"][]; title: 
       {open && (
         <ul className="mt-3 space-y-3">
           {list.map((j) => (
-            <li key={j.id} className="rounded-2xl bg-cream p-4">
+            <li key={j.id} className="rounded-card bg-page p-4">
               <div className="flex items-center justify-between gap-3">
                 <strong>{fmtDay(j.day)}</strong>
                 {ask === j.id

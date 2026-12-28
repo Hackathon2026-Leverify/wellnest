@@ -4,6 +4,11 @@ import { memo, useMemo } from "react";
 export const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** Flower colours, set in garden.css. */
+const HUES = ["coral", "sun", "rose", "violet", "lily"] as const;
+export type Hue = (typeof HUES)[number];
+const petal = (hue: Hue) => `url(#petal-${hue})`;
+
 /** Shared gradients and leaf clusters, placed once in the main scene. */
 export function Defs() {
   const leaves = useMemo(() => {
@@ -21,21 +26,21 @@ export function Defs() {
   );
   return (
     <defs>
-      {clump("clumpBack", ["#0c3a33", "#114a40", "#15574a"])}
-      {clump("clumpMid", ["#17594b", "#1f7360", "#2b8b73", "#3a9c80"])}
-      {clump("clumpLit", ["#267a64", "#3a9c80", "#62b996", "#9bd6b1"])}
-      <linearGradient id="bark" x1="0" x2="1"><stop offset="0" stopColor="#8a6f63" /><stop offset=".45" stopColor="#5b443f" /><stop offset="1" stopColor="#2c2329" /></linearGradient>
-      <linearGradient id="stemG" x1="0" x2="1"><stop offset="0" stopColor="#6fc09a" /><stop offset="1" stopColor="#1f6b57" /></linearGradient>
-      <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8fd3ad" /><stop offset=".5" stopColor="#2f8a70" /><stop offset="1" stopColor="#0f4a40" /></linearGradient>
-      <linearGradient id="petalG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--petal1)" /><stop offset=".6" stopColor="var(--petal2)" /><stop offset="1" stopColor="var(--petal3)" /></linearGradient>
-      <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c9d3cf" /><stop offset=".5" stopColor="#7f9591" /><stop offset="1" stopColor="#3c5452" /></linearGradient>
+      {clump("clumpBack", ["#23794a", "#2f8a53", "#3a985b"])}
+      {clump("clumpMid", ["#349552", "#48aa5d", "#64bd68", "#84cd76"])}
+      {clump("clumpLit", ["#55b562", "#7fcc72", "#aade82", "#d8f2a0"])}
+      <linearGradient id="bark" x1="0" x2="1"><stop offset="0" stopColor="#c4936d" /><stop offset=".45" stopColor="#96684b" /><stop offset="1" stopColor="#654437" /></linearGradient>
+      <linearGradient id="stemG" x1="0" x2="1"><stop offset="0" stopColor="#86d47c" /><stop offset="1" stopColor="#2d8f55" /></linearGradient>
+      <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b5ea98" /><stop offset=".5" stopColor="#4db467" /><stop offset="1" stopColor="#1f7d4d" /></linearGradient>
+      {HUES.map((h) => <linearGradient key={h} id={`petal-${h}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`var(--${h}1)`} /><stop offset=".6" stopColor={`var(--${h}2)`} /><stop offset="1" stopColor={`var(--${h}3)`} /></linearGradient>)}
+      <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf6ea" /><stop offset=".5" stopColor="#d3cbbd" /><stop offset="1" stopColor="#9b958c" /></linearGradient>
       <linearGradient id="woodG" x1="0" x2="1"><stop offset="0" stopColor="#c69c74" /><stop offset="1" stopColor="#6d4a37" /></linearGradient>
       <radialGradient id="waterG" cx=".42" cy=".38" r=".62"><stop offset="0" stopColor="var(--water1)" /><stop offset="1" stopColor="var(--water1)" stopOpacity="0" /></radialGradient>
-      <linearGradient id="bankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#062b28" stopOpacity=".8" /><stop offset="1" stopColor="#062b28" stopOpacity="0" /></linearGradient>
+      <linearGradient id="bankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f5f93" stopOpacity=".45" /><stop offset="1" stopColor="#0f5f93" stopOpacity="0" /></linearGradient>
       <radialGradient id="soil" cx=".4" cy=".2" r=".8"><stop offset="0" stopColor="#7a5a49" /><stop offset="1" stopColor="#2b2320" /></radialGradient>
       <radialGradient id="glow"><stop offset="0" stopColor="#fff6d6" stopOpacity=".95" /><stop offset=".3" stopColor="#f6e7b4" stopOpacity=".45" /><stop offset="1" stopColor="#f6e7b4" stopOpacity="0" /></radialGradient>
-      <radialGradient id="glowP"><stop offset="0" stopColor="var(--petal1)" stopOpacity=".85" /><stop offset=".45" stopColor="var(--petal2)" stopOpacity=".3" /><stop offset="1" stopColor="var(--petal2)" stopOpacity="0" /></radialGradient>
-      <radialGradient id="shade"><stop offset="0" stopColor="#031613" stopOpacity=".6" /><stop offset="1" stopColor="#031613" stopOpacity="0" /></radialGradient>
+      <radialGradient id="glowP"><stop offset="0" stopColor="var(--violet1)" stopOpacity=".9" /><stop offset=".45" stopColor="var(--violet1)" stopOpacity=".45" /><stop offset="1" stopColor="var(--violet1)" stopOpacity="0" /></radialGradient>
+      <radialGradient id="shade"><stop offset="0" stopColor="#135a37" stopOpacity=".5" /><stop offset="1" stopColor="#135a37" stopOpacity="0" /></radialGradient>
     </defs>
   );
 }
@@ -49,7 +54,7 @@ const Seed = () => (
     <path d="M0-41C8-35 10-26 0-19-10-26-8-35 0-41Z" fill="#f4e6bf" /><path d="M-1-37c-4 5-4 10-1 14" stroke="#cfae72" strokeWidth="1.500" fill="none" />
   </g>
 );
-const Sprout = ({ k = 1, bud = false }: { k?: number; bud?: boolean }) => (
+const Sprout = ({ k = 1, bud }: { k?: number; bud?: Hue }) => (
   <g transform={`scale(${k})`}>
     <Shade rx={50} />
     <path d="M-34 3C-24-12-8-15 0-15S26-10 34 3C18 9-18 9-34 3Z" fill="url(#soil)" />
@@ -57,7 +62,7 @@ const Sprout = ({ k = 1, bud = false }: { k?: number; bud?: boolean }) => (
       <path d="M0-10C-4-36 6-56 1-86" stroke="url(#stemG)" strokeWidth="6" fill="none" strokeLinecap="round" />
       <path d="M1-46C-14-74-44-74-58-62-46-38-18-32 1-46Z" fill="url(#leafG)" /><path d="M2-60C16-92 46-94 62-82 50-54 22-46 2-60Z" fill="url(#leafG)" />
       <path d="M1-46C-16-56-34-62-58-62M2-60C18-72 36-80 62-82" stroke="#b8e6c8" strokeWidth="1.200" fill="none" opacity=".6" />
-      <path d="M1-84C-7-98-4-108 2-116 10-106 10-96 1-84Z" fill={bud ? "url(#petalG)" : "url(#leafG)"} />
+      <path d="M1-84C-7-98-4-108 2-116 10-106 10-96 1-84Z" fill={bud ? petal(bud) : "url(#leafG)"} />
     </g>
   </g>
 );
@@ -109,26 +114,28 @@ export const FocusTree = memo(function FocusTree({ stage }: { stage: number }) {
         {t.limbs.map((l, i) => <path key={i} d={l.d} fill="url(#bark)" />)}
         {t.tips.map((p, i) => <use key={i} href="#clumpMid" transform={`translate(${r1(p.x)} ${r1(p.y)}) rotate(${p.r}) scale(${r1(p.k * k)})`} />)}
         {t.lit.map((p, i) => <use key={i} href="#clumpLit" transform={`translate(${r1(p.x - 11)} ${r1(p.y - 15)}) rotate(${p.r + 40}) scale(${r1(p.k * k * 0.72)})`} />)}
-        {stage >= 3 && t.tips.filter((_, i) => i % (stage === 4 ? 4 : 7) === 2).map((p, i) => <g key={i} transform={`translate(${r1(p.x)} ${r1(p.y + 6)})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-6" rx="4" ry="6.500" fill="url(#petalG)" transform={`rotate(${a})`} />)}<circle r="2.600" fill="#f8e7a8" /></g>)}
+        {stage >= 3 && t.tips.filter((_, i) => i % (stage === 4 ? 4 : 7) === 2).map((p, i) => <g key={i} transform={`translate(${r1(p.x)} ${r1(p.y + 6)})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-8" rx="5.500" ry="8.500" fill={petal("sun")} transform={`rotate(${a})`} />)}<circle r="3.400" fill="#fff8d8" /></g>)}
         {stage === 4 && t.tips.filter((_, i) => i % 6 === 1).map((p, i) => <g key={i} transform={`translate(${r1(p.x)} ${r1(p.y)})`}><path d="M0 0V34" stroke="#cbb98a" strokeWidth="1" /><circle cy="40" r="24" fill="url(#glow)" className="g-pulse" /><circle cy="40" r="5" fill="#fff3c9" /></g>)}
       </g>
-      {[-90, 40, 120].map((x, i) => <g key={x} transform={`translate(${x} ${-spec[1] * 1.9})`}><path d="M0 0C4-7 13-8 19 0 13 6 4 6 0 0Z" fill="#9bd6b1" className="g-leaf" style={{ animationDelay: `${i * -4.3}s` }} /></g>)}
+      {[-90, 40, 120].map((x, i) => <g key={x} transform={`translate(${x} ${-spec[1] * 1.9})`}><path d="M0 0C4-7 13-8 19 0 13 6 4 6 0 0Z" fill="#d8f2a0" className="g-leaf" style={{ animationDelay: `${i * -4.3}s` }} /></g>)}
     </g>
   );
 });
 
 /* Flowers */
-const Daisy = ({ k = 1, n = 11, tilt = 0.62 }: { k?: number; n?: number; tilt?: number }) => (
+const Daisy = ({ hue, k = 1, n = 11, tilt = 0.62 }: { hue: Hue; k?: number; n?: number; tilt?: number }) => (
   <g transform={`scale(${k} ${k * tilt})`}>
-    {Array.from({ length: n }, (_, i) => <path key={i} d="M0-5C-9-14-8-31 0-35 8-31 9-14 0-5Z" fill="url(#petalG)" stroke="var(--petal3)" strokeOpacity=".35" strokeWidth=".8" transform={`rotate(${(360 / n) * i})`} />)}
+    {Array.from({ length: n }, (_, i) => <path key={i} d="M0-5C-9-14-8-31 0-35 8-31 9-14 0-5Z" fill={petal(hue)} stroke={`var(--${hue}3)`} strokeOpacity=".35" strokeWidth=".8" transform={`rotate(${(360 / n) * i})`} />)}
     <circle r="8.500" fill="#e9b94f" /><circle cx="-2" cy="-3" r="5" fill="#f8e09a" />
   </g>
 );
-const Spike = ({ h }: { h: number }) => (
-  <g>{Array.from({ length: 11 }, (_, i) => { const y = -h + i * 6.4, w = 2.500 + i * 0.75; return <g key={i}><ellipse cx={-w} cy={y} rx="4.200" ry="5" fill="var(--petal2)" transform={`rotate(-24 ${-w} ${y})`} /><ellipse cx={w} cy={y + 2} rx="4.200" ry="5" fill="var(--petal3)" transform={`rotate(24 ${w} ${y + 2})`} /><ellipse cy={y - 1} rx="3.600" ry="4.600" fill="var(--petal1)" /></g>; })}</g>
+const Spike = ({ hue, h }: { hue: Hue; h: number }) => (
+  <g>{Array.from({ length: 11 }, (_, i) => { const y = -h + i * 6.4, w = 2.500 + i * 0.75; return <g key={i}><ellipse cx={-w} cy={y} rx="4.200" ry="5" fill={`var(--${hue}2)`} transform={`rotate(-24 ${-w} ${y})`} /><ellipse cx={w} cy={y + 2} rx="4.200" ry="5" fill={`var(--${hue}3)`} transform={`rotate(24 ${w} ${y + 2})`} /><ellipse cy={y - 1} rx="3.600" ry="4.600" fill={`var(--${hue}1)`} /></g>; })}</g>
 );
-const Bell = ({ k = 1 }: { k?: number }) => <g transform={`scale(${k})`}><path d="M-15-30C-20-8-15 4 0 5 15 4 20-8 15-30 9-22 5-24 0-34-5-24-9-22-15-30Z" fill="url(#petalG)" /><path d="M0-32C-6-16-5-4 0 4" stroke="var(--petal3)" strokeWidth="1.500" fill="none" opacity=".6" /></g>;
+const Bell = ({ hue, k = 1 }: { hue: Hue; k?: number }) => <g transform={`scale(${k})`}><path d="M-15-30C-20-8-15 4 0 5 15 4 20-8 15-30 9-22 5-24 0-34-5-24-9-22-15-30Z" fill={petal(hue)} /><path d="M0-32C-6-16-5-4 0 4" stroke={`var(--${hue}3)`} strokeWidth="1.500" fill="none" opacity=".6" /></g>;
 const COUNT = [0, 0, 7, 14, 24];
+/** Mostly coral, with some yellow and pink. Four colours over three shapes, so each shape comes in each colour. */
+const BED: Hue[] = ["coral", "sun", "coral", "rose"];
 export const RecoveryFlowers = memo(function RecoveryFlowers({ stage }: { stage: number }) {
   const list = useMemo(() => {
     const rnd = seeded(915);
@@ -138,7 +145,7 @@ export const RecoveryFlowers = memo(function RecoveryFlowers({ stage }: { stage:
     });
   }, []);
   if (stage === 0) return <Seed />;
-  if (stage === 1) return <g><g transform="translate(-52 6)"><Sprout k={0.6} bud /></g><g transform="translate(50 10)"><Sprout k={0.66} bud /></g><Sprout k={0.88} bud /></g>;
+  if (stage === 1) return <g><g transform="translate(-52 6)"><Sprout k={0.6} bud="sun" /></g><g transform="translate(50 10)"><Sprout k={0.66} bud="rose" /></g><Sprout k={0.88} bud="coral" /></g>;
   return (
     <g>
       <Shade rx={110 + stage * 28} ry={46} y={8} />
@@ -147,7 +154,7 @@ export const RecoveryFlowers = memo(function RecoveryFlowers({ stage }: { stage:
           <g className="g-sway" style={{ animationDelay: `-${r1(f.delay)}s` }}>
             <path d={`M0 0Q${r1(-f.lean * 0.5)} ${r1(-f.h * 0.5)} ${r1(f.lean)} ${r1(-f.h)}`} stroke="url(#stemG)" strokeWidth="4" fill="none" strokeLinecap="round" />
             <path d="M0-6C-22-22-38-20-46-36-24-42-6-30 0-6ZM0-12C18-32 34-30 44-48 22-52 4-38 0-12Z" fill="url(#leafG)" />
-            <g transform={`translate(${r1(f.lean)} ${r1(-f.h)})`}>{f.kind === 0 ? <Daisy k={f.k} /> : f.kind === 1 ? <g transform="translate(0 28)"><Spike h={74 * f.k + 10} /></g> : <Bell k={f.k * 1.1} />}</g>
+            <g transform={`translate(${r1(f.lean)} ${r1(-f.h)})`}>{f.kind === 0 ? <Daisy hue={BED[f.i % 4]} k={f.k} /> : f.kind === 1 ? <g transform="translate(0 28)"><Spike hue={BED[f.i % 4]} h={74 * f.k + 10} /></g> : <Bell hue={BED[f.i % 4]} k={f.k * 1.1} />}</g>
           </g>
         </g>
       ))}
@@ -161,7 +168,7 @@ const Moonflower = ({ open, k = 1 }: { open: number; k?: number }) => (
     <circle r="92" fill="url(#glowP)" className="g-pulse" />
     {[0, 1].map((ring) => Array.from({ length: 8 }, (_, i) => {
       const a = i * 45 + ring * 22.5, len = (ring ? 42 : 58) * (0.55 + open * 0.45), w = 9 + open * 10;
-      return <path key={`${ring}${i}`} d={`M0 0C${-w}-${len * 0.35} ${-w * 0.9}-${len * 0.8} 0-${len} ${w * 0.9}-${len * 0.8} ${w}-${len * 0.35} 0 0Z`} fill="url(#petalG)" stroke="var(--petal3)" strokeOpacity=".4" transform={`scale(1 .74) rotate(${a})`} />;
+      return <path key={`${ring}${i}`} d={`M0 0C${-w}-${len * 0.35} ${-w * 0.9}-${len * 0.8} 0-${len} ${w * 0.9}-${len * 0.8} ${w}-${len * 0.35} 0 0Z`} fill={petal("violet")} stroke="var(--violet3)" strokeOpacity=".4" transform={`scale(1 .74) rotate(${a})`} />;
     }))}
     <circle r="22" fill="url(#glow)" /><circle r="6" cy="-1" fill="#f7dd8c" />
     {[0, 60, 120, 180, 240, 300].map((a) => <circle key={a} cx={r1(Math.cos((a * Math.PI) / 180) * 10)} cy={r1(Math.sin((a * Math.PI) / 180) * 7)} r="2" fill="#fff3c4" />)}
@@ -170,7 +177,7 @@ const Moonflower = ({ open, k = 1 }: { open: number; k?: number }) => (
 const Blade = ({ a, l }: { a: number; l: number }) => <g transform={`rotate(${a})`}><path d={`M0 0C-${l * 0.2}-${l * 0.35} -${l * 0.17}-${l * 0.75} 0-${l} ${l * 0.17}-${l * 0.75} ${l * 0.2}-${l * 0.35} 0 0Z`} fill="url(#leafG)" /><path d={`M0-4V-${l * 0.92}`} stroke="#b8e6c8" strokeWidth="1.300" opacity=".5" /></g>;
 export const AwarenessPlant = memo(function AwarenessPlant({ stage }: { stage: number }) {
   if (stage === 0) return <Seed />;
-  if (stage === 1) return <Sprout k={1.05} bud />;
+  if (stage === 1) return <Sprout k={1.05} bud="violet" />;
   const h = [0, 0, 118, 156, 184][stage];
   const side = stage === 2 ? [] : stage === 3 ? [[-1, 0.66, 0.5]] : [[-1, 0.62, 0.56], [1, 0.8, 0.48], [1, 0.42, 0.4]];
   return (
@@ -189,9 +196,9 @@ export const AwarenessPlant = memo(function AwarenessPlant({ stage }: { stage: n
 /* Balance Pond. Centre at 0,0. Fish are earned by breaks and rest days and never leave. */
 const Pad = ({ x, y, k, flower }: { x: number; y: number; k: number; flower?: boolean }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`}><g className="g-bob" style={{ animationDelay: `${Math.abs(x % 7) * -0.6}s` }}>
-    <ellipse cx="3" cy="5" rx="32" ry="11" fill="#04201d" opacity=".4" />
+    <ellipse cx="3" cy="5" rx="32" ry="11" fill="#0f5f93" opacity=".35" />
     <path d="M0 0 30-6C22-16-22-17-31-4-34 8 18 15 31 4Z" fill="url(#leafG)" /><path d="M0 0-28-2M0 0-14 8M0 0 14 8M0 0-10-11" stroke="#b8e6c8" strokeWidth="1" opacity=".4" />
-    {flower && <g transform="translate(-3 -7)">{[-70, 70, -42, 42, -15, 15].map((a) => <path key={a} d="M0 0C-7-8-6-21 0-26 6-21 7-8 0 0Z" fill="url(#petalG)" transform={`rotate(${a})`} />)}<circle cy="-7" r="4" fill="#f8dc83" /></g>}
+    {flower && <g transform="translate(-3 -7)">{[-70, 70, -42, 42, -15, 15].map((a) => <path key={a} d="M0 0C-7-8-6-21 0-26 6-21 7-8 0 0Z" fill={petal("lily")} transform={`rotate(${a})`} />)}<circle cy="-7" r="4" fill="#f8dc83" /></g>}
   </g></g>
 );
 export const BalancePond = memo(function BalancePond({ stage }: { stage: number }) {
@@ -215,12 +222,12 @@ export const BalancePond = memo(function BalancePond({ stage }: { stage: number 
         <g opacity={0.3 + stage * 0.15}>{[0, 1, 2, 3, 4].map((i) => <ellipse key={i} cx={-26 + (i % 2) * 9} cy={-ry * 0.42 + i * 12} rx={30 - i * 4} ry="3.200" fill="var(--orb)" className="g-glint" style={{ animationDelay: `${i * -0.7}s` }} />)}</g>
         {[0, 1, 2].map((i) => <ellipse key={i} cx="24" cy="8" rx={rx * 0.5} ry={ry * 0.5} fill="none" stroke="#e6fff6" strokeWidth="1.600" className="g-ripple" style={{ animationDelay: `${i * 2.6}s` }} />)}
         {Array.from({ length: fish }, (_, i) => (
-          <g key={i} transform={`translate(${[-30, 60, -70, 20, 90][i]} ${[18, -10, -8, 36, 14][i]})`}><g className="g-fish" style={{ animationDuration: `${15 + i * 4}s`, animationDelay: `${i * -5}s` }}><path d="M-22 0C-10-9 10-8 20 0 10 8-10 9-22 0ZM-20 0-34-8-31 0-34 8Z" fill={["#f3a36b", "#f6efe0", "#e98b72", "#f4c67c", "#f6efe0"][i]} opacity=".9" /><ellipse cx="2" cy="-1" rx="6" ry="3.400" fill="#d9613f" opacity={i === 1 || i === 4 ? 0.85 : 0.25} /></g></g>
+          <g key={i} transform={`translate(${[-30, 60, -70, 20, 90][i]} ${[18, -10, -8, 36, 14][i]})`}><g className="g-fish" style={{ animationDuration: `${15 + i * 4}s`, animationDelay: `${i * -5}s` }}><path d="M-22 0C-10-9 10-8 20 0 10 8-10 9-22 0ZM-20 0-34-8-31 0-34 8Z" fill={["#ff8a3d", "#fff6e6", "#ff6f4f", "#ffc23d", "#fff6e6"][i]} opacity=".9" /><ellipse cx="2" cy="-1" rx="6" ry="3.400" fill="#d9613f" opacity={i === 1 || i === 4 ? 0.85 : 0.25} /></g></g>
         ))}
       </g>
       {pads.map(([x, y, k, f], i) => <Pad key={i} x={(x * rx) / 232} y={(y * ry) / 76} k={k} flower={!!f && stage >= 2} />)}
       {stones.filter((s) => Math.sin(s.a) >= 0).map(stone)}
-      {stage >= 1 && [-1, 1].map((d) => <g key={d} transform={`translate(${d * (rx - 4)} ${d < 0 ? -20 : -28})`}>{Array.from({ length: 2 + stage * 2 }, (_, i) => <g key={i} className="g-sway" style={{ animationDelay: `${i * -0.8}s` }}><path d={`M${i * 8 * d} 6Q${i * 8 * d + 4 * d}-40 ${i * 10 * d + 10 * d}-${64 + (i % 3) * 18}`} stroke="#3a9c80" strokeWidth="3.500" fill="none" strokeLinecap="round" />{i % 2 === 0 && stage >= 2 && <path d={`M${i * 10 * d + 10 * d}-${62 + (i % 3) * 18}v-20`} stroke="#8a5a41" strokeWidth="7" strokeLinecap="round" />}</g>)}</g>)}
+      {stage >= 1 && [-1, 1].map((d) => <g key={d} transform={`translate(${d * (rx - 4)} ${d < 0 ? -20 : -28})`}>{Array.from({ length: 2 + stage * 2 }, (_, i) => <g key={i} className="g-sway" style={{ animationDelay: `${i * -0.8}s` }}><path d={`M${i * 8 * d} 6Q${i * 8 * d + 4 * d}-40 ${i * 10 * d + 10 * d}-${64 + (i % 3) * 18}`} stroke="#3fa35c" strokeWidth="3.500" fill="none" strokeLinecap="round" />{i % 2 === 0 && stage >= 2 && <path d={`M${i * 10 * d + 10 * d}-${62 + (i % 3) * 18}v-20`} stroke="#8a5a41" strokeWidth="7" strokeLinecap="round" />}</g>)}</g>)}
     </g>
   );
 });
@@ -252,17 +259,17 @@ export const ConnectionVines = memo(function ConnectionVines({ stage }: { stage:
   return (
     <g>
       <Shade rx={170} ry={24} />
-      <path d={arch} fill="none" stroke="#2f2a2a" strokeWidth="21" transform="translate(7 0)" opacity=".6" />
-      <path d={arch} fill="none" stroke="#75594a" strokeWidth="17" /><path d={arch} fill="none" stroke="#c39b78" strokeWidth="4" transform="translate(-4 -2)" opacity=".7" />
-      {Array.from({ length: 9 }, (_, i) => { const p = onArch(0.12 + i * 0.1); return [-1, 1].map((s) => <path key={`${i}${s}`} d="M-13 0H13" stroke="#8f6f5b" strokeWidth="5" transform={`translate(${r1(s * -p.x)} ${r1(p.y)}) rotate(${r1((s * p.a * 180) / Math.PI)})`} />); })}
+      <path d={arch} fill="none" stroke="#7a5038" strokeWidth="21" transform="translate(6 0)" opacity=".8" />
+      <path d={arch} fill="none" stroke="#b98259" strokeWidth="17" /><path d={arch} fill="none" stroke="#f0cfa6" strokeWidth="4" transform="translate(-4 -2)" opacity=".7" />
+      {Array.from({ length: 9 }, (_, i) => { const p = onArch(0.12 + i * 0.1); return [-1, 1].map((s) => <path key={`${i}${s}`} d="M-13 0H13" stroke="#d3a076" strokeWidth="5" transform={`translate(${r1(s * -p.x)} ${r1(p.y)}) rotate(${r1((s * p.a * 180) / Math.PI)})`} />); })}
       {stage === 0 && <g><g transform={`translate(${-R} 8) scale(.8)`}><Seed /></g><g transform={`translate(${R} 8) scale(.8)`}><Seed /></g></g>}
-      {stage > 0 && [-1, 1].map((s) => [0, 2.4].map((ph) => <path key={`${s}${ph}`} d={vine(s, ph)} stroke={ph ? "#1f6b57" : "#4a8f6f"} strokeWidth={3.500 + stage * 0.6} fill="none" strokeLinecap="round" />))}
+      {stage > 0 && [-1, 1].map((s) => [0, 2.4].map((ph) => <path key={`${s}${ph}`} d={vine(s, ph)} stroke={ph ? "#2d8f55" : "#62b866"} strokeWidth={3.500 + stage * 0.6} fill="none" strokeLinecap="round" />))}
       {live.map((l) => <path key={`${l.side}${l.i}`} d="M0 0C-12-6-15-18-7-24-3-20 0-20 0-28 2-20 5-20 9-23 15-16 11-5 0 0Z" fill="url(#leafG)" transform={`translate(${r1(l.x)} ${r1(l.y)}) rotate(${l.r}) scale(${r1(l.k)})`} />)}
       {stage >= 2 && live.filter((l) => l.i % (6 - stage) === 1).map((l) => (
-        <g key={`f${l.side}${l.i}`} transform={`translate(${r1(l.x)} ${r1(l.y)}) scale(${r1(l.k * 0.8)})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-9" rx="6.500" ry="9.500" fill="url(#petalG)" transform={`rotate(${a})`} />)}<circle r="4" fill="#f8e7a8" /></g>
+        <g key={`f${l.side}${l.i}`} transform={`translate(${r1(l.x)} ${r1(l.y)}) scale(${r1(l.k * 0.8)})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-9" rx="6.500" ry="9.500" fill={petal("rose")} transform={`rotate(${a})`} />)}<circle r="4" fill="#f8e7a8" /></g>
       ))}
       {stage >= 3 && live.filter((l) => l.t > 0.6 && l.i % 4 === 0).map((l) => (
-        <g key={`w${l.side}${l.i}`} transform={`translate(${r1(l.x * 0.92)} ${r1(l.y + 10)})`}><g className="g-sway" style={{ transformOrigin: "0 0", animationDelay: `${l.i * -0.3}s` }}>{Array.from({ length: 8 }, (_, i) => <g key={i}><ellipse cx={-(8 - i) * 0.8} cy={i * 7} rx={6.500 - i * 0.55} ry="5" fill="var(--petal2)" /><ellipse cx={(8 - i) * 0.7} cy={i * 7 + 2} rx={5.500 - i * 0.5} ry="4.500" fill="var(--petal1)" /></g>)}</g></g>
+        <g key={`w${l.side}${l.i}`} transform={`translate(${r1(l.x * 0.92)} ${r1(l.y + 10)})`}><g className="g-sway" style={{ transformOrigin: "0 0", animationDelay: `${l.i * -0.3}s` }}>{Array.from({ length: 8 }, (_, i) => <g key={i}><ellipse cx={-(8 - i) * 0.8} cy={i * 7} rx={6.500 - i * 0.55} ry="5" fill="var(--rose2)" /><ellipse cx={(8 - i) * 0.7} cy={i * 7 + 2} rx={5.500 - i * 0.5} ry="4.500" fill="var(--rose1)" /></g>)}</g></g>
       ))}
       {stage === 4 && [0.35, 0.55, 0.75, 0.95].flatMap((t) => [-1, 1].map((s) => { const p = onArch(t); return <g key={`${t}${s}`} transform={`translate(${r1(s * -p.x * 0.86)} ${r1(p.y + 12)})`}><circle r="20" fill="url(#glow)" className="g-pulse" /><circle r="3.500" fill="#fff3c9" /></g>; }))}
     </g>

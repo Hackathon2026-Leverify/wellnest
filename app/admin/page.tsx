@@ -13,10 +13,10 @@ export default async function AdminPage() {
       {people.length === 0 ? <p className="card">No participants yet. People appear here once they create an account.</p> : (
         <div className="card overflow-x-auto">
           <table className="w-full text-left">
-            <thead><tr className="text-soft"><th scope="col" className="pb-3 pr-4 font-semibold">Name</th><th scope="col" className="pb-3 pr-4 font-semibold">Email</th><th scope="col" className="pb-3 font-semibold">Last sign-in</th></tr></thead>
+            <thead><tr className="text-muted"><th scope="col" className="pb-3 pr-4 font-semibold">Name</th><th scope="col" className="pb-3 pr-4 font-semibold">Email</th><th scope="col" className="pb-3 font-semibold">Last sign-in</th></tr></thead>
             <tbody>
               {people.map((p) => (
-                <tr key={p.id} className="border-t border-oat"><td className="py-3 pr-4 font-semibold">{p.name}</td><td className="py-3 pr-4">{p.email}</td><td className="whitespace-nowrap py-3">{p.lastSignIn ? when(p.lastSignIn) : "Not yet"}</td></tr>
+                <tr key={p.id} className="border-t border-line"><td className="py-3 pr-4 font-semibold">{p.name}</td><td className="py-3 pr-4">{p.email}</td><td className="whitespace-nowrap py-3">{p.lastSignIn ? when(p.lastSignIn) : "Not yet"}</td></tr>
               ))}
             </tbody>
           </table>

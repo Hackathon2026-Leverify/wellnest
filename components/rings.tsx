@@ -7,7 +7,7 @@ import type { AppState } from "@/lib/types";
  * Growth rings: a tree cross-section with one ring per day.
  * More time given makes a wider ring. A quiet day still adds one, because trees grow in slow years too.
  */
-const WOOD = ["#e9cfa3", "#dcb880"];
+const WOOD = ["var(--color-tint-soft)", "var(--color-tint-mid)"];
 function ringPath(r: number, seed: number) {
   const pts = Array.from({ length: 48 }, (_, i) => {
     const t = (i / 48) * Math.PI * 2;
@@ -42,16 +42,16 @@ export function GrowthRings({ s, today, days = 21 }: { s: AppState; today: strin
           const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
           if (d) { e.preventDefault(); setSel((v) => Math.max(0, Math.min(days - 1, (v ?? days - 1) + d))); }
         }}>
-        <path d={ringPath(outer + 7, 3)} fill="#7d4425" />
-        <path d={ringPath(outer + 3, 3)} fill="#a8613a" />
+        <path d={ringPath(outer + 7, 3)} fill="var(--color-primary-deep)" />
+        <path d={ringPath(outer + 3, 3)} fill="var(--color-secondary)" />
         {rings.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => (
           <path key={x.day} d={ringPath(x.r, i)} onMouseEnter={() => setSel(i)} onClick={() => setSel(i)}
-            fill={sel === i ? "#fff" : i === days - 1 ? (x.n ? "#8cc07f" : "#cfe3c4") : WOOD[i % 2]} stroke="#b98a52" strokeWidth={i === days - 1 ? 0 : 0.7} />
+            fill={sel === i ? "#fff" : i === days - 1 ? "var(--color-highlight)" : WOOD[i % 2]} stroke="var(--color-tint)" strokeWidth={i === days - 1 ? 0 : 0.7} />
         ))}
-        <path d={ringPath(9, 1)} fill="#a8613a" />
-        <path d={ringPath(4, 2)} fill="#7d4425" />
+        <path d={ringPath(9, 1)} fill="var(--color-secondary)" />
+        <path d={ringPath(4, 2)} fill="var(--color-primary-deep)" />
       </svg>
-      <figcaption className="mt-3 min-h-12 max-w-[17rem] text-center text-leaf" aria-hidden="true">{say(shown)}</figcaption>
+      <figcaption className="mt-3 min-h-12 max-w-[17rem] text-center text-tint-soft" aria-hidden="true">{say(shown)}</figcaption>
     </figure>
   );
 }

@@ -35,13 +35,13 @@ export function Onboarding() {
   return (
     <Welcome>
       <div className="mx-auto w-full max-w-xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4"><p className="min-w-0 truncate text-soft">Signed in as {user?.email}</p><SignOut className="btn btn-text -mr-2" /></div>
-        {old !== null && <div className="mb-6 rounded-2xl bg-sand p-4 text-[#5c3318]">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4"><p className="min-w-0 truncate text-muted">Signed in as {user?.email}</p><SignOut className="btn btn-text -mr-2" /></div>
+        {old !== null && <div className="mb-6 rounded-card bg-note p-4">
           <p><strong>This browser already has DeskBloom data{old && ` for ${old}`}.</strong> It was saved before accounts were added. Only use it if it's yours, as it can include moods and journal entries.</p>
           <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-main" onClick={claimOldData}>It's mine, use it</button><button type="button" className="btn btn-text" onClick={() => setOld(null)}>Start fresh</button></div>
         </div>}
         <form onSubmit={next} noValidate>
-          <p className="text-soft">Step {step + 1} of 4</p>
+          <p className="text-muted">Step {step + 1} of 4</p>
           <h1 ref={head} tabIndex={-1} className="mt-1 outline-none">{titles[step]}</h1>
           <div className="mt-6 min-h-72">
             {step === 0 && <>
@@ -55,7 +55,7 @@ export function Onboarding() {
               <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Focus areas">
                 {CAT_KEYS.map((c) => (
                   <button key={c} type="button" aria-pressed={p.focus.includes(c)} onClick={() => set({ focus: toggle(p.focus, c) })} title={CATS[c].label}
-                    className={`flex items-center gap-3 rounded-2xl p-3 text-left font-semibold ${p.focus.includes(c) ? "bg-leaf ring-2 ring-forest" : "bg-white ring-1 ring-line hover:ring-moss"}`}>
+                    className={`flex items-center gap-3 rounded-card p-3 text-left font-semibold ${p.focus.includes(c) ? "bg-tint-mid ring-2 ring-primary" : "bg-white ring-1 ring-line hover:ring-secondary"}`}>
                     <Art name={c} size={36} />{FOCUS[c]}
                   </button>
                 ))}
@@ -75,10 +75,10 @@ export function Onboarding() {
             {step === 3 && <>
               <ul className="space-y-2.5">
                 {["Your moods, journal and activity are saved only in this browser, so they won't follow you to another device.", "Your account holds your name, email and sign-in times. Your admin can see those.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Everything is voluntary. Skipping never costs you points."].map((t) => (
-                  <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-moss" />{t}</li>
+                  <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-secondary" />{t}</li>
                 ))}
               </ul>
-              <div className="mt-5 rounded-2xl bg-sand px-4">
+              <div className="mt-5 rounded-card bg-note px-4">
                 <Toggle label="Add sample history" hint="Fills the last five weeks with example activity so the charts have something to show. You can remove it in one click." checked={sample} onChange={setSample} />
               </div>
             </>}
