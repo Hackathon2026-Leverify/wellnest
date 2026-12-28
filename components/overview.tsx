@@ -9,6 +9,7 @@ import { levelOf } from "@/lib/rewards";
 import { doneToday, totals } from "@/lib/store";
 import type { Activity, AppState, Category } from "@/lib/types";
 import { Art } from "./art";
+import { useUser } from "./auth";
 import { Emblem, Tags, type MissionView } from "./mission";
 import { Bar } from "./ui";
 
@@ -37,7 +38,7 @@ export function Hero({ s, today, missions, onStart }: { s: AppState; today: stri
       <div className="flex items-center justify-between gap-5">
         <div className="min-w-0">
           <p className="text-sm text-tint-soft">{fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="mt-1 break-words">{hello}, {s.profile.name}</h1>
+          <h1 className="mt-1 break-words">{hello}, {useUser()?.name}</h1>
           <p className="mt-2 max-w-xl text-tint-soft sm:text-base">{messageFor(today)}</p>
         </div>
         <DayRing done={done} of={missions.length} />

@@ -28,7 +28,7 @@ const TABLES = `
   );
   CREATE TABLE IF NOT EXISTS wn.tries (email TEXT PRIMARY KEY, n INTEGER NOT NULL, until BIGINT NOT NULL);
   CREATE TABLE IF NOT EXISTS wn.leaderboard_scores (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, device TEXT NOT NULL, xp INTEGER NOT NULL, PRIMARY KEY (user_id, device));
-  CREATE TABLE IF NOT EXISTS wn.leaderboard_weeks (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, device TEXT NOT NULL, week TEXT NOT NULL, done INTEGER NOT NULL, areas TEXT NOT NULL, PRIMARY KEY (user_id, device));
+  CREATE TABLE IF NOT EXISTS wn.leaderboard_weeks (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, device TEXT NOT NULL, week TEXT NOT NULL, done INTEGER NOT NULL, areas TEXT NOT NULL, streak INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, device));
   CREATE TABLE IF NOT EXISTS wn.leaderboard_wins (user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, win TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (user_id, win));
   CREATE TABLE IF NOT EXISTS wn.leaderboard_cheers (
     from_user TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE,
@@ -69,6 +69,7 @@ async function postgres(url: string): Promise<Run> {
     SELECT pg_advisory_xact_lock(724001);
     CREATE SCHEMA IF NOT EXISTS wellnest;
     ${(TABLES + SIGN_INS("BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY")).replaceAll("wn.", "wellnest.")}
+    ALTER TABLE wellnest.leaderboard_weeks ADD COLUMN IF NOT EXISTS streak INTEGER NOT NULL DEFAULT 0;
     CREATE INDEX IF NOT EXISTS sign_ins_by_user ON wellnest.sign_ins (user_id, at);
     COMMIT;
   `);
@@ -82,6 +83,8 @@ async function file(): Promise<Run> {
   const d = new DatabaseSync(path);
   d.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;");
   d.exec((TABLES + SIGN_INS("INTEGER PRIMARY KEY")).replaceAll("wn.", ""));
+  // Files made before this column existed. SQLite has no ADD COLUMN IF NOT EXISTS.
+  if (!d.prepare("PRAGMA table_info(leaderboard_weeks)").all().some((c) => c.name === "streak")) d.exec("ALTER TABLE leaderboard_weeks ADD COLUMN streak INTEGER NOT NULL DEFAULT 0");
   d.exec("CREATE INDEX IF NOT EXISTS sign_ins_by_user ON sign_ins (user_id, at);");
   return async (sql, values) => d.prepare(sql.replaceAll("wn.", "").replace(/\$(\d+)/g, "?$1")).all(...values) as Row[];
 }

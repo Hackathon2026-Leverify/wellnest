@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, weekStart } from "../dates";
-import { ALL_WINS, AREAS, CHEERS, summary, type Leaderboard, type Standing, type Top } from "../leaderboard";
+import { ALL_WINS, AREAS, badgesIn, CHEERS, type Leaderboard, type Standing, type Top } from "../leaderboard";
 import { levelOf } from "../rewards";
 import type { Category } from "../types";
 import { getUser } from "./auth";
@@ -20,12 +20,14 @@ async function standings(me: string) {
     "SELECT u.id, u.name, MAX(s.xp) AS xp FROM wn.users u LEFT JOIN wn.leaderboard_scores s ON s.user_id = u.id GROUP BY u.id, u.name");
   const wins = await query<{ user_id: string; win: string; day: string }>("SELECT user_id, win, day FROM wn.leaderboard_wins");
   const by = Map.groupBy(wins, (w) => w.user_id);
-  const weeks = await query<{ user_id: string; done: number; areas: string }>("SELECT user_id, done, areas FROM wn.leaderboard_weeks WHERE week >= $1 AND done > 0 ORDER BY done", weekStart(today()));
-  const now = new Map(weeks.map((w) => [w.user_id, { done: Number(w.done), areas: w.areas.split(",").filter(Boolean) as Category[] }])); // The busiest browser is last, so it wins.
+  // Only what was sent this week, since an older count may no longer be true.
+  const weeks = await query<{ user_id: string; done: number; areas: string; streak: number }>("SELECT user_id, done, areas, streak FROM wn.leaderboard_weeks WHERE week >= $1 ORDER BY done", weekStart(today()));
+  const now = new Map(weeks.filter((w) => w.done > 0).map((w) => [w.user_id, { done: Number(w.done), areas: w.areas.split(",").filter(Boolean) as Category[] }])); // The busiest browser is last, so it wins.
+  const streaks = new Map<string, number>();
+  for (const w of weeks) streaks.set(w.user_id, Math.max(streaks.get(w.user_id) ?? 0, Number(w.streak)));
   const rows: Standing[] = people.map((p) => {
     const xp = Number(p.xp ?? 0);
-    const { badges, weeks } = summary((by.get(p.id) ?? []).map((w) => w.win));
-    return { id: p.id, name: p.name, me: p.id === me, place: null, xp, level: levelOf(xp).index, badges, weeks, week: now.get(p.id) ?? null };
+    return { id: p.id, name: p.name, me: p.id === me, place: null, xp, level: levelOf(xp).index, badges: badgesIn((by.get(p.id) ?? []).map((w) => w.win)), weeks: streaks.get(p.id) ?? 0, week: now.get(p.id) ?? null };
   }).sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
   rows.forEach((r, i) => { r.place = r.xp ? (rows[i - 1]?.xp === r.xp ? rows[i - 1].place : i + 1) : null; });
   return { rows, wins };
@@ -69,10 +71,11 @@ export async function getLeaderboard(): Promise<Leaderboard | null> {
 
 /** This week's count and areas, or null if they make no sense. A day's leeway covers people in other time zones. */
 function checkWeek(v: unknown) {
-  const { week, done, areas } = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const { week, done, areas, streak } = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   if (typeof week !== "string" || !/^\d{4}-\d\d-\d\d$/.test(week) || weekStart(week) !== week || week > addDays(today(), 1) || week < addDays(today(), -8)) return null;
   if (typeof done !== "number" || !Number.isInteger(done) || done < 0 || done > 1000 || !Array.isArray(areas)) return null;
-  return { week, done, areas: AREAS.filter((a) => areas.includes(a)).sort((a, b) => areas.indexOf(a) - areas.indexOf(b)).slice(0, 2).join(",") };
+  if (typeof streak !== "number" || !Number.isInteger(streak) || streak < 0 || streak > 1000) return null;
+  return { week, done, streak, areas: AREAS.filter((a) => areas.includes(a)).sort((a, b) => areas.indexOf(a) - areas.indexOf(b)).slice(0, 2).join(",") };
 }
 
 /** Saves this browser's XP and anything newly earned. Null if nobody is signed in or the values make no sense. */
@@ -85,7 +88,7 @@ export async function sync(device: unknown, xp: unknown, wins: unknown, week: un
   const ok = Array.isArray(wins) ? [...new Set(wins)].filter((w): w is string => typeof w === "string" && ALL_WINS.has(w)) : [];
   const added = ok.length ? await query(`INSERT INTO wn.leaderboard_wins (user_id, win, day) VALUES ${ok.map((_, i) => `($1, $${i + 3}, $2)`).join(", ")} ON CONFLICT (user_id, win) DO NOTHING RETURNING win`, user.id, known.length ? today() : "", ...ok) : [];
   const w = checkWeek(week);
-  const busy = w ? await query("INSERT INTO wn.leaderboard_weeks AS b (user_id, device, week, done, areas) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (user_id, device) DO UPDATE SET week = excluded.week, done = excluded.done, areas = excluded.areas WHERE b.week <> excluded.week OR b.done <> excluded.done OR b.areas <> excluded.areas RETURNING week", user.id, device, w.week, w.done, w.areas) : [];
+  const busy = w ? await query("INSERT INTO wn.leaderboard_weeks AS b (user_id, device, week, done, areas, streak) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (user_id, device) DO UPDATE SET week = excluded.week, done = excluded.done, areas = excluded.areas, streak = excluded.streak WHERE b.week <> excluded.week OR b.done <> excluded.done OR b.areas <> excluded.areas OR b.streak <> excluded.streak RETURNING week", user.id, device, w.week, w.done, w.areas, w.streak) : [];
   const [row] = await query<{ n: number | string }>("SELECT COUNT(*) AS n FROM wn.leaderboard_cheers WHERE to_user = $1", user.id);
   return { cheers: Number(row.n), changed: saved.length + added.length + busy.length > 0 };
 }

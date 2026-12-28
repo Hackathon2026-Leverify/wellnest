@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { SignOut, useUser } from "@/components/auth";
 import { Choice, FieldError, Modal, PageHead, Toggle } from "@/components/ui";
 import { CAT_KEYS, CATS } from "@/lib/activities";
+import { changeName } from "@/lib/auth-actions";
 import { resetScore } from "@/lib/leaderboard-actions";
 import { clearSample, deleteEverything, hasSample, setProfile, setSettings, toast, update, useApp } from "@/lib/store";
 
@@ -13,10 +14,12 @@ const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
 export default function SettingsPage() {
   const s = useApp();
   const user = useUser();
-  const [p, setP] = useState(s.profile);
+  const saved = { ...s.profile, name: user?.name ?? s.profile.name }; // The name belongs to the account, the rest to this browser.
+  const [p, setP] = useState(saved);
+  const [saving, startSaving] = useTransition();
   const [err, setErr] = useState<Record<string, string>>({});
   const [ask, setAsk] = useState<"all" | "private" | null>(null);
-  const dirty = JSON.stringify({ ...p, interests: 0, careerGoal: 0 }) !== JSON.stringify({ ...s.profile, interests: 0, careerGoal: 0 });
+  const dirty = JSON.stringify({ ...p, interests: 0, careerGoal: 0 }) !== JSON.stringify({ ...saved, interests: 0, careerGoal: 0 });
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const x: Record<string, string> = {};
@@ -28,9 +31,14 @@ export default function SettingsPage() {
     if (Object.keys(x).length) return;
     const { interests, careerGoal, ...rest } = p;
     void interests; void careerGoal;
-    setProfile({ ...rest, name: p.name.trim() });
-    setP({ ...p, name: p.name.trim(), interests: s.profile.interests, careerGoal: s.profile.careerGoal });
-    toast("Changes saved.");
+    const name = p.name.trim();
+    startSaving(async () => {
+      const wrong = name === saved.name ? null : await changeName(name).catch(() => "Your name couldn't be saved. Try again in a minute.");
+      if (wrong) return setErr({ name: wrong });
+      setProfile({ ...rest, name });
+      setP({ ...p, name, interests: s.profile.interests, careerGoal: s.profile.careerGoal });
+      toast("Changes saved.");
+    });
   };
   const exportData = async () => {
     const text = JSON.stringify(s, null, 2);
@@ -50,7 +58,7 @@ export default function SettingsPage() {
       <form onSubmit={save} noValidate className="card" aria-labelledby="pf">
         <h2 id="pf">About you</h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <div><label htmlFor="sn" className="font-semibold">Name</label><input id="sn" className="field mt-1.5" maxLength={40} value={p.name} aria-invalid={!!err.name} aria-describedby="sne" onChange={(e) => setP({ ...p, name: e.target.value })} /><FieldError id="sne">{err.name}</FieldError></div>
+          <div><label htmlFor="sn" className="font-semibold">Name</label><input id="sn" className="field mt-1.5" maxLength={40} value={p.name} aria-invalid={!!err.name} aria-describedby="snh sne" onChange={(e) => setP({ ...p, name: e.target.value })} /><p id="snh" className="mt-1.5 text-sm text-muted">Colleagues see this name on the leaderboard.</p><FieldError id="sne">{err.name}</FieldError></div>
           <div><label htmlFor="sw" className="font-semibold">Where you work</label><select id="sw" className="field mt-1.5" value={p.workStyle} onChange={(e) => setP({ ...p, workStyle: e.target.value as typeof p.workStyle })}>{["Remote", "Hybrid", "On-site"].map((v) => <option key={v}>{v}</option>)}</select></div>
           <div><label htmlFor="ws" className="font-semibold">Work starts</label><input id="ws" type="time" className="field mt-1.5" value={p.workStart} onChange={(e) => setP({ ...p, workStart: e.target.value })} aria-describedby="hre" /></div>
           <div><label htmlFor="we" className="font-semibold">Work ends</label><input id="we" type="time" className="field mt-1.5" value={p.workEnd} onChange={(e) => setP({ ...p, workEnd: e.target.value })} aria-describedby="hre" /></div>
@@ -66,7 +74,7 @@ export default function SettingsPage() {
           <Toggle label="Seated or low-impact versions" hint="Only suggest activities that have one." checked={p.seated} onChange={(seated) => setP({ ...p, seated })} />
           <Toggle label="Keep me indoors" hint="Outdoor activities show their indoor version." checked={p.indoorOnly} onChange={(indoorOnly) => setP({ ...p, indoorOnly })} />
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-main" disabled={!dirty}>Save changes</button><span className="text-muted">{dirty ? "You have unsaved changes." : "New focus areas shape tomorrow's missions. Use \"Suggest a new set\" to apply them today."}</span></div>
+        <div className="mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-main" disabled={!dirty || saving}>{saving ? "Saving…" : "Save changes"}</button><span className="text-muted">{dirty ? "You have unsaved changes." : "New focus areas shape tomorrow's missions. Use \"Suggest a new set\" to apply them today."}</span></div>
       </form>
       <section className="card mt-5" aria-labelledby="ap"><h2 id="ap">App preferences</h2><p className="text-muted">These save straight away.</p>
         <div className="mt-2 divide-y divide-line">
@@ -78,7 +86,7 @@ export default function SettingsPage() {
           <Toggle label="Mood check-ins" hint="Turning this off hides them. Past check-ins stay until you delete them." checked={s.settings.moodCheckins} onChange={(moodCheckins) => setSettings({ moodCheckins })} />
           <Toggle label="Digital patterns" hint="Shows a simulated example on your dashboard. No real monitoring exists in this version." checked={s.settings.digitalInsights} onChange={(digitalInsights) => setSettings({ digitalInsights })} />
           <Toggle label="Coffee matching" hint="Off unless you choose it." checked={s.settings.socialMatching} onChange={(socialMatching) => setSettings({ socialMatching })} />
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">Leaderboard</p><p className="text-muted">Everyone with an account is on it. Colleagues see your name, level, XP, achievements, longest run of active weeks, and how many activities you did this week in which areas. Mental Wellness is never named.</p></div><Link href="/leaderboard" className="btn btn-soft">Open leaderboard</Link></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">Leaderboard</p><p className="text-muted">Everyone with an account is on it. Colleagues see your name, level, XP, achievements, active weeks in a row, and how many activities you did this week in which areas. Mental Wellness is never named.</p></div><Link href="/leaderboard" className="btn btn-soft">Open leaderboard</Link></div>
         </div></section>
       <section className="card mt-5" aria-labelledby="ac"><h2 id="ac">Account</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="min-w-0 break-words"><strong>{user?.name}</strong><br /><span className="text-muted">{user?.email}{user?.role === "admin" && ", admin"}</span></p><SignOut /></div>

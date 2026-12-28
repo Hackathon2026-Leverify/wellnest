@@ -15,7 +15,7 @@ export function Onboarding() {
   const [step, setStep] = useState(0);
   const [p, setP] = useState<Profile>({ ...emptyState().profile, name: user?.name ?? "" });
   const [old, setOld] = useState(oldDataName);
-  const [sample, setSample] = useState(true);
+  const [sample, setSample] = useState(false);
   const [err, setErr] = useState("");
   const head = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -24,13 +24,12 @@ export function Onboarding() {
 
   const next = (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === 0 && !p.name.trim()) return setErr("Enter the name you'd like to be called.");
-    if (step === 1 && !p.focus.length) return setErr("Choose at least one. You can change this at any time.");
+    if (step === 0 && !p.focus.length) return setErr("Choose at least one. You can change this at any time.");
     setErr("");
-    if (step < 3) setStep(step + 1);
-    else finishOnboarding({ ...p, name: p.name.trim() }, sample);
+    if (step < 2) setStep(step + 1);
+    else finishOnboarding(p, sample);
   };
-  const titles = ["What should we call you?", "What would you like more of?", "What fits your day?", "Your data stays yours"];
+  const titles = ["What would you like more of?", "What fits your day?", "What others can and can't see"];
 
   return (
     <Welcome>
@@ -41,17 +40,10 @@ export function Onboarding() {
           <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-main" onClick={claimOldData}>It's mine, use it</button><button type="button" className="btn btn-text" onClick={() => setOld(null)}>Start fresh</button></div>
         </div>}
         <form onSubmit={next} noValidate>
-          <p className="text-muted">Step {step + 1} of 4</p>
+          <p className="text-muted">Step {step + 1} of 3</p>
           <h1 ref={head} tabIndex={-1} className="mt-1 outline-none">{titles[step]}</h1>
           <div className="mt-6 min-h-72">
             {step === 0 && <>
-              <label htmlFor="name" className="font-semibold">Name</label>
-              <input id="name" className="field mt-1.5" maxLength={40} autoComplete="given-name" value={p.name} onChange={(e) => set({ name: e.target.value })} aria-invalid={!!err} aria-describedby="err" />
-              <FieldError id="err">{err}</FieldError>
-              <p className="mb-2 mt-6 font-semibold">Where do you usually work?</p>
-              <Choice label="Work style" options={(["Remote", "Hybrid", "On-site"] as const).map((v) => ({ value: v, label: v }))} value={p.workStyle} onChange={(workStyle) => set({ workStyle })} />
-            </>}
-            {step === 1 && <>
               <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Focus areas">
                 {CAT_KEYS.map((c) => (
                   <button key={c} type="button" aria-pressed={p.focus.includes(c)} onClick={() => set({ focus: toggle(p.focus, c) })} title={CATS[c].label}
@@ -64,28 +56,36 @@ export function Onboarding() {
               <p className="mb-2 mt-6 font-semibold">Anything you'd like to learn? (optional)</p>
               <div className="flex flex-wrap gap-2">{INTERESTS.map((i) => <button key={i} type="button" className="chip" aria-pressed={p.interests.includes(i)} onClick={() => set({ interests: toggle(p.interests, i) })}>{i}</button>)}</div>
             </>}
-            {step === 2 && <>
-              <p className="mb-2 font-semibold">Longest activity you'd like suggested</p>
+            {step === 1 && <>
+              <p className="mb-2 font-semibold">Where do you usually work?</p>
+              <Choice label="Work style" options={(["Remote", "Hybrid", "On-site"] as const).map((v) => ({ value: v, label: v }))} value={p.workStyle} onChange={(workStyle) => set({ workStyle })} />
+              <p className="mb-2 mt-6 font-semibold">Longest activity you'd like suggested</p>
               <Choice label="Longest activity" options={[5, 10, 15, 30].map((v) => ({ value: v, label: `${v} minutes` }))} value={p.minutes} onChange={(minutes) => set({ minutes })} />
               <div className="mt-5 divide-y divide-line">
                 <Toggle label="Seated or low-impact versions" hint="Only suggest activities that have one." checked={p.seated} onChange={(seated) => set({ seated })} />
                 <Toggle label="Keep me indoors" hint="Outdoor activities show their indoor version." checked={p.indoorOnly} onChange={(indoorOnly) => set({ indoorOnly })} />
               </div>
             </>}
-            {step === 3 && <>
-              <ul className="space-y-2.5">
-                {["Your moods, journal and the activities you do are saved only in this browser, so they won't follow you to another device.", "Your account holds your name, email and sign-in times. Your admin can see those.", "Everyone is on the company leaderboard. Colleagues can see your name, level, XP, achievements, active weeks, and how many activities you did this week in which areas. Mental Wellness is never named.", "Moods and journal entries are never shown to anyone else.", "Nothing on your computer is monitored. Digital patterns shown in the app are sample data.", "Every activity is voluntary. Skipping never costs you XP."].map((t) => (
-                  <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-secondary" />{t}</li>
+            {step === 2 && <>
+              <div className="space-y-5">
+                {([
+                  ["Colleagues can see", ["Your name, level, XP and achievements on the company leaderboard. Everyone is on it.", "Your active weeks in a row, how many activities you did this week, and up to two areas. Mental Wellness is never named."]],
+                  ["Your admin can also see", ["Your email and when you sign in."]],
+                  ["Only you can see", ["Your moods, journal and the activities you did. They're saved in this browser, so they won't follow you to another device."]],
+                ] as const).map(([title, items]) => (
+                  <div key={title}><h2 className="!text-lg">{title}</h2>
+                    <ul className="mt-1.5 space-y-1.5">{items.map((t) => <li key={t} className="flex gap-3"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-secondary" />{t}</li>)}</ul></div>
                 ))}
-              </ul>
+                <p>Every activity is voluntary, and nothing on your computer is monitored.</p>
+              </div>
               <div className="mt-5 rounded-card bg-note px-4">
-                <Toggle label="Add sample history" hint="Fills the last five weeks with example activity so the charts have something to show. You can remove it in one click." checked={sample} onChange={setSample} />
+                <Toggle label="Add sample history" hint="Fills the charts with five made-up weeks so you can look around. It never counts on the leaderboard, and one click removes it." checked={sample} onChange={setSample} />
               </div>
             </>}
           </div>
           <div className="mt-7 flex gap-3">
             {step > 0 && <button type="button" className="btn btn-text" onClick={() => { setErr(""); setStep(step - 1); }}>Back</button>}
-            <button className="btn btn-main px-7">{step < 3 ? "Continue" : "Open my dashboard"}</button>
+            <button className="btn btn-main px-7">{step < 2 ? "Continue" : "Open my dashboard"}</button>
           </div>
         </form>
       </div>

@@ -19,8 +19,8 @@ export const SignOut = ({ className = "btn btn-soft", icon = false }: { classNam
 /** The two-column layout shared by sign-in and the welcome questions. */
 export function Welcome({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <aside className="relative flex min-h-64 flex-col overflow-hidden bg-primary p-6 text-white sm:p-10">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1">
+      <aside className="relative flex flex-col lg:min-h-64 overflow-hidden bg-primary p-6 text-white sm:p-10">
         <Logo light />
         <div className="relative z-10 mt-7 max-w-md lg:mt-20">
           <p className="font-display text-3xl font-semibold leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
@@ -44,7 +44,7 @@ export function AuthScreen() {
     <Welcome>
       <div className="mx-auto w-full max-w-md">
         <h1 ref={head} tabIndex={-1} className="outline-none">{joining ? "Create your account" : "Welcome back"}</h1>
-        <p className="mt-2 text-lg text-muted">{joining ? "Then four quick questions to set up your day." : "Sign in to pick up where you left off."}</p>
+        <p className="mt-2 text-lg text-muted">{joining ? "Then three quick steps to set up your day." : "Sign in to pick up where you left off."}</p>
         <AuthForm key={joining ? "up" : "in"} joining={joining} />
         <p className="mt-4 text-center">
           {joining ? "Already have an account?" : "New here?"}
@@ -81,7 +81,7 @@ function AuthForm({ joining }: { joining: boolean }) {
         {joining && <p id="aph" className="mt-1.5 text-muted">At least 10 characters.</p>}
         <FieldError id="ape">{errors.password}</FieldError>
       </div>
-      {joining && <p className="flex gap-3 rounded-card bg-tint-soft p-4 text-primary"><Lock size={19} className="mt-0.5 shrink-0" aria-hidden="true" />Your admin can see your name, email and when you sign in. They can't see your moods, journal or activity.</p>}
+      {joining && <p className="flex gap-3 rounded-card bg-tint-soft p-4 text-primary"><Lock size={19} className="mt-0.5 shrink-0" aria-hidden="true" />Your admin can see your name, email and when you sign in. Colleagues see your name and XP on the leaderboard. Nobody else can see your moods or journal.</p>}
       <FieldError id="af">{errors.form}</FieldError>
       <button className="btn btn-main w-full" disabled={pending}>{pending ? "One moment" : joining ? "Create account" : "Sign in"}</button>
     </form>

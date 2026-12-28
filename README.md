@@ -39,7 +39,7 @@ It sits on the Rewards & Achievements page. The rules are in `lib/garden.ts` and
 
 Everyone with an account is on it, ranked by XP. The home page shows who is on top, what they're doing and everyone in order. More detail is at `/leaderboard`.
 
-- It shows a name, level, XP, achievements, longest run of active weeks, and this week's activity count with up to two areas. Mental Wellness is counted but never named. `lib/leaderboard.ts` lists everything that can be sent, and the server refuses anything else.
+- It shows a name, level, XP, achievements, active weeks in a row, and this week's activity count with up to two areas. Mental Wellness is counted but never named. `lib/leaderboard.ts` lists everything that can be sent, and the server refuses anything else.
 - It never holds moods, notes, or the names of activities someone did or missed. Sample history isn't counted.
 - The same XP shares a place. People without XP are listed last, with no place.
 - Activity is saved per browser, so for someone who uses two, the higher XP counts.

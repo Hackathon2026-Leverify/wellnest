@@ -85,6 +85,14 @@ export async function createAccount(name: string, email: string, password: strin
   return "ok";
 }
 
+/** Changes the signed-in person's name everywhere: menu, greeting, leaderboard and the admin's list. */
+export async function renameUser(name: string): Promise<boolean> {
+  const user = await getUser();
+  if (!user) return false;
+  await query("UPDATE wn.users SET name = $1 WHERE id = $2", name, user.id);
+  return true;
+}
+
 export async function checkPassword(email: string, password: string): Promise<"ok" | "wrong" | "paused"> {
   // Counted before the slow check, so many tries at once can't slip past the limit.
   if ((await countTry(email)) > MAX_TRIES) return "paused";

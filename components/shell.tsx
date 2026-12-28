@@ -157,7 +157,8 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         })}
         <button onClick={() => setMenu(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted"><Menu size={22} aria-hidden="true" />More</button>
       </nav>
-      {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} cheers={cheers} onGo={() => setMenu(false)} /></div></Modal>}
+      {menu && <Modal title="Go to" onClose={() => setMenu(false)}><div className="mt-3"><NavList path={path} cheers={cheers} onGo={() => setMenu(false)} /></div>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4"><p className="min-w-0"><span className="block truncate font-semibold">{user.name}</span><span className="block truncate text-sm text-muted">{user.email}</span></p><SignOut className="btn btn-soft whitespace-nowrap" /></div></Modal>}
       {todo && <Modal title="Still to do today" onClose={() => setTodo(false)}><div className="-mx-2 mt-3"><Checklist tasks={tasks} onStart={start} onGo={() => setTodo(false)} /></div></Modal>}
       {player}
       {live}

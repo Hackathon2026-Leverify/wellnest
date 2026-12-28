@@ -59,7 +59,7 @@ export function LeaderPanel({ top }: { top: Top | "down" }) {
             </div>
             {best.week && <p className="mt-2 text-sm">{weekText(best.week)}</p>}
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <p className="min-w-0 flex-1 basis-24">{recent ? `Recently ${winText(recent)}` : best.weeks > 0 && `${best.weeks} active weeks in a row`}</p>
+              <p className="min-w-0 flex-1 basis-24">{recent ? `Recently ${winText(recent)}` : best.weeks > 1 && `${best.weeks} active weeks in a row`}</p>
               {!best.me && <Cheer p={best} sent={cheered[best.id]} full />}
             </div>
           </div>
@@ -110,7 +110,7 @@ export function LeaderboardPage({ board }: { board: Leaderboard }) {
   const shown = all || find.trim() ? found : found.filter((r, i) => i < FIRST || r.me);
   return (
     <>
-      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by the XP they've earned. Colleagues see your name, level, XP, achievements, active weeks, and this week's activity count and areas. Mental Wellness is never named. {ABOUT_XP}</PageHead>
+      <PageHead title="Leaderboard">Everyone with a DeskBloom account, ranked by the XP they've earned. Colleagues see your name, level, XP, achievements, active weeks in a row, and this week's activity count and areas. Mental Wellness is never named. {ABOUT_XP}</PageHead>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <section className="card" aria-labelledby="rk">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 id="rk">Standings</h2>
@@ -121,7 +121,7 @@ export function LeaderboardPage({ board }: { board: Leaderboard }) {
               <li key={r.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${r.me ? "-mx-3 rounded-ctl bg-tint-soft px-3" : ""}`}>
                 <Place place={r.place} />
                 <LevelPlant index={r.level} size={44} />
-                <div className="min-w-0 flex-1 basis-24"><h3 className="[overflow-wrap:anywhere]">{who(r)}</h3><p className="text-sm text-muted">{r.place ? <><strong className="text-ink tabular-nums">{num(r.xp)} XP</strong>, {LEVELS[r.level][1]}{r.weeks > 0 && `, ${r.weeks} active weeks in a row`}{r.week && <span className="block">{weekText(r.week)}</span>}</> : "No XP yet"}</p></div>
+                <div className="min-w-0 flex-1 basis-24"><h3 className="[overflow-wrap:anywhere]">{who(r)}</h3><p className="text-sm text-muted">{r.place ? <><strong className="text-ink tabular-nums">{num(r.xp)} XP</strong>, {LEVELS[r.level][1]}{r.weeks > 1 && `, ${r.weeks} active weeks in a row`}{r.week && <span className="block">{weekText(r.week)}</span>}</> : "No XP yet"}</p></div>
                 {r.badges.length > 0 && <ul className="order-last flex basis-full flex-wrap gap-1 pl-12 sm:order-none sm:basis-auto sm:pl-0" aria-label="Achievements">{BADGES.filter((b) => r.badges.includes(b.name)).map((b) => <li key={b.name} title={`${b.name}: ${b.how}`} className="grid h-8 w-8 place-items-center rounded-full border border-highlight bg-note"><Art name={b.art} size={19} /><span className="sr-only">{b.name}</span></li>)}</ul>}
                 {!r.me && <Cheer p={r} sent={board.cheered[r.id]} />}
               </li>

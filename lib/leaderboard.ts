@@ -1,6 +1,6 @@
 import { CAT_KEYS, CATS } from "./activities";
 import { addDays, dayKey, weekStart } from "./dates";
-import { aLevel, badges, levelOf, LEVELS } from "./rewards";
+import { aLevel, badges, levelOf, LEVELS, weekStreak } from "./rewards";
 import type { AppState, Category } from "./types";
 
 /**
@@ -10,7 +10,9 @@ import type { AppState, Category } from "./types";
  */
 /** Mental Wellness is left out on purpose, so nobody's leaderboard entry says they've been using it. */
 export const AREAS = CAT_KEYS.filter((c) => c !== "mental");
-export interface Week { week: string; done: number; areas: Category[] }
+export interface Week { week: string; done: number; areas: Category[];
+  /** Active weeks in a row up to now, as the Rewards page shows it. */
+  streak: number }
 const WEEK_MARKS = [2, 4, 8, 12, 26, 52];
 export const BADGES = badges({ ledger: [], humanFirst: [], games: [], roadmap: [] } as unknown as AppState).map(({ name, how, art }) => ({ name, how, art }));
 export const ALL_WINS = new Set([...LEVELS.slice(1).map((_, i) => `level:${i + 1}`), ...BADGES.map((b) => `badge:${b.name}`), ...WEEK_MARKS.map((n) => `weeks:${n}`)]);
@@ -36,18 +38,15 @@ export function scoreOf(s: AppState, today = dayKey()): { xp: number; wins: stri
   const week = weekStart(today), recent = real.ledger.filter((l) => l.day >= week && l.day <= today);
   const count = (c: Category) => recent.filter((l) => l.cat === c).length;
   const areas = AREAS.filter(count).sort((a, b) => count(b) - count(a)).slice(0, 2);
-  return { xp, week: { week, done: recent.length, areas }, wins: [
+  return { xp, week: { week, done: recent.length, areas, streak: weekStreak(real) }, wins: [
     ...LEVELS.slice(1, levelOf(xp).index + 1).map((_, i) => `level:${i + 1}`),
     ...badges(real).filter((b) => b.now >= b.goal).map((b) => `badge:${b.name}`),
     ...WEEK_MARKS.filter((n) => run >= n).map((n) => `weeks:${n}`),
   ] };
 }
 
-/** The achievements and longest run of weeks among someone's wins. */
-export function summary(wins: string[]) {
-  const of = (kind: string) => wins.filter((w) => w.startsWith(`${kind}:`)).map((w) => w.slice(kind.length + 1));
-  return { badges: of("badge"), weeks: Math.max(0, ...of("weeks").map(Number)) };
-}
+/** The achievements among someone's wins. */
+export const badgesIn = (wins: string[]) => wins.filter((w) => w.startsWith("badge:")).map((w) => w.slice(6));
 /** "4 activities this week, including Brain Gym" */
 export const weekText = (w: { done: number; areas: Category[] }) =>
   `${w.done} ${w.done === 1 ? "activity" : "activities"} this week${w.areas.length ? `, including ${w.areas.map((c) => CATS[c].label).join(" and ")}` : ""}`;
@@ -66,7 +65,9 @@ export interface Standing {
   id: string; name: string; me: boolean;
   /** Null until they earn XP. */
   place: number | null;
-  xp: number; level: number; badges: string[]; weeks: number;
+  xp: number; level: number; badges: string[];
+  /** Active weeks in a row, or 0 when it isn't known for this week. */
+  weeks: number;
   /** Null when there's nothing yet this week. */
   week: { done: number; areas: Category[] } | null;
 }

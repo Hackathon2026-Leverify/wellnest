@@ -1,11 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkPassword, createAccount, endSession } from "./server/auth";
+import { checkPassword, createAccount, endSession, renameUser } from "./server/auth";
 
 export interface AuthState { errors: { name?: string; email?: string; password?: string; form?: string }; name: string; email: string }
 
 const text = (f: FormData, key: string) => { const v = f.get(key); return typeof v === "string" ? v : ""; };
+const badName = (name: string) => (!name ? "Enter your name." : name.length > 40 ? "Use 40 characters or fewer." : null);
 const isEmail = (v: string) => v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 const DOWN = "DeskBloom can't reach its accounts right now. Try again in a minute.";
@@ -33,8 +34,8 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const name = text(form, "name").trim(), email = text(form, "email").trim().toLowerCase(), password = text(form, "password");
   const errors: AuthState["errors"] = {};
-  if (!name) errors.name = "Enter your name.";
-  else if (name.length > 40) errors.name = "Use 40 characters or fewer.";
+  const wrong = badName(name);
+  if (wrong) errors.name = wrong;
   if (!isEmail(email)) errors.email = "Enter your email address, like name@company.com.";
   if (password.length < 10) errors.password = "Use at least 10 characters.";
   else if (password.length > 128) errors.password = "Use 128 characters or fewer.";
@@ -46,6 +47,18 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     if (result === "ok") revalidatePath("/", "layout");
   }
   return { errors, name, email };
+}
+
+/** Returns what's wrong, or null once the name is saved. */
+export async function changeName(value: string): Promise<string | null> {
+  const name = typeof value === "string" ? value.trim() : "";
+  const wrong = badName(name);
+  if (wrong) return wrong;
+  const result = await renameUser(name).catch(failed);
+  if (result === "down") return DOWN;
+  if (!result) return "You've been signed out. Sign in again to change your name.";
+  revalidatePath("/", "layout");
+  return null;
 }
 
 export async function signOut() {
