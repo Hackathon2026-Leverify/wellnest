@@ -1,8 +1,11 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Art } from "@/components/art";
+import { Scene } from "@/components/garden/scene";
 import { Bar, Modal, PageHead, Sample } from "@/components/ui";
 import { fmtDay } from "@/lib/dates";
+import { PLANTS, STAGES, viewGarden } from "@/lib/garden";
 import { badges, LEVELS, REWARDS, weekStreak } from "@/lib/rewards";
 import { redeem, totals, useApp } from "@/lib/store";
 
@@ -13,10 +16,24 @@ export default function Rewards() {
   const li = LEVELS.findLastIndex(([n]) => t.earned >= n);
   const next = LEVELS[li + 1];
   const weeks = weekStreak(s);
+  const garden = viewGarden(s);
   const sampleBadges = s.ledger.some((l) => l.sample);
   return (
     <>
       <PageHead title="Rewards & Achievements">Points reflect time you gave yourself, never performance. There's no leaderboard, and nothing expires.</PageHead>
+      <section className="mb-5 overflow-hidden rounded-[28px] bg-white" aria-labelledby="gd">
+        <Scene plants={garden.plants} label={`Your garden. ${PLANTS.map((p) => `${p.name}: ${STAGES[garden.plants[p.id].stage]}`).join(". ")}.`} />
+        <div className="p-6 sm:p-8">
+          <h2 id="gd">Your garden is {garden.percent}% in bloom</h2>
+          <p className="mt-1.5 max-w-2xl text-lg">{garden.percent ? "It grows by itself each time you complete an activity, anywhere in the app." : "Complete any activity in the app and the first sprout will appear here."} It never wilts.</p>
+          <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">{PLANTS.map((p) => { const v = garden.plants[p.id]; return (
+            <li key={p.id}><div className="flex items-baseline justify-between gap-3"><h3>{p.name}</h3><span className="shrink-0 font-semibold text-forest">{STAGES[v.stage]}</span></div>
+              <div className="mt-2"><Bar value={v.next ? v.done - v.from : 1} max={v.next ? v.next - v.from : 1} label={`${p.name}, progress to the next stage`} /></div>
+              <p className="mt-1.5 text-soft">{v.done} {v.done === 1 ? "activity" : "activities"} done{v.next ? `, ${v.next - v.done} more to ${STAGES[v.stage + 1]}` : ""}</p>
+              <p className="mt-0.5">Grows from {p.from.map((f, i) => <span key={f.href}>{i > 0 && " and "}<Link href={f.href} className="font-semibold text-forest underline underline-offset-4">{f.label}</Link></span>)}</p></li>); })}</ul>
+          {sampleBadges && <p className="mt-6 text-soft">Sample history counts toward the garden until you remove it.</p>}
+        </div>
+      </section>
       <section className="grid gap-7 rounded-[28px] bg-forest p-6 text-white sm:p-9 md:grid-cols-2">
         <div><p className="text-leaf">LifePoints to spend</p><p className="font-display text-6xl font-semibold tabular-nums">{t.balance}</p>
           <p className="mt-3">Earned {t.earned} in total: <strong>{t.wellbeing}</strong> Wellbeing and <strong>{t.development}</strong> Development. Spent {t.spent}.</p></div>

@@ -1,31 +1,12 @@
-/* The garden page. Colours come from four kinds of light and four kinds of blossom. */
-.g-stage { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--sky2) 30%, var(--ground3) 45%); }
-.g-stage:active { cursor: grabbing; }
-.g-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --px: 0; --py: 0; }
-.g-world[data-glide] { transition: transform 1.1s cubic-bezier(.3,.7,.2,1); }
-.g-stage:active .g-world { transition: none; }
-.g-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translate3d(calc(var(--px) * var(--d) * 1px), calc(var(--py) * var(--d) * .5px), 0); transition: transform .7s cubic-bezier(.2,.7,.3,1); pointer-events: none; }
-.g-layer[role="group"] { pointer-events: auto; }
-.g-front { opacity: .96; }
-.g-tint { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 55% 42%, transparent 52%, rgb(3 20 18 / .58)); }
-
+/* The garden picture on the Rewards page. Its colours follow the time of day. */
+.g-stage { position: relative; overflow: hidden; aspect-ratio: 5 / 4; background: var(--sky2); --petal1: #efe6ff; --petal2: #b79ae6; --petal3: #7a5cb8; }
+@media (min-width: 640px) { .g-stage { aspect-ratio: 2 / 1; } }
+.g-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-mist { position: absolute; left: -10%; width: 120%; height: 20%; background: linear-gradient(transparent, color-mix(in srgb, var(--mist) 45%, transparent) 60%, transparent); will-change: transform; }
 .g-stage[data-light="night"] { --sky1: #071a24; --sky2: #0f3440; --sky3: #2d5f66; --orb: #f3ecd2; --stars: .9; --moon: 1; --mist: #a9d4d0; --far1: #1c4d53; --far2: #113a3e; --far3: #0b2b2d; --ground1: #1d5548; --ground2: #0f3a33; --ground3: #061f1c; --path1: #6e8b80; --path2: #29463f; --grass1: #2f7d65; --grass2: #1a5647; --front1: #051b19; --front2: #082723; --water1: #4fa7ab; --water2: #0d4650; }
 .g-stage[data-light="dusk"] { --sky1: #232551; --sky2: #6d5b94; --sky3: #e0a9ae; --orb: #ffe6c0; --stars: .4; --moon: 0; --mist: #eac9dc; --far1: #6b6794; --far2: #3c5069; --far3: #1d3d46; --ground1: #326a58; --ground2: #1a4a41; --ground3: #0a2a28; --path1: #b79f9a; --path2: #4f5a57; --grass1: #46937a; --grass2: #256555; --front1: #0c2328; --front2: #123033; --water1: #b597cf; --water2: #3a5479; }
 .g-stage[data-light="dawn"] { --sky1: #7f9fc4; --sky2: #cdbfdc; --sky3: #fbe5cf; --orb: #fff3d3; --stars: 0; --moon: 0; --mist: #fff1e4; --far1: #a3b7c6; --far2: #6d9a9c; --far3: #3f7672; --ground1: #6fae8b; --ground2: #3a7f69; --ground3: #1b5146; --path1: #ead9c0; --path2: #a3a48c; --grass1: #7fc198; --grass2: #46937a; --front1: #14463d; --front2: #1c564a; --water1: #bfe3e2; --water2: #5b9aa8; }
 .g-stage[data-light="day"] { --sky1: #5fa9b8; --sky2: #a9d8d3; --sky3: #f4f0dc; --orb: #fffbe6; --stars: 0; --moon: 0; --mist: #f6fbf0; --far1: #92c0b5; --far2: #569585; --far3: #2f7364; --ground1: #6cb588; --ground2: #38856a; --ground3: #175245; --path1: #f0e3c6; --path2: #b3ab88; --grass1: #8fd09b; --grass2: #4b9d7a; --front1: #11493d; --front2: #185a4b; --water1: #a5e2de; --water2: #3d95a0; }
-.g-stage, .g-swatch { --petal1: #efe6ff; --petal2: #b79ae6; --petal3: #7a5cb8; }
-[data-bloom="ivory"] { --petal1: #fffdf3; --petal2: #f1e4c3; --petal3: #c9ab74; }
-[data-bloom="rose"] { --petal1: #ffeef0; --petal2: #eba3b4; --petal3: #b45a7b; }
-[data-bloom="sky"] { --petal1: #eef9ff; --petal2: #93c5ea; --petal3: #4a80b8; }
-
-/* Interactive parts */
-.g-plant, .g-find, .g-spot { cursor: pointer; outline: none; }
-.g-plant .g-tag { opacity: 0; transition: opacity .2s; }
-.g-plant:hover .g-tag, .g-plant:focus-visible .g-tag { opacity: 1; }
-.g-plant[data-on]:not(:focus-visible) .g-tag { opacity: 0; }
-.g-plant:hover .g-ready, .g-plant:focus-visible .g-ready { opacity: 0; }
-.g-plant:focus-visible .g-hit, .g-find:focus-visible circle:first-child, .g-spot:focus-visible ellipse:first-child { stroke: #fff3c4; stroke-width: 4; }
-.g-find:hover .g-spark { fill: #fff; }
 
 /* Movement. All of it stops with the reduced motion settings in globals.css, and every element rests in its finished state. */
 @keyframes g-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.6deg); } }
@@ -43,14 +24,8 @@
 @keyframes g-fly1 { 0%, 100% { transform: translate(560px, 560px); } 30% { transform: translate(690px, 480px); } 60% { transform: translate(640px, 640px); } 80% { transform: translate(500px, 610px); } }
 @keyframes g-fly2 { 0%, 100% { transform: translate(900px, 380px); } 30% { transform: translate(1000px, 440px); } 65% { transform: translate(790px, 470px); } }
 @keyframes g-mote { 0%, 100% { transform: translate(0, 0); opacity: .1; } 30% { transform: translate(26px, -30px); opacity: .95; } 65% { transform: translate(-18px, -58px); opacity: .3; } }
-@keyframes g-petal { from { transform: translate(-60px, -80px) rotate(0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .8; } to { transform: translate(260px, 430px) rotate(420deg); opacity: 0; } }
-@keyframes g-drop { from { transform: translate(var(--x), var(--y)); opacity: 0; } 15% { opacity: .95; } 90% { opacity: .9; } to { transform: translate(var(--x), 0); opacity: 0; } }
-@keyframes g-splash { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
-@keyframes g-pour { to { stroke-dashoffset: -34; } }
-@keyframes g-spin { to { transform: rotate(90deg); } }
 .g-sway { animation: g-sway 5.5s ease-in-out infinite alternate; }
 .g-leaf { opacity: 0; animation: g-leaf 13s linear infinite; }
-.g-mist { position: absolute; left: -200px; width: 2640px; height: 180px; background: linear-gradient(transparent, color-mix(in srgb, var(--mist) 45%, transparent) 60%, transparent); pointer-events: none; will-change: transform; }
 .g-grow { animation: g-grow 1.5s cubic-bezier(.25,.8,.3,1); }
 .g-pulse { animation: g-pulse 3.2s ease-in-out infinite alternate; }
 .g-bob { animation: g-bob 2.8s ease-in-out infinite alternate; }
@@ -64,50 +39,3 @@
 .g-fly1 { transform: translate(690px, 480px); animation: g-fly1 31s ease-in-out infinite; }
 .g-fly2 { transform: translate(1000px, 440px); animation: g-fly2 27s ease-in-out infinite; }
 .g-mote { opacity: .5; animation: g-mote 9s ease-in-out infinite; }
-.g-petal { transform-box: fill-box; animation: g-petal 17s linear infinite; opacity: .7; }
-.g-drop { opacity: 0; animation: g-drop .95s ease-in both; }
-.g-splash { opacity: 0; transform-box: fill-box; transform-origin: center; animation: g-splash 1.2s ease-out both; }
-.g-pour { animation: g-pour 1.4s linear infinite; }
-.g-spark { animation: g-spin 6s linear infinite; }
-
-/* Panels and controls over the scene */
-.g-page { --ivory: #f6f0df; --quiet: #b9d0c6; background: #082420; color: var(--ivory); }
-.g-page h1, .g-page h2, .g-page h3 { color: var(--ivory); }
-.g-view { position: relative; height: max(38rem, 100dvh); overflow: hidden; }
-/* Leave room for a notice above the scene, so the controls at the bottom stay in view. */
-@media (min-width: 1024px) { .g-page:not(:first-child) .g-view { height: max(36rem, calc(100dvh - 3.5rem)); } }
-/* Smaller screens have a header above and a menu bar below. */
-@media (max-width: 1023px) { .g-view { height: max(30rem, calc(100dvh - 8.4rem - env(safe-area-inset-bottom))); } .g-page:not(:first-child) .g-view { height: max(30rem, calc(100dvh - 12rem)); } }
-@media (max-width: 639px) { .g-page:not(:first-child) .g-view { height: max(30rem, calc(100dvh - 15.2rem)); } }
-.g-glass { background: rgb(6 33 29 / .93); color: var(--ivory); border-radius: 24px; box-shadow: 0 18px 50px rgb(2 14 12 / .45), inset 0 0 0 1px rgb(205 238 228 / .14); }
-.g-page :focus-visible { outline-color: #fff3c4; }
-.g-page .btn-main { background: #cdeee4; color: #0a2f29; }
-.g-page .btn-main:hover { background: #e6faf3; }
-.g-page .btn-main:disabled { background: #35564f; color: #c3d6ce; }
-.g-page .btn-soft { background: #1a4b42; color: var(--ivory); }
-.g-page .btn-soft:hover { background: #24604f; }
-.g-page .btn-text { color: var(--ivory); }
-.g-page .btn-text:hover { background: #1a4b42; }
-.g-page .chip { background: #123c35; color: var(--ivory); box-shadow: inset 0 0 0 1.5px #3c6b60; }
-.g-page .chip[aria-pressed="true"] { background: #d9c8f5; color: #221a38; box-shadow: none; }
-.g-page .field { background: #0b2f29; color: var(--ivory); border-color: #6b9488; }
-.g-page dialog { color: var(--color-ink); }
-.g-quiet { color: var(--quiet); }
-.g-panel { position: absolute; z-index: 5; inset: auto .5rem .5rem .5rem; max-height: 62%; overflow-y: auto; padding: 1.25rem; animation: pop .25s ease-out; overscroll-behavior: contain; scrollbar-color: #3c6b60 transparent; }
-@media (min-width: 900px) { .g-panel { inset: 1rem 1rem auto auto; width: 390px; max-height: calc(100% - 2rem); padding: 1.5rem; } }
-.g-dock { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; padding-inline: .5rem; pointer-events: none; }
-.g-dock > div { pointer-events: auto; }
-.g-breath { animation: g-breath 10s ease-in-out infinite; }
-@keyframes g-breath { 0%, 100% { transform: scale(.45); } 40% { transform: scale(1); } }
-
-/* The menu takes on the garden's colours while you're there. */
-@media (min-width: 1024px) {
-  .in-garden aside { background: #061d1a; color: #f6f0df; scrollbar-color: #24604f transparent; }
-  .in-garden aside .text-soft { color: #b9d0c6; }
-  .in-garden aside .text-forest { color: #cdeee4; }
-  .in-garden aside nav a:hover { background: #103a33; }
-  .in-garden aside nav a[aria-current] { background: #cdeee4; color: #0a2f29; }
-  .in-garden aside .border-line { border-color: #24524a; }
-  .in-garden aside .btn-text { color: #f6f0df; }
-  .in-garden aside .btn-text:hover { background: #103a33; }
-}

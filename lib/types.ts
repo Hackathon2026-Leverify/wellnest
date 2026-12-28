@@ -86,26 +86,6 @@ export interface Settings {
   socialMatching: boolean;
 }
 
-export type PlantId = "focus" | "recovery" | "balance" | "awareness" | "connection";
-export interface GardenState {
-  name: string;
-  light: "auto" | "dawn" | "day" | "dusk" | "night";
-  bloom: "lavender" | "ivory" | "rose" | "sky";
-  wildlife: boolean;
-  /** How many days of care have been watered in, per plant. */
-  watered: Record<PlantId, number>;
-  /** Discovery id to the day it was found. */
-  found: Record<string, string>;
-  /** Spot id to decoration id. */
-  decor: Record<string, string>;
-  moments: { day: string; momentId: string }[];
-  /** Sessions the person timed themselves. Nothing here is detected. */
-  sessions: { id: string; day: string; mins: number; rested: boolean }[];
-  session: { start: number; remindAt: number } | null;
-  restDays: string[];
-  sessionMins: number;
-}
-
 export interface AppState {
   version: 1;
   onboarded: boolean;
@@ -125,5 +105,4 @@ export interface AppState {
   water: Record<string, number>;
   groups: string[];
   challenges: string[];
-  garden: GardenState;
 }

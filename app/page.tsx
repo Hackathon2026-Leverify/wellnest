@@ -11,7 +11,6 @@ import { MovePreview } from "@/components/mover";
 import { useToday } from "@/components/shell";
 import { Bar } from "@/components/ui";
 import { getActivity, pointsFor } from "@/lib/activities";
-import { getPlant, PLANTS, STAGES, viewGarden } from "@/lib/garden";
 import { fmtDay, lastDays, parseDay } from "@/lib/dates";
 import { rank } from "@/lib/recommend";
 import { totals, useApp } from "@/lib/store";
@@ -28,7 +27,6 @@ export default function Dashboard() {
   const [moving, setMoving] = useState(true);
   const brk = getActivity(["seated-twist", "desk-stretch", "stand-reset", "wrist-reset", "leg-stretch"][parseDay(today).getDate() % 5])!;
   const t = totals(s);
-  const garden = viewGarden(s);
   const h = new Date().getHours();
   const hello = h < 5 ? "Hello" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   const week = lastDays(7, today).map((d) => {
@@ -114,14 +112,6 @@ export default function Dashboard() {
           <div className="mt-5 flex flex-wrap gap-2"><button className="btn bg-forest text-white hover:bg-[#0f2f22]" onClick={() => start(brk)}>Move for {brk.mins} minutes</button><Link href="/physical" className="btn hover:bg-white/40">See all movements</Link><button className="btn hover:bg-white/40" onClick={() => setMoving(!moving)}>{moving ? "Pause" : "Play"}</button></div>
         </div>
         <MovePreview id={brk.id} playing={moving} className="aspect-[5/4] w-full md:aspect-auto md:h-full md:min-h-80" />
-      </section>
-
-      <section className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-[28px] bg-[#0b2f29] p-6 text-[#f6f0df] sm:p-8" aria-labelledby="gd">
-        <div className="max-w-xl">
-          <h2 id="gd" className="!text-3xl">{s.garden.name.trim() || "Your garden"}</h2>
-          <p className="mt-2 text-lg text-[#cfe0d8]">{garden.waiting ? `New growth is ready for the ${PLANTS.filter((p) => garden.plants[p.id].waiting).map((p) => getPlant(p.id).name).slice(0, 2).join(" and the ")}. It keeps until you visit.` : `At the ${STAGES[garden.stage]} stage, and just as you left it.`}</p>
-        </div>
-        <Link href="/garden" className="btn bg-[#cdeee4] text-[#0a2f29] hover:bg-white">Step into the garden</Link>
       </section>
 
       <DigitalPatterns />
