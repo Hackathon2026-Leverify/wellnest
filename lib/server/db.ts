@@ -1,10 +1,12 @@
 import "server-only";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { Pool } from "pg";
 
 /**
  * Accounts and sign-ins only. Moods, journals and activity stay in each person's browser (lib/store.ts).
- * With DATABASE_URL set this is Postgres (Supabase on the live site). Without it, a file on this computer.
+ * The live site uses Netlify Database (Postgres), which Netlify connects by itself. Any other Postgres works through
+ * DATABASE_URL. Without either, it's a file on this computer.
  * Queries are written once, with $1, $2 for values and wn. before each table name.
  */
 type Row = Record<string, unknown>;
@@ -29,6 +31,19 @@ const TABLES = `
 const SIGN_INS = (id: string) => `
   CREATE TABLE IF NOT EXISTS wn.sign_ins (id ${id}, user_id TEXT NOT NULL REFERENCES wn.users(id) ON DELETE CASCADE, at TEXT NOT NULL);
 `;
+
+/** Netlify gives the connection to the running site. Its tables come from netlify/database/migrations, run on each deploy. */
+async function netlify(): Promise<Run | null> {
+  const { getDatabase, MissingDatabaseConnectionError } = await import("@netlify/database");
+  try {
+    const pool = getDatabase().pool as Pool;
+    pool.on("error", (e) => console.error("Database connection lost:", e.message));
+    return async (sql, values) => (await pool.query(sql.replaceAll("wn.", "wellnest."), values)).rows;
+  } catch (e) {
+    if (e instanceof MissingDatabaseConnectionError) return null; // Not running on Netlify, or no database there.
+    throw e;
+  }
+}
 
 async function postgres(url: string): Promise<Run> {
   const { Pool } = await import("pg");
@@ -63,9 +78,13 @@ async function file(): Promise<Run> {
 // Kept on globalThis so reloading code in development doesn't connect again each time.
 const held = globalThis as { wellnestRun?: Promise<Run> };
 
-export async function query<T>(sql: string, ...values: (string | number)[]): Promise<T[]> {
+async function connect(): Promise<Run> {
   const url = process.env.DATABASE_URL;
-  held.wellnestRun ??= (url ? postgres(url) : file()).catch((e) => {
+  return (await netlify()) ?? (url ? postgres(url) : file());
+}
+
+export async function query<T>(sql: string, ...values: (string | number)[]): Promise<T[]> {
+  held.wellnestRun ??= connect().catch((e) => {
     held.wellnestRun = undefined; // Try again next time instead of staying broken.
     throw e;
   });

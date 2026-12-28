@@ -38,13 +38,18 @@ To limit who can create an account, set `ALLOWED_EMAIL_DOMAINS` (for example `co
 
 ### On a hosted site
 
-Hosts such as Netlify don't keep files, so accounts go in Postgres there. Set these in the host's environment variables, never in the code:
+Hosts don't keep files, so accounts go in Postgres there.
 
-- `DATABASE_URL`: the Supabase transaction pooler connection string
-- `DATABASE_CA`: the contents of the certificate downloaded from Supabase's SSL settings
-- `ALLOWED_EMAIL_DOMAINS` and `ALLOWED_EMAILS` are optional. Anyone can sign up until one is set
+**On Netlify**, this uses Netlify Database. It needs a credit-based plan. Netlify creates the database and connects it during a deploy, so there is no address or password to set. The tables come from `netlify/database/migrations`. Never edit a migration that has been deployed: add a new file.
 
-The tables are created on first use, in a schema named `wellnest`. To make someone an admin there, run this in the Supabase SQL editor: `UPDATE wellnest.users SET role = 'admin' WHERE email = 'their@email.com';`
+**On another host**, set these in its environment variables, never in the code. The tables are created on first use.
+
+- `DATABASE_URL`: a Postgres connection string
+- `DATABASE_CA`: the database's certificate, if it signs its own, as Supabase does
+
+`ALLOWED_EMAIL_DOMAINS` and `ALLOWED_EMAILS` are optional on both. Anyone can sign up until one is set.
+
+To make someone an admin, run this on the database: `UPDATE wellnest.users SET role = 'admin' WHERE email = 'their@email.com';`
 
 ### On this computer
 
