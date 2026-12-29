@@ -10,7 +10,7 @@ export default function BrainGym() {
   return (
     <>
       <PageHead title="Brain Gym">Five short games and a daily thinking challenge. They're practice, not a test of intelligence.</PageHead>
-      <section className="grid items-center gap-6 rounded-card bg-primary p-6 text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:p-9">
+      <section className="grid items-center gap-6 rounded-card dusk bg-primary p-6 text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:p-9">
         <div><h2 className="!text-3xl">Human First, AI Second</h2><p className="mt-2 max-w-xl text-lg text-tint-soft">Solve a problem on your own and write down why. Only then see an explanation and other approaches.</p><Link href="/brain/human-first" className="btn btn-main mt-5">Take today's challenge</Link></div>
         <svg viewBox="0 0 200 130" className="hidden w-56 sm:block" aria-hidden="true"><path d="M100 128V70" stroke="var(--color-tint)" strokeWidth="10" strokeLinecap="round" /><path d="M100 84C60 92 30 74 24 34c42-6 72 12 76 50Z" fill="var(--color-highlight)" /><path d="M100 72c2-34 26-54 66-52 2 34-22 56-66 52Z" fill="var(--color-tint-mid)" /><path d="M42 46c20 8 38 18 58 38M150 32c-20 8-36 20-50 40" stroke="var(--color-tint)" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>
       </section>

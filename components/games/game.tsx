@@ -36,7 +36,7 @@ export function Game({ id }: { id: GameId }) {
       <p className="mt-2 max-w-2xl text-lg text-muted">{g.about}</p>
       <div className="mb-7 mt-4"><Choice label="Level" options={g.levels.map((l, i) => ({ value: (i + 1) as Level, label: `${i + 1}. ${l}` }))} value={level} onChange={(l) => again(l)} /></div>
       {res ? (
-        <section className="pop max-w-2xl rounded-card bg-primary p-6 text-white sm:p-9" aria-live="polite">
+        <section className="pop max-w-2xl rounded-card dusk bg-primary p-6 text-white sm:p-9" aria-live="polite">
           <p className="text-tint-soft">{g.skill}, level {level}</p>
           <p className="font-display text-6xl font-semibold tabular-nums">{res.score}</p>
           <p className="mt-3 text-lg">{res.note}</p>

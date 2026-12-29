@@ -7,7 +7,7 @@ import { Art } from "./art";
 import { Bar } from "./ui";
 
 /** One drawing per achievement level, in the same flat style as Art. Each stands on y=60 of a 64 by 64 box. */
-const STEM = "var(--color-primary-deep)", LEAF = "var(--color-secondary)", LIGHT = "var(--color-tint)", SUN = "var(--color-highlight)";
+const STEM = "var(--color-primary-deep)", LEAF = "var(--color-violet)", LIGHT = "var(--color-tint)", SUN = "var(--color-highlight)";
 const PLANT = [
   <path key="0" d="M32 40c7 3 9 9 6 14-3 4-10 4-12-1-3-6 0-10 6-13Z" fill="var(--color-wood)" />,
   <g key="1"><path d="M32 58V38" stroke={STEM} strokeWidth="3" strokeLinecap="round" /><path d="M32 42c-9 0-13-5-13-12 8 0 13 4 13 12Z" fill={LEAF} /><path d="M32 39c0-8 4-13 13-13 0 8-5 13-13 13Z" fill={LIGHT} /></g>,

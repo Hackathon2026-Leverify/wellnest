@@ -23,7 +23,7 @@ export function Uses({ level, onFinish }: GameProps) {
   };
   return (
     <div className="max-w-3xl">
-      <div className="rounded-card bg-primary p-6 text-white sm:p-8"><p className="text-tint-soft">Unusual uses for</p><p className="font-display text-3xl leading-tight sm:text-4xl">{thing}</p></div>
+      <div className="rounded-card dusk bg-primary p-6 text-white sm:p-8"><p className="text-tint-soft">Unusual uses for</p><p className="font-display text-3xl leading-tight sm:text-4xl">{thing}</p></div>
       <form onSubmit={add} noValidate className="mt-5"><label htmlFor="idea" className="font-semibold">Your idea</label>
         <div className="mt-1.5 flex gap-2"><input id="idea" className="field" autoComplete="off" maxLength={120} value={text} onChange={(e) => { setText(e.target.value); setErr(""); }} aria-invalid={!!err} aria-describedby="ie" /><button className="btn btn-main">Add</button></div><FieldError id="ie">{err}</FieldError></form>
       <div className="mt-3 flex flex-wrap items-center gap-3"><strong className="tabular-nums" aria-live="polite">{ideas.length} {ideas.length === 1 ? "idea" : "ideas"}</strong>

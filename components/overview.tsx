@@ -18,7 +18,7 @@ function DayRing({ done, of }: { done: number; of: number }) {
   return (
     <div className="relative h-24 w-24 shrink-0 sm:h-36 sm:w-36" role="progressbar" aria-label="Missions done today" aria-valuemin={0} aria-valuemax={of} aria-valuenow={done} aria-valuetext={`${done} of ${of} missions done today`}>
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-primary-deep)" strokeWidth="11" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / .16)" strokeWidth="11" />
         {done > 0 && <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-highlight)" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(done / of) * round} ${round}`} className="transition-[stroke-dasharray] duration-700" />}
       </svg>
       <span className="absolute inset-0 grid place-content-center text-center" aria-hidden="true"><strong className="text-2xl font-bold leading-none tabular-nums sm:text-4xl">{done}<span className="text-base font-medium text-tint-soft sm:text-xl"> / {of}</span></strong><span className="mt-1 text-xs text-tint-soft sm:text-sm">missions</span></span>
@@ -33,7 +33,7 @@ export function Hero({ s, today, missions, onStart }: { s: AppState; today: stri
   const h = new Date().getHours();
   const hello = h < 5 ? "Hello" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   return (
-    <section className="rounded-card bg-primary p-5 text-white sm:p-7">
+    <section className="rounded-card dusk bg-primary p-5 text-white sm:p-7">
       <div className="flex items-center justify-between gap-5">
         <div className="min-w-0">
           <p className="text-sm text-tint-soft">{fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>

@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 /* A plain line figure: round head, one line per limb. All colours come from the app's theme in globals.css. */
 const BODY = "var(--color-primary)", WOOD = "var(--color-wood)", WATER = "var(--color-violet)";
 const PANEL = "var(--color-tint-mid)";
-const GROUND = "color-mix(in srgb, var(--color-secondary) 45%, var(--color-tint-mid))";
+const GROUND = "color-mix(in srgb, var(--color-violet) 45%, var(--color-tint-mid))";
 /** Limbs on the far side are paler, so left and right stay easy to tell apart. */
 const FAR = "color-mix(in srgb, var(--color-primary) 52%, var(--color-tint-mid))";
 const LINE = 10.5, HEAD = 16.5;

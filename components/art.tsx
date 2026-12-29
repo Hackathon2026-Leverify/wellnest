@@ -2,10 +2,10 @@ import type { Category } from "@/lib/types";
 
 /** Small drawn emblems, one per category. Used on cards, stamps and memory cards. */
 const SHAPES: Record<string, React.ReactNode> = {
-  physical: <><path d="M10 44c10-2 14-10 14-20" stroke="var(--color-primary)" strokeWidth="3" fill="none" strokeLinecap="round" /><path d="M24 24c-9-1-13-7-12-15 9 0 14 5 12 15ZM24 28c7 1 13-2 15-9-8-3-14 1-15 9ZM20 38c6 3 12 2 16-4-6-5-13-3-16 4Z" fill="var(--color-secondary)" /></>,
+  physical: <><path d="M10 44c10-2 14-10 14-20" stroke="var(--color-primary)" strokeWidth="3" fill="none" strokeLinecap="round" /><path d="M24 24c-9-1-13-7-12-15 9 0 14 5 12 15ZM24 28c7 1 13-2 15-9-8-3-14 1-15 9ZM20 38c6 3 12 2 16-4-6-5-13-3-16 4Z" fill="var(--color-violet)" /></>,
   mental: <><path d="M6 33c6-5 10-5 16 0s10 5 20 0" stroke="var(--color-violet)" strokeWidth="3.5" fill="none" strokeLinecap="round" /><path d="M10 41c5-4 9-4 14 0s9 4 15 0" stroke="var(--color-primary)" strokeWidth="3.5" fill="none" strokeLinecap="round" /><circle cx="24" cy="16" r="8" fill="var(--color-highlight)" /></>,
   brain: <><path d="M24 8c9 0 14 6 14 14H10c0-8 5-14 14-14Z" fill="var(--color-wood)" /><path d="M13 24h22c0 9-5 17-11 17S13 33 13 24Z" fill="var(--color-highlight)" /><path d="M24 8V4" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round" /><path d="M16 17h16M19 12.500h10" stroke="var(--color-primary-deep)" strokeWidth="2" strokeLinecap="round" /></>,
-  nature: <><path d="M24 5 36 22h-6l8 12H10l8-12h-6Z" fill="var(--color-secondary)" /><path d="M24 34v9" stroke="var(--color-primary-deep)" strokeWidth="4" strokeLinecap="round" /></>,
+  nature: <><path d="M24 5 36 22h-6l8 12H10l8-12h-6Z" fill="var(--color-violet)" /><path d="M24 34v9" stroke="var(--color-primary-deep)" strokeWidth="4" strokeLinecap="round" /></>,
   connection: <><path d="M8 26c0-7 4-11 8-11s8 4 8 11v11H8Z" fill="var(--color-violet)" /><path d="M24 28c0-6 4-10 8-10s8 4 8 10v9H24Z" fill="var(--color-highlight)" /><circle cx="16" cy="10" r="5" fill="var(--color-primary)" /><circle cx="32" cy="13" r="4.500" fill="var(--color-wood)" /></>,
   development: <><path d="M24 14c-5-4-11-5-17-4v27c6-1 12 0 17 4 5-4 11-5 17-4V10c-6-1-12 0-17 4Z" fill="#fff" stroke="var(--color-primary)" strokeWidth="2.500" strokeLinejoin="round" /><path d="M24 14v27" stroke="var(--color-primary)" strokeWidth="2.500" /><path d="M30 20c4-1 6 1 6 5-4 1-6-1-6-5Z" fill="var(--color-secondary)" /></>,
   digital: <><rect x="13" y="6" width="22" height="36" rx="5" fill="var(--color-primary)" /><path d="M29 17a7 7 0 1 0 0 12 6 6 0 0 1 0-12Z" fill="var(--color-tint-mid)" /></>,
@@ -29,7 +29,7 @@ export const Hills = ({ className = "" }: { className?: string }) => (
     <circle cx="640" cy="66" r="34" fill="var(--color-highlight)" />
     <path d="M0 130c90-50 170-52 260-14s170 34 270-8 190-30 270 4v108H0Z" fill="var(--color-violet-tint)" />
     <path d="M0 164c110-46 190-30 290-2s220 10 310-18 150-12 200 0v76H0Z" fill="var(--color-tint)" />
-    <path d="M0 192c140-34 260-14 400-4s280-18 400-6v38H0Z" fill="var(--color-secondary)" />
+    <path d="M0 192c140-34 260-14 400-4s280-18 400-6v38H0Z" fill="var(--color-primary-deep)" />
     {[70, 104, 560, 700, 736].map((x, i) => (
       <g key={x} transform={`translate(${x} ${i < 2 ? 142 : 138}) scale(${i % 2 ? 0.8 : 1.1})`}>
         <path d="M0-36 13-12H7l9 18h-32l9-18h-6Z" fill="var(--color-primary)" /><path d="M0 6v10" stroke="var(--color-primary-deep)" strokeWidth="4" />

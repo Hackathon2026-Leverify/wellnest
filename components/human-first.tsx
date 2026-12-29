@@ -45,7 +45,7 @@ export function HumanFirst() {
       <Link href="/brain" className="btn btn-text -ml-3 mb-2"><ChevronLeft size={18} />Brain Gym</Link>
       <h1>Human First, AI Second</h1>
       <p className="mt-2 max-w-2xl text-lg text-muted">Think it through yourself, commit to an answer, and only then compare. {i === daily ? "This is today's challenge." : ""}</p>
-      <section className="mt-6 rounded-card bg-primary p-6 text-white sm:p-9"><h2 className="!text-lg text-tint-soft">{c.title}</h2><p className="mt-2 max-w-3xl font-display text-2xl leading-snug sm:text-[1.7rem]">{c.question}</p></section>
+      <section className="mt-6 rounded-card dusk bg-primary p-6 text-white sm:p-9"><h2 className="!text-lg text-tint-soft">{c.title}</h2><p className="mt-2 max-w-3xl font-display text-2xl leading-snug sm:text-[1.7rem]">{c.question}</p></section>
       {!show ? (
         <form onSubmit={submit} noValidate className="card mt-5 max-w-3xl">
           <label htmlFor="ha" className="font-semibold">Your answer</label>

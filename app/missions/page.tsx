@@ -30,7 +30,7 @@ function Item({ m, a, start }: { m: MissionView; a: Activity; start: (a: Activit
         <p className="max-w-2xl">{a.desc}</p>
         {!d && <p className="mt-1.5 text-sm text-muted">{m.missed ? "It keeps getting left, so it's near the top today. Thumbs down stops it coming back." : `Suggested because: ${m.reason[0].toLowerCase() + m.reason.slice(1)}.`}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {d ? <><span className="btn bg-secondary text-white"><Check size={18} />Done</span><button className="btn btn-text" onClick={() => undoComplete(a.id)}>Undo</button></> : <>
+          {d ? <><span className="btn bg-tint-mid text-primary-deep"><Check size={18} />Done</span><button className="btn btn-text" onClick={() => undoComplete(a.id)}>Undo</button></> : <>
             <button className="btn btn-main" onClick={() => start(a)}><Play size={15} fill="currentColor" aria-hidden="true" />{m.status === "active" ? "Continue" : "Start"}</button>
             <button className="btn btn-soft" aria-label={`Mark ${a.title} as done`} onClick={() => complete(a.id)}><Check size={18} />Done</button>
             <MoreButton a={a} open={more} onClick={() => setMore(!more)} />

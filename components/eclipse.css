@@ -59,8 +59,8 @@
 .eclipse .eclipse-go:hover { background-position: 100% 0; box-shadow: 0 14px 38px -10px rgb(255 160 130 / .85); }
 .eclipse .eclipse-go:disabled { background-position: 100% 0; opacity: .8; }
 
-/* Lettering built like the logo: even strokes, one square corner, one quarter circle. */
-.eclipse-line { position: absolute; left: 0; right: 0; bottom: 1.75rem; display: flex; justify-content: center; gap: .32em; font-family: "MuseoModerno Variable", var(--font-sans); font-weight: 650; font-size: 1.4rem; line-height: 1.02; letter-spacing: -.025em; white-space: nowrap; pointer-events: none; }
+/* Lettering built like the logo: even strokes, one square corner, one quarter circle. It stays above the 4rem badge Netlify puts in the bottom right corner of the live site. */
+.eclipse-line { position: absolute; left: 0; right: 0; bottom: 4.5rem; display: flex; justify-content: center; gap: .32em; font-family: "MuseoModerno Variable", var(--font-sans); font-weight: 650; font-size: 1.4rem; line-height: 1.02; letter-spacing: -.025em; white-space: nowrap; pointer-events: none; }
 .eclipse-line > span { animation: eclipse-settle 1.4s var(--ease) .3s backwards; }
 @keyframes eclipse-settle { from { opacity: 0; transform: translateY(.35em); } }
 .eclipse-i { position: relative; }
@@ -72,7 +72,7 @@
   .eclipse-main { padding-top: 12rem; padding-bottom: 11rem; }
   .eclipse-glass { padding: 2.6rem 2.5rem 1.5rem; }
   .eclipse-title { font-size: 2.2rem; }
-  .eclipse-line { font-size: 2.4rem; bottom: 2.5rem; }
+  .eclipse-line { font-size: 2.4rem; bottom: 4.75rem; }
 }
 /* Matches WIDE in eclipse.tsx. Room on both sides: rest under the moon, energy under the sun. */
 @media (min-width: 1000px) {

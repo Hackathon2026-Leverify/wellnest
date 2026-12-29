@@ -16,7 +16,7 @@ export function Claims({ level, onFinish }: GameProps) {
   return (
     <div className="max-w-3xl">
       <p className="text-muted">Claim {i + 1} of {qs.length}</p>
-      <blockquote className="mt-2 rounded-card bg-primary p-6 font-display text-2xl leading-snug text-white sm:p-8">{q.claim}</blockquote>
+      <blockquote className="mt-2 rounded-card dusk bg-primary p-6 font-display text-2xl leading-snug text-white sm:p-8">{q.claim}</blockquote>
       <h2 className="mb-3 mt-6">Which is the strongest objection?</h2>
       <div className="space-y-2.5">
         {q.order.map((k) => {

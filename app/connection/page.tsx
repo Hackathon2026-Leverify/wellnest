@@ -44,7 +44,7 @@ export default function Connection() {
       <PageHead title="Human Connection">Reasons to talk to people about something other than work. All of it is voluntary.</PageHead>
       <div className={`grid gap-5 lg:grid-cols-2 ${s.settings.examples ? "items-start" : ""}`}>
         <div className="grid gap-5">
-          <section className="flex flex-col items-start justify-center rounded-card bg-primary p-6 text-white sm:p-8" aria-labelledby="cp">
+          <section className="flex flex-col items-start justify-center rounded-card dusk bg-primary p-6 text-white sm:p-8" aria-labelledby="cp">
             <h2 id="cp" className="!text-lg text-tint-soft">Something to ask</h2>
             <p className="mt-3 min-h-28 font-display text-3xl leading-tight" aria-live="polite">{PROMPTS[p]}</p>
             <button className="btn bg-white text-primary hover:bg-tint-soft" onClick={() => setP((p + 1 + Math.floor(Math.random() * (PROMPTS.length - 1))) % PROMPTS.length)}><Shuffle size={18} />Another question</button>

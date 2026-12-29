@@ -43,7 +43,7 @@ export function Toggle({ label, hint, checked, onChange }: { label: string; hint
         <span id={id} className="font-semibold">{label}</span>
         {hint && <p id={`${id}h`} className="text-muted">{hint}</p>}
       </div>
-      <button role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={hint ? `${id}h` : undefined} onClick={() => onChange(!checked)} className="relative mt-0.5 flex h-11 w-14 shrink-0 items-center">
+      <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={hint ? `${id}h` : undefined} onClick={() => onChange(!checked)} className="relative mt-0.5 flex h-11 w-14 shrink-0 items-center">
         <span className={`h-8 w-14 rounded-full transition-colors ${checked ? "bg-secondary" : "bg-edge"}`} />
         <span className={`absolute left-1 h-6 w-6 rounded-full bg-white transition-transform ${checked ? "translate-x-6" : ""}`} />
       </button>

@@ -95,7 +95,7 @@ export function MoveWithMe({ get, onStart }: { get: (id: string) => Activity; on
     return () => clearTimeout(h);
   }, [on, calm, i, dwell, m]);
   return (
-    <section className="overflow-hidden rounded-card bg-primary text-white" aria-labelledby="mw">
+    <section className="overflow-hidden rounded-card dusk bg-primary text-white" aria-labelledby="mw">
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Stage id={area.id} step={i} playing={on} className="aspect-[5/4] w-full lg:aspect-auto lg:min-h-[430px]" />
         <div className="flex flex-col p-6 sm:p-8">

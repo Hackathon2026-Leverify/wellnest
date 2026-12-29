@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
-/* Berry, with soft lavender and pastel yellow. Colours are named by what they do. Change the theme here. The garden has its own in garden.css. */
+/* White, with the violet, coral and dusk plum of the sign-in page. Colours are named by what they do. Change the theme here. The garden has its own in garden.css. */
 @theme {
-  --color-page: #faf7fb;
-  --color-line: #ebe3ec;
-  --color-edge: #8f7a8c; /* Outlines of inputs and empty checkboxes, which need 3:1. */
-  --color-primary: #a52f67; /* Berry: main buttons, large panels, the current page. */
-  --color-primary-deep: #7c2150;
-  --color-secondary: #b93a78; /* Progress and wellbeing figures. */
-    --color-tint: #eeb3cd;
-  --color-tint-mid: #f7deea;
-  --color-tint-soft: #fcf2f7;
-  --color-info: #f0ebfb;
-  --color-note: #fdf2d0;
-  --color-highlight: #f7cf6b; /* Streaks, earned badges and the chosen option on berry. Carries ink text. */
-  --color-violet: #7f62c9;
-  --color-violet-tint: #d2c6f0;
+  --color-page: #f8f6fc; /* Quiet areas inside a card. The page itself is white. */
+  --color-line: #e8e3f1;
+  --color-edge: #84789a; /* Outlines of inputs and empty checkboxes, which need 3:1. */
+  --color-primary: #6a45d1; /* Violet: main buttons, links, the current page. */
+  --color-primary-deep: #3b2168;
+  --color-secondary: #dd6338; /* Coral: progress and wellbeing figures. White icons are fine on it, white text is not. */
+  --color-tint: #cbbaff;
+  --color-tint-mid: #e9e2ff;
+  --color-tint-soft: #f7f4ff;
+  --color-info: #eef0ff;
+  --color-note: #fff1e6;
+  --color-highlight: #ffb68f; /* Streaks, earned badges and the chosen option on a dark panel. Carries ink text. */
+  --color-violet: #9474ee;
+  --color-violet-tint: #d8ccff;
   --color-wood: #c6733f;
-  --color-glow: #ff5a36; /* Where a stretch is felt. */
+  --color-glow: #ff8126; /* Where a stretch is felt. */
   --color-alert: #9c2f1c;
-  --color-ink: #2b1f2b;
-  --color-muted: #685a69;
+  --color-ink: #21162e;
+  --color-muted: #63586f;
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Inter Variable", system-ui, sans-serif;
-  --shadow-card: 0 1px 2px rgb(66 24 52 / 0.04), 0 8px 24px -12px rgb(66 24 52 / 0.12);
+  --shadow-card: 0 1px 2px rgb(44 24 84 / 0.05), 0 8px 24px -12px rgb(44 24 84 / 0.16);
   --radius-card: 18px;
   --radius-ctl: 12px;
   /* From this width the panel on the right shows. Pages have less room beside it, so xl starts later than usual. */
@@ -34,7 +34,7 @@
 @custom-variant tall (@media (min-height: 800px));
 
 @layer base {
-  html { background: var(--color-page); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  html { background: #fff; color: var(--color-ink); -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: .9375rem; line-height: 1.55; overflow-x: clip; }
   h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; font-weight: 650; letter-spacing: -.018em; text-wrap: balance; color: var(--color-ink); }
   .font-display { letter-spacing: -.018em; }
@@ -46,7 +46,7 @@
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
   dialog { margin: auto; color: inherit; }
-  dialog::backdrop { background: rgb(43 31 43 / 0.5); }
+  dialog::backdrop { background: rgb(33 18 47 / 0.55); }
 }
 
 @layer components {
@@ -62,6 +62,13 @@
   .bg-primary .btn-main:hover { background: var(--color-note); }
   .bg-primary .bg-white .btn-main { background: var(--color-primary); color: #fff; }
   .bg-primary .bg-white .btn-main:hover { background: var(--color-primary-deep); }
+  /* Large panels: the sky of the sign-in page, violet low on the left and coral high on the right. Goes with bg-primary, which sets the colours of what is inside. */
+  .dusk { background: radial-gradient(70% 130% at 100% -10%, rgb(255 138 96 / .42), transparent 70%), radial-gradient(65% 140% at 0 110%, rgb(122 84 232 / .6), transparent 72%), linear-gradient(112deg, #1c0f2b, #331c40 55%, #54324f); }
+  .dusk.bg-primary .bar { background: rgb(255 255 255 / .18); }
+  .dusk .btn-main { background: linear-gradient(100deg, #b9a2ff, #d9b4ea 40%, #ffb68f 85%); }
+  .dusk .btn-main:hover { background: linear-gradient(100deg, #cbbaff, #e6c8f2 40%, #ffc8a9 85%); }
+  .dusk .bg-white .btn-main { background: var(--color-primary); }
+  .dusk .bg-white .btn-main:hover { background: var(--color-primary-deep); }
   .btn-main:disabled { background: var(--color-line); color: var(--color-muted); }
   .btn-solid { background: var(--color-primary); color: #fff; }
   .btn-solid:hover { background: var(--color-primary-deep); }
@@ -70,8 +77,8 @@
   .btn-soft:disabled { background: var(--color-page); color: var(--color-muted); box-shadow: inset 0 0 0 1.5px var(--color-line); }
   .btn-text { color: var(--color-primary-deep); padding-inline: .7rem; }
   .btn-text:hover { background: var(--color-tint-soft); }
-  .btn-danger { background: var(--color-tint-soft); color: var(--color-alert); box-shadow: inset 0 0 0 1.5px var(--color-alert); }
-  .btn-danger:hover { background: var(--color-tint-mid); }
+  .btn-danger { background: #fff; color: var(--color-alert); box-shadow: inset 0 0 0 1.5px var(--color-alert); }
+  .btn-danger:hover { background: var(--color-note); }
   .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem 1rem; border-radius: var(--radius-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); font-weight: 500; }
   .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
   .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-primary); color: #fff; box-shadow: none; }

@@ -20,7 +20,7 @@ export default function Rewards() {
   return (
     <>
       <PageHead title="Rewards & Achievements">XP reflects time you gave yourself, never job performance. It sets your place on the leaderboard, and it never expires.</PageHead>
-      <section className="grid gap-7 rounded-card bg-primary p-6 text-white sm:p-9 md:grid-cols-2">
+      <section className="grid gap-7 rounded-card dusk bg-primary p-6 text-white sm:p-9 md:grid-cols-2">
         <div><p className="text-tint-soft">Your XP</p><p className="font-display text-6xl font-semibold tabular-nums">{t.earned.toLocaleString("en-GB")}</p>
           <p className="mt-3"><strong>{t.wellbeing}</strong> Wellbeing and <strong>{t.development}</strong> Development.{s.settings.examples && <> You have <strong>{t.balance}</strong> left to spend.</>}</p></div>
         <div><p className="text-tint-soft">Your level</p><p className="font-display text-3xl">{level.name}</p>

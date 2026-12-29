@@ -21,7 +21,7 @@ export const SignOut = ({ className = "btn btn-soft", icon = false }: { classNam
 export function Welcome({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1">
-      <aside className="relative flex flex-col lg:min-h-64 overflow-hidden bg-primary p-6 text-white sm:p-10">
+      <aside className="relative flex flex-col lg:min-h-64 overflow-hidden dusk bg-primary p-6 text-white sm:p-10">
         <Logo light />
         <div className="relative z-10 mt-7 max-w-md lg:mt-20">
           <p className="font-display text-3xl font-semibold leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>

@@ -6,9 +6,9 @@
   --grass1: #cdf08f; --grass2: #4aa95b; --front1: #2c8c57; --front2: #45a868; --water1: #9aecf4; --water2: #2a9bd3;
   --coral1: #ffd3bd; --coral2: #ff7f5c; --coral3: #dc4630;
   --sun1: #fff3b5; --sun2: #ffcb3d; --sun3: #ee9413;
-  --rose1: #ffdbe9; --rose2: #fb77aa; --rose3: #d13a7c;
+  --rose1: #ffe8d6; --rose2: #ffa273; --rose3: #dd6338;
   --violet1: #eadfff; --violet2: #a67cf0; --violet3: #6f42c4;
-  --lily1: #ffffff; --lily2: #ffc4dc; --lily3: #ee6fa3;
+  --lily1: #ffffff; --lily2: #dfd3ff; --lily3: #9474ee;
 }
 @media (min-width: 640px) { .g-stage { aspect-ratio: 2 / 1; } }
 .g-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
