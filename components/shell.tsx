@@ -43,7 +43,7 @@ function NavList({ path, cheers, onGo }: { path: string; cheers: number; onGo?: 
             const on = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <li key={href}>
-                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-ctl px-3 lg:min-h-10 ${on ? "bg-tint-mid font-semibold text-primary-deep" : "text-muted hover:bg-tint-soft hover:text-ink"}`}>
+                <Link href={href} onClick={onGo} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-ctl px-3 lg:min-h-10 ${on ? "bg-primary/14 font-semibold text-primary-deep" : "text-muted hover:bg-tint-soft hover:text-ink"}`}>
                   <Icon size={20} strokeWidth={on ? 2.2 : 1.8} className={`shrink-0 ${on ? "text-primary" : ""}`} aria-hidden="true" />{label}
                   {href === "/leaderboard" && cheers > 0 && <span className="ml-auto min-w-6 rounded-full bg-highlight px-1.5 text-center text-sm font-semibold text-ink">{cheers}<span className="sr-only"> new {cheers === 1 ? "cheer" : "cheers"}</span></span>}
                 </Link>
@@ -117,12 +117,12 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
     <UserProvider value={user}>
     <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white px-3 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-primary/12 px-3 py-5 lg:flex">
         <Link href="/" className="mb-5 px-2"><Logo /></Link>
         <div className="-mx-1 min-h-32 flex-1 overflow-y-auto px-1 pb-2 [scrollbar-width:thin]"><NavList path={path} cheers={cheers} /></div>
         <button onClick={() => setTodo(true)} className="btn btn-soft mt-2 w-full shrink-0 rail:hidden"><ListChecks size={18} aria-hidden="true" />{left ? `${left} still to do today` : "All done for today"}</button>
-        <div className="mt-3 flex items-center gap-3 border-t border-line pl-1 pt-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-tint font-bold text-primary-deep" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
+        <div className="mt-3 flex items-center gap-3 border-t border-primary/12 pl-1 pt-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white font-bold text-primary-deep shadow-card" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
           <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block truncate text-sm text-muted" title={user.email}>{user.email}</span></p>
           <SignOut icon className="btn btn-text w-11 shrink-0 !px-0" />
         </div>
