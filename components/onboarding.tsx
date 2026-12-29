@@ -4,7 +4,9 @@ import { CAT_KEYS, CATS, INTERESTS } from "@/lib/activities";
 import { claimOldData, emptyState, finishOnboarding, oldDataName } from "@/lib/store";
 import type { Category, Profile } from "@/lib/types";
 import { Art } from "./art";
-import { SignOut, useUser, Welcome } from "./auth";
+import { SignOut, useUser } from "./auth";
+import { Eclipse } from "./eclipse";
+import { Logo } from "./shell";
 import { Choice, FieldError, Toggle } from "./ui";
 
 const FOCUS: Record<Category, string> = { physical: "Move more", mental: "Feel calmer", brain: "Think for myself", nature: "Get outside", connection: "See more people", development: "Learn and grow", digital: "Less screen time" };
@@ -17,6 +19,7 @@ export function Onboarding() {
   const [old, setOld] = useState(oldDataName);
   const [sample, setSample] = useState(false);
   const [err, setErr] = useState("");
+  const [misses, setMisses] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => { if (first.current) first.current = false; else head.current?.focus(); }, [step]);
@@ -24,7 +27,7 @@ export function Onboarding() {
 
   const next = (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === 0 && !p.focus.length) return setErr("Choose at least one. You can change this at any time.");
+    if (step === 0 && !p.focus.length) { setMisses(misses + 1); return setErr("Choose at least one. You can change this at any time."); }
     setErr("");
     if (step < 2) setStep(step + 1);
     else finishOnboarding(p, sample);
@@ -32,23 +35,23 @@ export function Onboarding() {
   const titles = ["What would you like more of?", "What fits your day?", "What others can and can't see"];
 
   return (
-    <Welcome>
-      <div className="mx-auto w-full max-w-xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4"><p className="min-w-0 truncate text-muted">Signed in as {user?.email}</p><SignOut className="btn btn-text -mr-2" /></div>
-        {old !== null && <div className="mb-6 rounded-card bg-note p-4">
+    // Carries on from sign-up, where the petals are open and the sun is at the lower left.
+    <Eclipse roomy open side={step + 1} filled={(step + (step || p.focus.length ? 1 : 0)) / 3} shut={false} pending={false} misses={misses} logo={<Logo light />}
+      corner={<><span className="hidden max-w-72 truncate sm:block">Signed in as {user?.email}</span><SignOut className="btn btn-text" /></>}>
+        {old !== null && <div className="mb-6 rounded-[16px] bg-note p-4">
           <p><strong>This browser already has DeskBloom data{old && ` for ${old}`}.</strong> It was saved before accounts were added. Only use it if it's yours, as it can include moods and journal entries.</p>
           <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-main" onClick={claimOldData}>It's mine, use it</button><button type="button" className="btn btn-text" onClick={() => setOld(null)}>Start fresh</button></div>
         </div>}
         <form onSubmit={next} noValidate>
-          <p className="text-muted">Step {step + 1} of 3</p>
-          <h1 ref={head} tabIndex={-1} className="mt-1 outline-none">{titles[step]}</h1>
-          <div className="mt-6 min-h-72">
+          <p className="eclipse-steps">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} aria-hidden="true" />)}<span className="ml-1">Step {step + 1} of 3</span></p>
+          <h1 ref={head} tabIndex={-1} className="eclipse-title mt-3 text-center outline-none">{titles[step]}</h1>
+          <div key={step} className="eclipse-step mt-6">
             {step === 0 && <>
               <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Focus areas">
                 {CAT_KEYS.map((c) => (
                   <button key={c} type="button" aria-pressed={p.focus.includes(c)} onClick={() => set({ focus: toggle(p.focus, c) })} title={CATS[c].label}
-                    className={`flex items-center gap-3 rounded-card p-3 text-left font-semibold ${p.focus.includes(c) ? "bg-tint-mid ring-2 ring-primary" : "bg-white ring-1 ring-line hover:ring-secondary"}`}>
-                    <Art name={c} size={36} />{FOCUS[c]}
+                    className="eclipse-pick last:col-span-2">
+                    <Art name={c} size={32} />{FOCUS[c]}
                   </button>
                 ))}
               </div>
@@ -78,17 +81,16 @@ export function Onboarding() {
                 ))}
                 <p>Every activity is voluntary, and nothing on your computer is monitored.</p>
               </div>
-              <div className="mt-5 rounded-card bg-note px-4">
+              <div className="eclipse-box-quiet mt-5 px-4">
                 <Toggle label="Add sample history" hint="Fills the charts with five made-up weeks so you can look around. It never counts on the leaderboard, and one click removes it." checked={sample} onChange={setSample} />
               </div>
             </>}
           </div>
           <div className="mt-7 flex gap-3">
             {step > 0 && <button type="button" className="btn btn-text" onClick={() => { setErr(""); setStep(step - 1); }}>Back</button>}
-            <button className="btn btn-main px-7">{step < 2 ? "Continue" : "Open my dashboard"}</button>
+            <button className="btn btn-main eclipse-go grow">{step < 2 ? "Continue" : "Open my dashboard"}</button>
           </div>
         </form>
-      </div>
-    </Welcome>
+    </Eclipse>
   );
 }

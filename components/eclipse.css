@@ -1,34 +1,26 @@
-/* The sign-in page: a sun and a moon circling a pane of frosted glass. It has a palette of its own, so the shared buttons and logo are recoloured here. */
+/* The sign-in and setup pages: a sun and a moon circling a pane of frosted glass. It has a palette of its own, so the shared buttons and logo are recoloured here. */
 .eclipse {
   --color-primary: #d5c6ff; --color-primary-deep: #e4daff; --color-tint: #c3aeff; --color-tint-soft: rgb(255 255 255 / .1); --color-highlight: #ffb08a;
   --color-ink: #fff; --color-muted: #d6cbe2; --color-line: rgb(255 255 255 / .16); --color-alert: #ffc1b1;
+  --color-secondary: #e87a50; --color-violet: #a98dff; --color-edge: #8f80a8; --color-note: rgb(255 176 138 / .13); --color-tint-mid: #3d2563; --color-wood: #e08a5c;
   --ease: cubic-bezier(.22, 1, .36, 1);
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; overflow: clip; color: #fff;
   background: linear-gradient(112deg, #110a1f 0, #21122f 42%, #412745 78%, #5e3b58 100%);
 }
 .eclipse-sky { position: absolute; inset: 0; pointer-events: none; }
 .eclipse-sky > * { position: absolute; }
-.eclipse-night { inset: 0; background: #0a0515; opacity: 0; }
-.eclipse-stars { inset: 0; width: 100%; height: 100%; opacity: 0; }
-/* Everything round is placed by its centre, from the top left corner of the page. The script moves and sizes it. */
-.eclipse-orb { left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; will-change: transform; }
-.eclipse-haze { opacity: .3; }
+.eclipse-night { inset: 0; background: #0a0515; opacity: 0; will-change: opacity; }
+.eclipse-stars { inset: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
+.eclipse-petals { inset: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
+/* Glows are placed by their centre, from the top left corner of the page. The script moves and sizes them, and shows them once they are in place. */
+.eclipse-orb { left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
 .eclipse-haze.sun { background: radial-gradient(closest-side, rgb(255 150 110 / .75), rgb(240 110 100 / .28) 45%, transparent); }
 .eclipse-haze.moon { background: radial-gradient(closest-side, rgb(140 100 255 / .7), rgb(110 70 220 / .25) 45%, transparent); }
-/* A seed that opens into a leaf: the corners at its base and tip sharpen as the other two round off. Its base is at the lower left. */
-.eclipse-leaf { position: absolute; inset: 0; --side: calc(50% + 46% * var(--bloom, 0)); --tip: calc(50% - 46% * var(--bloom, 0)); border-radius: var(--side) var(--tip) var(--side) var(--tip); transform-origin: 0 100%; }
-.eclipse-leaf.sun { background: radial-gradient(circle at 34% 60%, #ffeadb 0, #ffc3a5 20%, #fb9877 46%, #e0705c 72%, #a5424f 100%); }
-/* Lit from its base, the side that faces the sun. */
-.eclipse-leaf.moon { background: radial-gradient(circle at 20% 80%, #f1e9ff 0, #c4adff 20%, #8a63ea 46%, #4d2dab 74%, #24135a 100%); rotate: var(--spread, 0deg); box-shadow: 0 0 34px rgb(16 5 40 / calc(.45 * var(--bloom, 0))); }
-.eclipse-leaf.moon.back { rotate: calc(var(--spread, 0deg) * -1); filter: brightness(.82); }
-/* The fold down the middle. */
-.eclipse-leaf::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--bloom, 0); background: linear-gradient(135deg, rgb(255 255 255 / .16) 12%, transparent 49.7%, rgb(28 6 48 / .36) 50.2%, rgb(28 6 48 / .04) 88%); }
-.eclipse-corona { background: radial-gradient(closest-side, transparent 48%, #fff3e4 50%, rgb(255 190 150 / .75) 53%, rgb(255 130 100 / .28) 66%, transparent); opacity: 0; }
-.eclipse-dark { inset: -.5px; position: absolute; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #0d0620 0, #140a2c 82%, #2b1840 100%); opacity: 0; }
 /* Fine grain, so the long gradients don't show steps. */
 .eclipse-grain { inset: 0; opacity: .045; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 .eclipse-logo { position: absolute; z-index: 2; left: 1.25rem; top: 1.25rem; }
+.eclipse-corner { position: absolute; z-index: 2; right: 1rem; top: 1.1rem; display: flex; align-items: center; gap: .25rem; color: #fff; text-shadow: 0 0 10px rgb(20 8 44 / .7); }
 .eclipse-main { position: relative; display: grid; justify-items: center; align-content: start; padding: 8.25rem 1rem 7rem; }
 .eclipse-glass {
   position: relative; width: min(100%, 27rem); padding: 2.1rem 1.5rem 1.2rem; border-radius: 30px;
@@ -37,11 +29,13 @@
   box-shadow: 0 40px 90px -20px rgb(8 3 18 / .65), inset 0 1px 0 rgb(255 255 255 / .1);
 }
 /* The rim catches the light of whichever body is near it. */
-.eclipse-glass::before {
-  content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(17rem circle at var(--sx, 100%) var(--sy, 0%), rgb(255 205 175 / var(--sun, .95)), transparent), radial-gradient(17rem circle at var(--mx, 0%) var(--my, 100%), rgb(200 178 255 / .95), transparent), rgb(255 255 255 / .17);
+.eclipse-rim {
+  position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; overflow: hidden; pointer-events: none; background: rgb(255 255 255 / .17);
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+.eclipse-rim i { position: absolute; left: -17rem; top: -17rem; width: 34rem; height: 34rem; opacity: 0; will-change: transform; }
+.eclipse-rim .sun { background: radial-gradient(closest-side, rgb(255 205 175 / .95), transparent); }
+.eclipse-rim .moon { background: radial-gradient(closest-side, rgb(200 178 255 / .95), transparent); }
 .eclipse-title { font-family: "MuseoModerno Variable", var(--font-sans); font-size: 1.95rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 
 .eclipse-box { position: relative; margin-top: .4rem; }
@@ -59,6 +53,22 @@
 .eclipse .eclipse-go:hover { background-position: 100% 0; box-shadow: 0 14px 38px -10px rgb(255 160 130 / .85); }
 .eclipse .eclipse-go:disabled { background-position: 100% 0; opacity: .8; }
 
+/* The setup questions, in the same glass. */
+.eclipse .btn-main { color: #1d0f2c; }
+.eclipse .chip { background: rgb(255 255 255 / .06); color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .26); }
+.eclipse .chip:hover { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .6); }
+.eclipse .chip[aria-pressed="true"] { background: linear-gradient(100deg, #b9a2ff, #dcb9ea); color: #1d0f2c; box-shadow: none; }
+.eclipse-pick { display: flex; align-items: center; gap: .75rem; min-height: 58px; padding: .55rem .9rem; border-radius: 16px; text-align: left; font-weight: 600; line-height: 1.25; background: rgb(14 6 26 / .34); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .2); transition: background-color .25s, box-shadow .25s; }
+.eclipse-pick:hover { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
+.eclipse-pick[aria-pressed="true"] { background: rgb(150 116 255 / .32); box-shadow: inset 0 0 0 2px #cbb8ff; }
+.eclipse-box-quiet { border-radius: 16px; background: rgb(14 6 26 / .34); }
+/* Seeds that open into the logo's leaves and bud, one for each step reached. */
+.eclipse-steps { display: flex; align-items: center; justify-content: center; gap: .55rem; color: var(--color-muted); }
+.eclipse-steps i { width: .8rem; height: .8rem; border-radius: 50%; background: rgb(255 255 255 / .28); transition: border-radius .6s var(--ease), background-color .6s, scale .6s var(--ease); }
+.eclipse-steps i.on { border-radius: 96% 4%; scale: 1.15; background: #b9a2ff; }
+.eclipse-steps i.on:last-of-type { background: #ffb08a; }
+.eclipse-step { animation: eclipse-settle .6s var(--ease); }
+
 /* Lettering built like the logo: even strokes, one square corner, one quarter circle. It stays above the 4rem badge Netlify puts in the bottom right corner of the live site. */
 .eclipse-line { position: absolute; left: 0; right: 0; bottom: 4.5rem; display: flex; justify-content: center; gap: .32em; font-family: "MuseoModerno Variable", var(--font-sans); font-weight: 650; font-size: 1.4rem; line-height: 1.02; letter-spacing: -.025em; white-space: nowrap; pointer-events: none; }
 .eclipse-line > span { animation: eclipse-settle 1.4s var(--ease) .3s backwards; }
@@ -69,6 +79,7 @@
 
 @media (min-width: 640px) {
   .eclipse-logo { left: 2.5rem; top: 2.25rem; }
+  .eclipse-corner { right: 2.5rem; top: 2.1rem; }
   .eclipse-main { padding-top: 12rem; padding-bottom: 11rem; }
   .eclipse-glass { padding: 2.6rem 2.5rem 1.5rem; }
   .eclipse-title { font-size: 2.2rem; }
@@ -81,5 +92,11 @@
   .eclipse-line > span > span { display: block; }
   .eclipse-line > span:last-child { text-align: right; }
 }
+.roomy .eclipse-glass { width: min(100%, 38rem); }
+/* The wider glass pushes the petals out to where the lettering goes, so it only shows on very wide screens. */
+@media (max-width: 1799px) { .roomy .eclipse-line { display: none; } }
+@media (max-width: 639px) { .roomy .eclipse-main { padding: 6.5rem .75rem 5rem; } .roomy .eclipse-glass { padding-inline: 1.1rem; } }
+@media (min-width: 640px) and (max-width: 999px) { .roomy .eclipse-main { padding-block: 9rem 8rem; } }
+@media (min-width: 1000px) { .roomy .eclipse-main { padding-block: 5.5rem 3rem; } }
 @media (prefers-reduced-transparency: reduce) { .eclipse-glass { background: #2a1a3a; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (forced-colors: active) { .eclipse-field:focus { outline: 2px solid; } }

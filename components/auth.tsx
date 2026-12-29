@@ -3,7 +3,6 @@ import { createContext, useActionState, useContext, useEffect, useRef, useState,
 import { Eye, EyeOff, Lock, LogOut, Mail, UserRound } from "lucide-react";
 import { signIn, signOut, signUp, type AuthState } from "@/lib/auth-actions";
 import type { User } from "@/lib/types";
-import { Hills } from "./art";
 import { Eclipse, type SkyState } from "./eclipse";
 import { Logo } from "./shell";
 import { FieldError } from "./ui";
@@ -17,23 +16,6 @@ export const SignOut = ({ className = "btn btn-soft", icon = false }: { classNam
   <form action={signOut}><button className={className} aria-label={icon ? "Sign out" : undefined} title={icon ? "Sign out" : undefined}>{icon ? <LogOut size={19} aria-hidden="true" /> : "Sign out"}</button></form>
 );
 
-/** The two-column layout of the welcome questions. */
-export function Welcome({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1">
-      <aside className="relative flex flex-col lg:min-h-64 overflow-hidden dusk bg-primary p-6 text-white sm:p-10">
-        <Logo light />
-        <div className="relative z-10 mt-7 max-w-md lg:mt-20">
-          <p className="font-display text-3xl font-semibold leading-tight sm:text-5xl"><span className="inline-block">Less strain.</span> <span className="inline-block">More gain.</span></p>
-          <p className="mt-4 hidden text-lg text-tint-soft sm:block">Small, voluntary things to do away from your screen, and a few worth doing on it.</p>
-        </div>
-        <Hills className="absolute inset-x-0 bottom-0 hidden h-[38%] w-full lg:block" />
-      </aside>
-      <main className="flex items-center p-6 sm:p-10">{children}</main>
-    </div>
-  );
-}
-
 const start: AuthState = { errors: {}, name: "", email: "" };
 const resting: SkyState = { filled: 0, shut: false, pending: false, misses: 0 };
 
@@ -44,7 +26,7 @@ export function AuthScreen() {
   const first = useRef(true);
   useEffect(() => { if (first.current) first.current = false; else head.current?.focus(); }, [joining]);
   return (
-    <Eclipse joining={joining} {...state} logo={<Logo light />}>
+    <Eclipse side={joining ? 1 : 0} {...state} logo={<Logo light />}>
       <h1 ref={head} tabIndex={-1} className="eclipse-title text-center outline-none">{joining ? "Create your account" : "Welcome back"}</h1>
       <p className="mt-2 text-center text-muted">{joining ? "Then three quick steps to set up your day." : "Sign in to pick up where you left off."}</p>
       <AuthForm key={joining ? "up" : "in"} joining={joining} onChange={setState} />
