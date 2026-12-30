@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Reminder settings</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="settings.css">
+<form id="form" novalidate>
+  <h1>Reminder settings</h1>
+  <p class="lead">DeskBloom reminds you to move and drink water while you work. Reminders only come during your work hours.</p>
+
+  <fieldset>
+    <legend>Your shift</legend>
+    <div class="pair">
+      <label>Starts<input type="time" id="start" aria-describedby="error"></label>
+      <label>Ends<input type="time" id="end" aria-describedby="error"></label>
+    </div>
+    <p class="hint">Night shifts work too, such as 22:00 to 06:00.</p>
+    <div id="days" role="group" aria-label="Work days"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Reminders</legend>
+    <label class="line">Move after working for<select id="moveEvery"></select></label>
+    <label class="line">Drink water every<select id="waterEvery"></select></label>
+    <label class="line">Glasses a day<select id="glasses"></select></label>
+    <label class="check"><input type="checkbox" id="water"><span>Remind me to drink water<small>Turn this off if you've been told to limit fluids.</small></span></label>
+    <label class="check"><input type="checkbox" id="seated"><span>Only seated exercises</span></label>
+    <label class="check"><input type="checkbox" id="startup"><span>Start with Windows<small>Reminders only work while DeskBloom is running.</small></span></label>
+  </fieldset>
+
+  <p class="privacy"><strong>What it can see:</strong> how long your keyboard and mouse have been still, and whether your screen is locked. It doesn't see what you type, your screen, or which apps and websites you use. Nothing about this leaves your computer.</p>
+  <p id="error" role="alert"></p>
+  <div class="foot"><button class="main">Save</button><button type="button" id="try" class="soft">Show me a reminder</button><span id="saved" role="status"></span></div>
+</form>
+<script src="settings.js"></script>
+</html>

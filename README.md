@@ -29,6 +29,19 @@ The simulated features are hidden until someone turns on "Show example features"
 - An activity suggested on two or more of the last 14 days and left undone moves to the top of the day, up to half of the missions. Doing it once starts its count again. Skipping, postponing and days away do not count as misses, and a thumbs down stops it.
 - The checklist on the right (a button on smaller screens) shows water, a walk and the missions still to do. It is worked out from what is already saved.
 
+## The Windows app and its reminders
+
+`desktop/` is a Windows app that opens the live site in its own window. It stays near the clock when that window is closed, and reminds people to move and drink water during their shift.
+
+- The rules are in `desktop/engine.mjs`, with tests: run `npm test` in `desktop/`. `reminders.js` runs them and draws the tray icon and popup.
+- Move after 50 minutes of work, water every 90. Both can be changed, along with the shift, in **Reminder settings** (right-click the tray icon). Five minutes away counts as a break.
+- A reminder can be snoozed for 5, 10 or 15 minutes and comes back until it is done. After three snoozes it offers a 30-second version. An unanswered one steps aside after 90 seconds and returns 5 minutes later.
+- It reads how long the keyboard and mouse have been still, and whether the screen is locked. It doesn't read keys, the screen, or which apps and websites are open, and sends none of this anywhere.
+- **Start** opens the exercise in the app with `/physical?start=<id>`. The live site needs to be deployed with that link for the exercise to open by itself.
+- Not built yet: the shift and water count are separate from the ones on the site, and it can't tell when someone is in a meeting. **Pause for an hour** is there for that.
+
+To try it, run `npm install` and `npm start` in `desktop/`. `npm run dist` makes the installer. While developing, `DESKBLOOM_SITE` points it at another address, `DESKBLOOM_DATA` keeps its data in another folder, and `DESKBLOOM_SPEED=60` makes a minute pass in a second.
+
 ## The garden
 
 It sits on the Rewards & Achievements page. The rules are in `lib/garden.ts` and the drawing is in `components/garden/`.

@@ -1,0 +1,15 @@
+body { overflow: hidden; background: #fff; user-select: none; cursor: default; }
+main { padding: 18px 18px 12px; }
+.top { display: flex; gap: 14px; }
+h1 { font-size: 17px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; }
+#text { margin-top: 3px; color: var(--muted); }
+#mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--soft); color: var(--primary); }
+.water #mark { background: var(--info); color: var(--violet); }
+#mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#count { font-size: 20px; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 8px; margin-top: 16px; }
+.row button { flex: 1; }
+.snooze { display: flex; align-items: center; gap: 2px; margin-top: 8px; color: var(--muted); }
+.snooze span { margin-right: auto; }
+.snooze button { min-height: 36px; padding: 4px 11px; background: none; color: var(--deep); }
+.snooze button:hover { background: var(--soft); }

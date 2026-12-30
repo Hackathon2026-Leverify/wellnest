@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Award, BookOpen, Brain, ChartColumn, Footprints, House, ListChecks, Menu, Settings, ShieldCheck, TreePine, Trophy, Users, Waves } from "lucide-react";
+import { getActivity } from "@/lib/activities";
 import { checklist } from "@/lib/checklist";
 import { dayKey } from "@/lib/dates";
 import { scoreOf } from "@/lib/leaderboard";
@@ -79,6 +80,14 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const { start, player } = useStart();
   const ready = !!s?.onboarded;
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
+  // The desktop reminders open an activity with ?start=<id>. It is taken off the address, so a reload does not start it again.
+  useEffect(() => {
+    const a = ready && getActivity(new URLSearchParams(location.search).get("start") ?? "");
+    if (!a) return;
+    window.history.replaceState(null, "", location.pathname);
+    start(a);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
   useEffect(() => { document.documentElement.classList.toggle("calm", !!s?.settings.reduceMotion); }, [s?.settings.reduceMotion]);
   useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, [path]);
 

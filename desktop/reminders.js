@@ -1,0 +1,155 @@
+/** Runs the rules in engine.mjs against the real clock, and shows the tray icon, the popup and the reminder settings. */
+const { app, BrowserWindow, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require("electron");
+const { readFileSync, renameSync, writeFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { act, clean, restore, SNOOZES, summary, tick, view } = require("./engine.mjs");
+
+const WIDTH = 372, EDGE = 16;
+const ICON = join(__dirname, "build", "icon.png");
+const PREFS = { preload: join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true };
+
+// For trying it out while developing: a faster clock, and pretending someone is typing. The installed app ignores both.
+const test = app.isPackaged ? {} : { speed: Number(process.env.DESKBLOOM_SPEED), idle: process.env.DESKBLOOM_IDLE };
+
+function startReminders({ site, showSite }) {
+  const file = (name) => join(app.getPath("userData"), name);
+  const read = (name) => { try { return JSON.parse(readFileSync(file(name), "utf8")); } catch { return null; } };
+  const write = (name, value) => {
+    // Written beside the old file and then swapped, so a crash halfway can't leave half a file.
+    try { writeFileSync(file(`${name}.tmp`), JSON.stringify(value)); renameSync(file(`${name}.tmp`), file(name)); return true; }
+    catch (e) { console.error(`Could not save ${name}:`, e.message); return false; }
+  };
+
+  const began = Date.now();
+  const clock = () => (test.speed ? began + (Date.now() - began) * test.speed : Date.now());
+  const idle = () => (test.idle === undefined ? powerMonitor.getSystemIdleTime() : Number(test.idle));
+
+  let cfg = clean(read("reminders.json"));
+  let state = restore(read("today.json"));
+  let locked = false, shown = null, saved = 0, told = false, settings;
+
+  /* The popup */
+  const popup = new BrowserWindow({
+    width: WIDTH, height: 220, show: false, frame: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
+    skipTaskbar: true, alwaysOnTop: true, title: "DeskBloom reminder", icon: ICON, backgroundColor: "#ffffff",
+    webPreferences: { ...PREFS, backgroundThrottling: false },
+  });
+  popup.on("close", (event) => { if (!leaving) event.preventDefault(); }); // Alt+F4 shouldn't lose the reminder.
+  popup.loadFile(join(__dirname, "windows", "popup.html"));
+  popup.webContents.once("did-finish-load", () => { shown = null; draw(); });
+
+  function draw() {
+    const v = cfg.ready || state.open ? view(state, cfg) : null;
+    const key = v?.key ?? null;
+    if (key !== shown) {
+      shown = key;
+      if (v) popup.webContents.send("view", v); // It answers with its height, and is shown then.
+      else popup.hide();
+    }
+    drawTray();
+  }
+  function place(height) {
+    const { workArea: a } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    const h = Math.min(Math.max(120, Math.ceil(height)), a.height - EDGE * 2);
+    popup.setBounds({ x: a.x + a.width - WIDTH - EDGE, y: a.y + a.height - h - EDGE, width: WIDTH, height: h });
+    if (!popup.isVisible()) popup.showInactive(); // Never takes the keyboard from what someone is typing in.
+  }
+
+  /* The clock */
+  function step() {
+    if (!cfg.ready && !state.open && !Object.keys(state.due).length) return drawTray(); // Nothing runs until the work hours are confirmed.
+    state = tick(state, { now: clock(), idle: idle(), locked }, cfg);
+    if (Date.now() - saved > 30_000) keep();
+    draw();
+  }
+  const keep = () => { saved = Date.now(); write("today.json", state); };
+  function perform(name, value) {
+    state = act(state, name, value, clock(), cfg);
+    keep();
+    draw();
+  }
+
+  async function begin() {
+    const v = view(state, cfg);
+    if (v?.kind !== "move" || v.stage !== "ask") return;
+    if (v.short) return perform("start");
+    const up = await fetch(site, { method: "HEAD", signal: AbortSignal.timeout(4000) }).then((r) => r.ok, () => false);
+    if (view(state, cfg)?.key !== v.key) return; // Snoozed, or timed out, while waiting for the answer.
+    perform("start", up ? null : "short");
+    if (up) showSite(`/physical?start=${v.move}`);
+  }
+
+  /* The tray */
+  const tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 32, height: 32, quality: "best" }));
+  tray.on("click", () => showSite());
+  let menuKey = "";
+  function drawTray() {
+    const now = clock(), paused = now < state.paused;
+    const line = cfg.ready ? summary(state, cfg, now) : "Reminders aren't set up yet";
+    const key = [line, paused, cfg.ready, cfg.water].join("|");
+    if (key === menuKey) return;
+    menuKey = key;
+    tray.setToolTip(`DeskBloom\n${line}`);
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: line, enabled: false },
+      { type: "separator" },
+      { label: "Open DeskBloom", click: () => showSite() },
+      { label: "Take a break now", click: () => perform("remind") },
+      ...(cfg.water ? [{ label: "I drank a glass of water", click: () => perform("glass") }] : []),
+      paused ? { label: "Turn reminders back on", click: () => perform("resume") } : { label: "Pause for an hour", enabled: cfg.ready, click: () => perform("pause", 60) },
+      { type: "separator" },
+      { label: "Reminder settings", click: openSettings },
+      { label: "Quit DeskBloom", click: () => app.quit() },
+    ]));
+  }
+
+  /* Settings */
+  function openSettings() {
+    if (settings) { settings.show(); return settings.focus(); }
+    settings = new BrowserWindow({ width: 560, height: 720, minWidth: 420, minHeight: 480, title: "Reminder settings", icon: ICON, backgroundColor: "#f8f6fc", show: false, webPreferences: PREFS });
+    settings.setMenuBarVisibility(false);
+    settings.once("ready-to-show", () => settings.show());
+    settings.on("closed", () => { settings = undefined; });
+    settings.loadFile(join(__dirname, "windows", "settings.html"));
+  }
+
+  // Only this app's own two windows may use these.
+  const ours = (event) => [popup, settings].some((w) => w && !w.isDestroyed() && w.webContents === event.sender) && event.senderFrame?.url.startsWith("file:");
+  ipcMain.on("act", (event, name, value) => {
+    if (!ours(event)) return;
+    if (name === "start") begin();
+    else if (name === "done" || name === "remind" || (name === "snooze" && SNOOZES.includes(value))) perform(name, value);
+  });
+  ipcMain.on("size", (event, height) => { if (ours(event) && shown && Number.isFinite(height)) place(height); });
+  ipcMain.handle("settings", (event) => (ours(event) ? cfg : null));
+  ipcMain.handle("save", (event, value) => {
+    if (!ours(event)) return false;
+    const next = clean({ ...value, ready: true });
+    if (!write("reminders.json", next)) return false;
+    cfg = next;
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.startup, args: ["--hidden"] });
+    step();
+    return true;
+  });
+
+  powerMonitor.on("lock-screen", () => { locked = true; step(); });
+  powerMonitor.on("unlock-screen", () => { locked = false; step(); });
+  powerMonitor.on("resume", step);
+  let leaving = false;
+  app.on("before-quit", () => { leaving = true; keep(); });
+  setInterval(step, 2000);
+  drawTray();
+  if (!cfg.ready) openSettings();
+
+  return {
+    /** Says once where the app went when its window is closed. */
+    windowHidden() {
+      if (told || read("told.json")) return;
+      told = true;
+      write("told.json", true);
+      tray.displayBalloon({ title: "DeskBloom is still running", content: "Your reminders keep going. Right-click the DeskBloom icon near the clock to pause or quit.", iconType: "info" });
+    },
+  };
+}
+
+module.exports = { startReminders };

@@ -1,11 +1,15 @@
 const { app, BrowserWindow, Menu, session, shell } = require("electron");
 const { join } = require("node:path");
+const { startReminders } = require("./reminders");
 
 /** The live site this app shows. Change it here if the address changes, then build again. */
-const SITE = "https://wellnestverse.netlify.app/";
+const LIVE = "https://wellnestverse.netlify.app/";
+// While developing, DESKBLOOM_SITE can point at a local copy and DESKBLOOM_DATA keeps test data apart. The installed app ignores both.
+const SITE = (!app.isPackaged && process.env.DESKBLOOM_SITE) || LIVE;
 const ORIGIN = new URL(SITE).origin;
+if (!app.isPackaged && process.env.DESKBLOOM_DATA) app.setPath("userData", process.env.DESKBLOOM_DATA);
 
-let win;
+let win, reminders, quitting = false;
 
 const onSite = (url) => {
   try { return new URL(url).origin === ORIGIN; } catch { return false; }
@@ -16,7 +20,7 @@ const openOutside = (url) => {
   if (/^(https?|mailto):/i.test(url)) shell.openExternal(url);
 };
 
-function createWindow() {
+function createWindow(url = SITE) {
   win = new BrowserWindow({
     width: 1280,
     height: 860,
@@ -47,20 +51,35 @@ function createWindow() {
     if (isMainFrame && code !== -3 && onSite(url)) win.loadFile("offline.html");
   });
 
+  // Closing the window keeps the reminders going. Quit is in the tray menu.
+  win.on("close", (event) => {
+    if (quitting || !reminders) return;
+    event.preventDefault();
+    win.hide();
+    reminders.windowHidden();
+  });
   win.on("closed", () => { win = undefined; });
-  win.loadURL(SITE);
+  win.setMenuBarVisibility(false);
+  win.loadURL(url);
+}
+
+/** Brings the window to the front, on a given page if there is one. */
+function showSite(path) {
+  const url = path && new URL(path, SITE).href;
+  if (!win) return createWindow(url);
+  if (url) win.loadURL(url);
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.setAppUserModelId("app.deskbloom.desktop");
-  app.on("second-instance", () => {
-    if (!win) return;
-    if (win.isMinimized()) win.restore();
-    win.focus();
-  });
-  app.on("window-all-closed", () => app.quit());
+  app.on("second-instance", () => showSite());
+  app.on("before-quit", () => { quitting = true; });
+  app.on("window-all-closed", () => {}); // Stays in the tray.
   app.whenReady().then(() => {
     // Hidden, but keeps the usual shortcuts: reload, zoom, copy and paste.
     Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -69,7 +88,8 @@ if (!app.requestSingleInstanceLock()) {
     ]));
     // Copy buttons need the clipboard. Nothing else, such as the camera or location, is allowed.
     session.defaultSession.setPermissionRequestHandler((_page, permission, answer) => answer(permission === "clipboard-sanitized-write"));
-    createWindow();
-    win.setMenuBarVisibility(false);
+    reminders = startReminders({ site: SITE, showSite });
+    // Windows starts it with --hidden, so signing in doesn't open a window.
+    if (!process.argv.includes("--hidden")) createWindow();
   });
 }

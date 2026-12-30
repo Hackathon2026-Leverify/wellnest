@@ -1,13 +1,14 @@
 {
   "name": "deskbloom-desktop",
   "productName": "DeskBloom",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "DeskBloom for Windows",
   "author": "DeskBloom",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
     "icon": "electron make-icon.js",
     "dist": "electron-builder --win nsis --publish never"
   },
@@ -15,6 +16,10 @@
     "appId": "app.deskbloom.desktop",
     "files": [
       "main.js",
+      "reminders.js",
+      "engine.mjs",
+      "preload.js",
+      "windows/*",
       "offline.html",
       "build/icon.png"
     ],
