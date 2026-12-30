@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { act, clean, DEFAULTS, fresh, MOVES, restore, shiftOf, tick, view } from "./engine.mjs";
+import { act, clean, DEFAULTS, FOCUSES, fresh, MOVES, restore, shiftOf, tick, view } from "./engine.mjs";
 
 const cfg = clean({ ...DEFAULTS });
 const at = (h, m = 0, day = 29) => new Date(2026, 11, day, h, m).getTime(); // 29 December 2026 is a Tuesday.
@@ -26,7 +26,7 @@ function person(c = cfg, now = at(9)) {
   };
   return p;
 }
-const onlyMoves = clean({ ...DEFAULTS, water: false });
+const onlyMoves = clean({ ...DEFAULTS, water: false, focus: false });
 const minutesUntil = (p, max = 60) => { const from = p.now; assert.ok(p.run(max, { until: (s) => s.open }), "no popup came"); return Math.round((p.now - from) / 60_000); };
 
 test("shift: day, days off and nights", () => {
@@ -123,7 +123,7 @@ test("nothing pops up on a locked screen", () => {
 });
 
 test("water: every 90 minutes, one popup at a time, and it stops at the goal", () => {
-  const c = clean({ ...DEFAULTS, moveEvery: 240, glasses: 2 });
+  const c = clean({ ...DEFAULTS, moveEvery: 240, glasses: 2, focus: false });
   const p = person(c);
   assert.equal(minutesUntil(p, 100), 90);
   assert.equal(p.open(), "water");
@@ -135,13 +135,61 @@ test("water: every 90 minutes, one popup at a time, and it stops at the goal", (
 });
 
 test("a move and water due together come one after the other", () => {
-  const c = clean({ ...DEFAULTS, moveEvery: 30, waterEvery: 30 });
+  const c = clean({ ...DEFAULTS, moveEvery: 30, waterEvery: 30, focus: false });
   const p = person(c);
   p.run(30.1);
   assert.equal(p.open(), "move");
   p.do("snooze", 15);
   assert.equal(minutesUntil(p), 3);
   assert.equal(p.open(), "water", "a snoozed move does not block water");
+});
+
+const onlyFocus = clean({ ...DEFAULTS, moveEvery: 240, water: false });
+test("focus: every 120 minutes, a different exercise each time", () => {
+  const p = person(onlyFocus);
+  assert.equal(minutesUntil(p, 130), 120);
+  assert.equal(p.open(), "focus");
+  const first = view(p.s, onlyFocus).path;
+  p.do("start");
+  assert.equal(view(p.s, onlyFocus).stage, "doing");
+  const worked = p.s.worked;
+  p.do("done");
+  assert.equal(p.s.worked, worked, "sitting still isn't a break");
+  p.do("remind", "focus");
+  assert.notEqual(view(p.s, onlyFocus).path, first);
+});
+
+test("focus can be snoozed, gets shorter, and can be turned off", () => {
+  const p = person(onlyFocus);
+  p.run(120.2);
+  for (const m of [5, 10, 15]) { p.do("snooze", m); assert.equal(minutesUntil(p), m); }
+  assert.equal(view(p.s, onlyFocus).short, true);
+  const off = person(clean({ ...onlyFocus, focus: false }));
+  assert.equal(off.run(230, { until: (s) => s.open }), false);
+});
+
+test("a normal day brings move at 50, water at 90 and focus at 120 minutes", () => {
+  const p = person(), first = {}, from = p.now;
+  p.run(130, { until: (s) => {
+    if (!s.open) return false;
+    first[s.open.kind] ??= Math.round((p.now - from) / 60_000);
+    return first.focus;
+  } });
+  // Nobody answers here, so an unanswered move keeps returning and the others fit around it.
+  assert.equal(first.move, 50);
+  assert.ok(first.water >= 90 && first.water <= 95, String(first.water));
+  assert.ok(first.focus >= 120 && first.focus <= 128, String(first.focus));
+});
+
+test("a day saved by the version before focus exercises doesn't ask for one at once", () => {
+  const p = person();
+  p.run(10);
+  const { focused, focusTurn, ...old } = p.s;
+  p.s = restore(old);
+  p.run(5);
+  assert.equal(p.open(), null);
+  p.do("remind", "focus");
+  assert.ok(view(p.s, cfg).path);
 });
 
 test("pause hides popups, and they return after it", () => {
@@ -194,6 +242,11 @@ test("bad settings and bad saved state fall back safely", () => {
   const c = clean({ start: "9", end: "25:00", days: [1, 9, "2", 1], moveEvery: "x", glasses: 900 });
   assert.deepEqual([c.start, c.end, c.days, c.moveEvery, c.glasses], ["09:00", "17:30", [1], 50, 20]);
   for (const raw of [null, 3, {}, { due: {} }, { ...fresh(), worked: "a" }]) assert.deepEqual(restore(raw), fresh());
+});
+
+test("every focus exercise exists on the website under the same name", () => {
+  const src = readFileSync(new URL("../lib/activities.ts", import.meta.url), "utf8");
+  for (const f of FOCUSES) assert.ok(src.split("\n").some((l) => l.includes(`{ id: "${f.id}"`) && l.includes(`title: "${f.title}"`) && l.includes(`mins: ${f.mins},`)), f.id);
 });
 
 test("every move exists on the website under the same name, and seated ones really are seated", () => {

@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="settings.css">
 <form id="form" novalidate>
   <h1>Reminder settings</h1>
-  <p class="lead">DeskBloom reminds you to move and drink water while you work. Reminders only come during your work hours.</p>
+  <p class="lead">DeskBloom reminds you to move, drink water and refocus while you work. Reminders only come during your work hours.</p>
+
+  <p id="status" role="status"></p>
 
   <fieldset>
     <legend>Your shift</legend>
@@ -15,7 +17,7 @@
       <label>Starts<input type="time" id="start" aria-describedby="error"></label>
       <label>Ends<input type="time" id="end" aria-describedby="error"></label>
     </div>
-    <p class="hint">Night shifts work too, such as 22:00 to 06:00.</p>
+    <p class="hint">These follow this computer's clock. Night shifts work too, such as 22:00 to 06:00.</p>
     <div id="days" role="group" aria-label="Work days"></div>
   </fieldset>
 
@@ -24,14 +26,21 @@
     <label class="line">Move after working for<select id="moveEvery"></select></label>
     <label class="line">Drink water every<select id="waterEvery"></select></label>
     <label class="line">Glasses a day<select id="glasses"></select></label>
+    <label class="line">Focus exercise every<select id="focusEvery"></select></label>
     <label class="check"><input type="checkbox" id="water"><span>Remind me to drink water<small>Turn this off if you've been told to limit fluids.</small></span></label>
+    <label class="check"><input type="checkbox" id="focus"><span>Remind me to do a focus exercise<small>One to four minutes: breathing, resting your eyes or a short attention game.</small></span></label>
     <label class="check"><input type="checkbox" id="seated"><span>Only seated exercises</span></label>
     <label class="check"><input type="checkbox" id="startup"><span>Start with Windows<small>Reminders only work while DeskBloom is running.</small></span></label>
   </fieldset>
 
+  <fieldset>
+    <legend>See one now</legend>
+    <div class="tries"><button type="button" class="soft" data-try="move">Move</button><button type="button" class="soft" data-try="water">Water</button><button type="button" class="soft" data-try="focus">Focus</button></div>
+  </fieldset>
+
   <p class="privacy"><strong>What it can see:</strong> how long your keyboard and mouse have been still, and whether your screen is locked. It doesn't see what you type, your screen, or which apps and websites you use. Nothing about this leaves your computer.</p>
   <p id="error" role="alert"></p>
-  <div class="foot"><button class="main">Save</button><button type="button" id="try" class="soft">Show me a reminder</button><span id="saved" role="status"></span></div>
+  <div class="foot"><button class="main">Save</button><span id="saved" role="status"></span></div>
 </form>
 <script src="settings.js"></script>
 </html>

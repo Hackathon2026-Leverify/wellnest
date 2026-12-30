@@ -1,8 +1,23 @@
 const $ = (id) => document.getElementById(id);
 const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const CHECKS = ["water", "seated", "startup"], LISTS = { moveEvery: [30, 45, 50, 60, 90], waterEvery: [45, 60, 90, 120], glasses: [4, 5, 6, 7, 8, 10] };
+const CHECKS = ["water", "focus", "seated", "startup"], LISTS = { moveEvery: [30, 45, 50, 60, 90], waterEvery: [45, 60, 90, 120], glasses: [4, 5, 6, 7, 8, 10], focusEvery: [60, 90, 120, 180] };
 
-const water = () => { $("waterEvery").disabled = $("glasses").disabled = !$("water").checked; };
+const toggles = () => {
+  $("waterEvery").disabled = $("glasses").disabled = !$("water").checked;
+  $("focusEvery").disabled = !$("focus").checked;
+};
+/** Says whether reminders are coming right now, and if not, why. */
+async function status() {
+  const s = await window.bloom.status();
+  if (!s) return;
+  $("status").className = s.ready && s.working && !s.paused ? "on" : "off";
+  $("status").textContent = !s.ready ? "Reminders are off until you save your work hours."
+    : s.paused ? "Reminders are paused. Right-click the DeskBloom icon near the clock to turn them back on."
+    : s.working ? "Reminders are on."
+    : `No reminders right now. This computer's clock says ${s.time}, which is outside your work hours. If that time is wrong, fix it in Windows, or change your shift below.`;
+}
+status();
+setInterval(status, 5000);
 
 window.bloom.settings().then((c) => {
   $("start").value = c.start;
@@ -19,11 +34,11 @@ window.bloom.settings().then((c) => {
     for (const v of values) $(id).append(new Option(id === "glasses" ? v : `${v} minutes`, v, false, v === c[id]));
   }
   for (const id of CHECKS) $(id).checked = c[id];
-  water();
+  toggles();
 });
-$("water").onchange = water;
+$("water").onchange = $("focus").onchange = toggles;
 $("form").oninput = () => { $("saved").textContent = ""; };
-$("try").onclick = () => window.bloom.act("remind");
+for (const b of document.querySelectorAll("[data-try]")) b.onclick = () => window.bloom.act("remind", b.dataset.try);
 
 $("form").onsubmit = async (event) => {
   event.preventDefault();
@@ -36,6 +51,6 @@ $("form").onsubmit = async (event) => {
   const c = { start, end, days };
   for (const id of Object.keys(LISTS)) c[id] = Number($(id).value);
   for (const id of CHECKS) c[id] = $(id).checked;
-  if (await window.bloom.save(c)) $("saved").textContent = "Saved. Reminders are on.";
+  if (await window.bloom.save(c)) { $("saved").textContent = "Saved."; status(); }
   else $("error").textContent = "Your settings couldn't be saved. Try again.";
 };

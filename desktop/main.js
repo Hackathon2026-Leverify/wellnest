@@ -3,7 +3,7 @@ const { join } = require("node:path");
 const { startReminders } = require("./reminders");
 
 /** The live site this app shows. Change it here if the address changes, then build again. */
-const LIVE = "https://wellnestverse.netlify.app/";
+const LIVE = "https://desk-bloom.netlify.app/";
 // While developing, DESKBLOOM_SITE can point at a local copy and DESKBLOOM_DATA keeps test data apart. The installed app ignores both.
 const SITE = (!app.isPackaged && process.env.DESKBLOOM_SITE) || LIVE;
 const ORIGIN = new URL(SITE).origin;

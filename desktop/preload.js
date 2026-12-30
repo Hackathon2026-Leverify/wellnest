@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld("bloom", {
   act: (name, value) => ipcRenderer.send("act", name, value),
   size: (height) => ipcRenderer.send("size", height),
   settings: () => ipcRenderer.invoke("settings"),
+  status: () => ipcRenderer.invoke("status"),
   save: (settings) => ipcRenderer.invoke("save", settings),
 });

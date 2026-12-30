@@ -31,10 +31,10 @@ The simulated features are hidden until someone turns on "Show example features"
 
 ## The Windows app and its reminders
 
-`desktop/` is a Windows app that opens the live site in its own window. It stays near the clock when that window is closed, and reminds people to move and drink water during their shift.
+`desktop/` is a Windows app that opens the live site in its own window. It stays near the clock when that window is closed, and reminds people to move, drink water and do a short focus exercise during their shift.
 
 - The rules are in `desktop/engine.mjs`, with tests: run `npm test` in `desktop/`. `reminders.js` runs them and draws the tray icon and popup.
-- Move after 50 minutes of work, water every 90. Both can be changed, along with the shift, in **Reminder settings** (right-click the tray icon). Five minutes away counts as a break.
+- Move after 50 minutes of work, water every 90, a focus exercise every 120. All can be changed, along with the shift, in **Reminder settings** (right-click the tray icon). Five minutes away counts as a break.
 - A reminder can be snoozed for 5, 10 or 15 minutes and comes back until it is done. After three snoozes it offers a 30-second version. An unanswered one steps aside after 90 seconds and returns 5 minutes later.
 - It reads how long the keyboard and mouse have been still, and whether the screen is locked. It doesn't read keys, the screen, or which apps and websites are open, and sends none of this anywhere.
 - **Start** opens the exercise in the app with `/physical?start=<id>`. The live site needs to be deployed with that link for the exercise to open by itself.

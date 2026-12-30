@@ -12,19 +12,18 @@ window.bloom.onView((v) => {
   $("yes").onclick = () => {
     // Opening an exercise first checks that the site answers, which can take a moment.
     $("yes").disabled = true;
-    window.bloom.act(v.kind === "move" && !doing ? "start" : "done");
+    window.bloom.act(v.kind !== "water" && !doing ? "start" : "done");
   };
   $("notyet").hidden = !doing;
   $("snooze").hidden = doing;
-  $("move").toggleAttribute("hidden", v.kind !== "move" || counting);
-  $("water").toggleAttribute("hidden", v.kind !== "water");
+  for (const kind of ["move", "water", "focus"]) $(kind).toggleAttribute("hidden", v.kind !== kind || counting);
   $("count").hidden = !counting;
   if (counting) {
     const end = Date.now() + v.secs * 1000;
     const show = () => {
       const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       $("count").textContent = left;
-      if (!left) { clearInterval(timer); $("title").textContent = "That's it. Feel any looser?"; }
+      if (!left) { clearInterval(timer); $("title").textContent = v.end; }
     };
     show();
     timer = setInterval(show, 250);

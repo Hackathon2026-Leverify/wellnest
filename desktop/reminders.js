@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require("electron");
 const { readFileSync, renameSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { act, clean, restore, SNOOZES, summary, tick, view } = require("./engine.mjs");
+const { act, clean, KINDS, restore, shiftOf, SNOOZES, summary, tick, view } = require("./engine.mjs");
 
 const WIDTH = 372, EDGE = 16;
 const ICON = join(__dirname, "build", "icon.png");
@@ -71,12 +71,12 @@ function startReminders({ site, showSite }) {
 
   async function begin() {
     const v = view(state, cfg);
-    if (v?.kind !== "move" || v.stage !== "ask") return;
+    if (!v || v.kind === "water" || v.stage !== "ask") return;
     if (v.short) return perform("start");
     const up = await fetch(site, { method: "HEAD", signal: AbortSignal.timeout(4000) }).then((r) => r.ok, () => false);
     if (view(state, cfg)?.key !== v.key) return; // Snoozed, or timed out, while waiting for the answer.
     perform("start", up ? null : "short");
-    if (up) showSite(`/physical?start=${v.move}`);
+    if (up) showSite(v.path);
   }
 
   /* The tray */
@@ -94,7 +94,8 @@ function startReminders({ site, showSite }) {
       { label: line, enabled: false },
       { type: "separator" },
       { label: "Open DeskBloom", click: () => showSite() },
-      { label: "Take a break now", click: () => perform("remind") },
+      { label: "Take a break now", click: () => perform("remind", "move") },
+      { label: "Focus exercise now", click: () => perform("remind", "focus") },
       ...(cfg.water ? [{ label: "I drank a glass of water", click: () => perform("glass") }] : []),
       paused ? { label: "Turn reminders back on", click: () => perform("resume") } : { label: "Pause for an hour", enabled: cfg.ready, click: () => perform("pause", 60) },
       { type: "separator" },
@@ -118,10 +119,16 @@ function startReminders({ site, showSite }) {
   ipcMain.on("act", (event, name, value) => {
     if (!ours(event)) return;
     if (name === "start") begin();
-    else if (name === "done" || name === "remind" || (name === "snooze" && SNOOZES.includes(value))) perform(name, value);
+    else if (name === "done" || (name === "remind" && KINDS.includes(value)) || (name === "snooze" && SNOOZES.includes(value))) perform(name, value);
   });
   ipcMain.on("size", (event, height) => { if (ours(event) && shown && Number.isFinite(height)) place(height); });
   ipcMain.handle("settings", (event) => (ours(event) ? cfg : null));
+  // Lets the settings window say why nothing is coming, for example when this computer's clock is set to another time zone.
+  ipcMain.handle("status", (event) => {
+    if (!ours(event)) return null;
+    const now = clock();
+    return { ready: cfg.ready, working: !!shiftOf(now, cfg), paused: now < state.paused, time: new Date(now).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" }) };
+  });
   ipcMain.handle("save", (event, value) => {
     if (!ours(event)) return false;
     const next = clean({ ...value, ready: true });
