@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="settings.css">
 <form id="form" novalidate>
-  <h1>Reminder settings</h1>
-  <p class="lead">DeskBloom reminds you to move, drink water and refocus while you work. Reminders only come during your work hours.</p>
+  <h1 id="title">Reminder settings</h1>
+  <p class="lead" id="lead">DeskBloom reminds you to move, drink water and refocus while you work. Reminders only come during your work hours.</p>
 
   <p id="status" role="status"></p>
 
@@ -39,6 +39,7 @@
   </fieldset>
 
   <p class="privacy"><strong>What it can see:</strong> how long your keyboard and mouse have been still, and whether your screen is locked. It doesn't see what you type, your screen, or which apps and websites you use. Nothing about this leaves your computer.</p>
+  <p class="hint" id="version"></p>
   <p id="error" role="alert"></p>
   <div class="foot"><button class="main">Save</button><span id="saved" role="status"></span></div>
 </form>

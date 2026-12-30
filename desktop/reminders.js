@@ -86,7 +86,7 @@ function startReminders({ site, showSite, updates }) {
   function drawTray() {
     const now = clock(), paused = now < state.paused;
     const line = cfg.ready ? summary(state, cfg, now) : "Reminders aren't set up yet";
-    const key = [line, paused, cfg.ready, cfg.water, updates.version()].join("|");
+    const key = [line, paused, cfg.ready, cfg.water, updates.version(), updates.text()].join("|");
     if (key === menuKey) return;
     menuKey = key;
     tray.setToolTip(`DeskBloom\n${line}`);
@@ -100,19 +100,22 @@ function startReminders({ site, showSite, updates }) {
       ...(cfg.water ? [{ label: "I drank a glass of water", click: () => perform("glass") }] : []),
       paused ? { label: "Turn reminders back on", click: () => perform("resume") } : { label: "Pause for an hour", enabled: cfg.ready, click: () => perform("pause", 60) },
       { type: "separator" },
-      { label: "Reminder settings", click: openSettings },
+      { label: "Reminder settings", click: () => openSettings() },
+      { type: "separator" },
+      { label: updates.text(), enabled: false },
+      { label: "Check for updates", click: () => updates.check() },
       { label: "Quit DeskBloom", click: () => app.quit() },
     ]));
   }
 
   /* Settings */
-  function openSettings() {
+  function openSettings(first = false) {
     if (settings) { settings.show(); return settings.focus(); }
     settings = new BrowserWindow({ width: 560, height: 720, minWidth: 420, minHeight: 480, title: "Reminder settings", icon: ICON, backgroundColor: "#f8f6fc", show: false, webPreferences: PREFS });
     settings.setMenuBarVisibility(false);
     settings.once("ready-to-show", () => settings.show());
     settings.on("closed", () => { settings = undefined; });
-    settings.loadFile(join(__dirname, "windows", "settings.html"));
+    settings.loadFile(join(__dirname, "windows", "settings.html"), first ? { query: { first: "1" } } : undefined);
   }
 
   // Only this app's own two windows may use these.
@@ -128,7 +131,7 @@ function startReminders({ site, showSite, updates }) {
   ipcMain.handle("status", (event) => {
     if (!ours(event)) return null;
     const now = clock();
-    return { ready: cfg.ready, working: !!shiftOf(now, cfg), paused: now < state.paused, time: new Date(now).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" }) };
+    return { version: updates.text(), ready: cfg.ready, working: !!shiftOf(now, cfg), paused: now < state.paused, time: new Date(now).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" }) };
   });
   function apply(value) {
     const next = clean({ ...value, ready: true });
@@ -148,19 +151,25 @@ function startReminders({ site, showSite, updates }) {
   setInterval(step, 2000);
   drawTray();
 
+  // Says once that the app has updated itself.
+  const was = read("version.json"), version = app.getVersion();
+  if (was !== version) write("version.json", version);
+  if (was ? was !== version : process.argv.includes("--updated")) tray.displayBalloon({ title: "DeskBloom updated itself", content: `You now have version ${version}. There's nothing to do.`, iconType: "info" });
+
   return {
     showing: () => !!state.open,
     redraw: drawTray,
     /** The shift from the site. It's used when it changes there, so one set in the reminder settings afterwards stays. */
     siteShift(value) {
-      if (value === null) { if (!cfg.ready) openSettings(); return; } // Signed up before the site asked.
+      if (value === null) { if (!cfg.ready) openSettings(true); return; } // Signed up before the site asked.
       const s = shiftFrom(value), old = read("site-shift.json");
       if (!s || JSON.stringify(s) === JSON.stringify(old)) return;
       const first = !cfg.ready;
       if (!apply({ ...cfg, ...s })) return;
       write("site-shift.json", s);
+      if (first) return openSettings(true); // They're on already. This shows them, to check and change.
       settings?.reload();
-      tray.displayBalloon({ title: first ? "Your reminders are on" : "Your shift was updated", content: `Reminders come from ${s.start} to ${s.end} on your work days.${first && cfg.startup ? " DeskBloom will start with Windows." : ""} To change this, right-click the DeskBloom icon near the clock.`, iconType: "info" });
+      tray.displayBalloon({ title: "Your shift was updated", content: `Reminders come from ${s.start} to ${s.end} on your work days. To change this, right-click the DeskBloom icon near the clock.`, iconType: "info" });
     },
     /** Says once where the app went when its window is closed. */
     windowHidden() {

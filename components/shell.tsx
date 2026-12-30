@@ -13,7 +13,7 @@ import type { User } from "@/lib/types";
 import { useStart } from "./activity";
 import { SignOut, UserProvider, useUser } from "./auth";
 import { Checklist, TodoCard } from "./checklist";
-import { DownloadButton, useShareShift } from "./desktop-app";
+import { DownloadButton, useAppSetup, useShareShift } from "./desktop-app";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
@@ -80,6 +80,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const [todo, setTodo] = useState(false);
   const { start, player } = useStart();
   const ready = !!s?.onboarded;
+  useAppSetup(!!s && !s.onboarded);
   useShareShift(ready ? s.profile : null);
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   // The desktop reminders open an activity with ?start=<id>. It is taken off the address, so a reload does not start it again.

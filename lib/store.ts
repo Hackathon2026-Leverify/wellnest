@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { getActivity, pointType, pointsFor } from "./activities";
+import { CAT_KEYS, getActivity, INTERESTS, pointType, pointsFor } from "./activities";
 import { addDays, dayKey } from "./dates";
 import { sampleHistory } from "./demo";
 import { growthNote } from "./garden";
@@ -242,6 +242,27 @@ export const setSettings = (p: Partial<Settings>) => update((s) => ({ ...s, sett
 export function finishOnboarding(profile: Profile, sample: boolean) {
   update((s) => ({ ...s, profile, onboarded: true, ...(sample ? sampleHistory(dayKey()) : {}) }));
   ensureMissions(dayKey());
+}
+/** The setup answers, for the Windows app. Leaves out anything only this browser should hold, such as moods, the journal and history. */
+export const setupText = ({ profile: { workStyle, focus, interests, minutes, workStart, workEnd, workDays, seated, indoorOnly }, settings: { missionsPerDay, reduceMotion, moodCheckins } }: AppState) =>
+  JSON.stringify({ workStyle, focus, interests, minutes, workStart, workEnd, workDays, seated, indoorOnly, missionsPerDay, reduceMotion, moodCheckins });
+/** Finishes setup with answers given on the website. Anything that doesn't look right keeps its default. */
+export function adoptSetup(text: string) {
+  let x: Record<string, unknown>;
+  try { x = JSON.parse(text); } catch { return; }
+  if (!x || typeof x !== "object") return;
+  const { profile, settings } = emptyState();
+  const list = <T,>(v: unknown, known: readonly T[]) => (Array.isArray(v) ? known.filter((k) => v.includes(k)) : []);
+  const time = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "");
+  const focus = list(x.focus, CAT_KEYS), start = time(x.workStart), end = time(x.workEnd);
+  if (!focus.length) return;
+  const hours = start && end && start !== end;
+  update((s) => ({ ...s, settings: { ...settings, missionsPerDay: [2, 3, 4, 5, 6, 7].find((n) => n === x.missionsPerDay) ?? settings.missionsPerDay, reduceMotion: x.reduceMotion === true, moodCheckins: x.moodCheckins !== false } }));
+  finishOnboarding({
+    ...profile, focus, interests: list(x.interests, INTERESTS), workStyle: (["Remote", "Hybrid", "On-site"] as const).find((v) => v === x.workStyle) ?? profile.workStyle,
+    minutes: [5, 10, 15, 30].find((n) => n === x.minutes) ?? profile.minutes, seated: x.seated === true, indoorOnly: x.indoorOnly === true,
+    ...(hours && { workStart: start, workEnd: end, workDays: list(x.workDays, [0, 1, 2, 3, 4, 5, 6]) }),
+  }, false);
 }
 export const hasSample = (s: AppState) => s.ledger.some((l) => l.sample) || s.games.some((g) => g.sample) || s.moods.some((m) => m.sample);
 export function clearSample(): boolean {

@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, Menu, session, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } = require("electron");
 const { join } = require("node:path");
 const { startReminders } = require("./reminders");
+const { startSignIn } = require("./sign-in");
 const { startUpdates } = require("./updates");
 
 /** The live site this app shows. Change it here if the address changes, then build again. */
@@ -10,7 +11,7 @@ const SITE = (!app.isPackaged && process.env.DESKBLOOM_SITE) || LIVE;
 const ORIGIN = new URL(SITE).origin;
 if (!app.isPackaged && process.env.DESKBLOOM_DATA) app.setPath("userData", process.env.DESKBLOOM_DATA);
 
-let win, reminders, updates, quitting = false;
+let win, reminders, updates, signIn, quitting = false;
 
 const onSite = (url) => {
   try { return new URL(url).origin === ORIGIN; } catch { return false; }
@@ -78,7 +79,8 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.setAppUserModelId("app.deskbloom.desktop");
-  app.on("second-instance", () => showSite());
+  // Opening the app again, or a deskbloom:// link, arrives here.
+  app.on("second-instance", async (_event, argv) => { if (!(await signIn?.open(argv))) showSite(); });
   app.on("before-quit", () => { quitting = true; });
   app.on("window-all-closed", () => {}); // Stays in the tray.
   app.whenReady().then(() => {
@@ -91,10 +93,12 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionRequestHandler((_page, permission, answer) => answer(permission === "clipboard-sanitized-write"));
     updates = startUpdates({ busy: () => !!win?.isVisible() || reminders.showing(), changed: () => reminders.redraw() });
     reminders = startReminders({ site: SITE, showSite, updates });
-    // The site passes on the shift given at sign-up. Only the live site itself, in this window, may do that.
-    ipcMain.on("shift", (event, shift) => {
-      if (event.sender === win?.webContents && event.senderFrame === win.webContents.mainFrame && onSite(event.senderFrame.url)) reminders.siteShift(shift);
-    });
+    signIn = startSignIn({ site: SITE, showSite, failed: () => dialog.showMessageBox(win, { type: "info", title: "DeskBloom", message: "That sign-in didn't go through.", detail: "Choose Continue with my browser to try again." }) });
+    // Only the live site itself, in this window, may use these.
+    const fromSite = (event) => event.sender === win?.webContents && event.senderFrame === win.webContents.mainFrame && onSite(event.senderFrame.url);
+    ipcMain.on("shift", (event, shift) => { if (fromSite(event)) reminders.siteShift(shift); });
+    ipcMain.on("sign-in", (event, automatic) => { if (fromSite(event)) signIn.begin(automatic); });
+    ipcMain.on("setup", (event) => { event.returnValue = fromSite(event) ? signIn.takeSetup() : null; });
     // Windows starts it with --hidden and an update with --updated, so neither opens a window by itself.
     if (!process.argv.includes("--hidden") && !process.argv.includes("--updated")) createWindow();
   });

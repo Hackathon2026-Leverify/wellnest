@@ -2,6 +2,13 @@ const $ = (id) => document.getElementById(id);
 const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const CHECKS = ["water", "focus", "seated", "startup"], LISTS = { moveEvery: [30, 45, 50, 60, 90], waterEvery: [45, 60, 90, 120], glasses: [4, 5, 6, 7, 8, 10], focusEvery: [60, 90, 120, 180] };
 
+// Opened by itself right after someone signs in to the app for the first time.
+const first = new URLSearchParams(location.search).has("first");
+if (first) {
+  document.title = $("title").textContent = "Set up your reminders";
+  $("lead").textContent = "Check your shift and choose which reminders you'd like. You can change this later.";
+}
+
 const toggles = () => {
   $("waterEvery").disabled = $("glasses").disabled = !$("water").checked;
   $("focusEvery").disabled = !$("focus").checked;
@@ -10,6 +17,7 @@ const toggles = () => {
 async function status() {
   const s = await window.bloom.status();
   if (!s) return;
+  $("version").textContent = `${s.version}. Updates install by themselves.`;
   $("status").className = s.ready && s.working && !s.paused ? "on" : "off";
   $("status").textContent = !s.ready ? "Reminders are off until you save your work hours."
     : s.paused ? "Reminders are paused. Right-click the DeskBloom icon near the clock to turn them back on."
@@ -51,6 +59,6 @@ $("form").onsubmit = async (event) => {
   const c = { start, end, days };
   for (const id of Object.keys(LISTS)) c[id] = Number($(id).value);
   for (const id of CHECKS) c[id] = $(id).checked;
-  if (await window.bloom.save(c)) { $("saved").textContent = "Saved."; status(); }
+  if (await window.bloom.save(c)) { $("saved").textContent = "Saved."; status(); if (first) setTimeout(() => window.close(), 900); }
   else $("error").textContent = "Your settings couldn't be saved. Try again.";
 };

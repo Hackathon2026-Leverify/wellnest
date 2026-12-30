@@ -16,6 +16,7 @@
     "appId": "app.deskbloom.desktop",
     "files": [
       "main.js",
+      "sign-in.js",
       "updates.js",
       "site-preload.js",
       "reminders.js",

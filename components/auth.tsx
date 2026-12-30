@@ -3,6 +3,7 @@ import { createContext, useActionState, useContext, useEffect, useRef, useState,
 import { Eye, EyeOff, Lock, LogOut, Mail, UserRound } from "lucide-react";
 import { signIn, signOut, signUp, type AuthState } from "@/lib/auth-actions";
 import type { User } from "@/lib/types";
+import { AppSignIn } from "./desktop-app";
 import { Eclipse, type SkyState } from "./eclipse";
 import { Logo } from "./shell";
 import { FieldError } from "./ui";
@@ -30,6 +31,7 @@ export function AuthScreen() {
       <h1 ref={head} tabIndex={-1} className="eclipse-title text-center outline-none">{joining ? "Create your account" : "Welcome back"}</h1>
       <p className="mt-2 text-center text-muted">{joining ? "Then three quick steps to set up your day." : "Sign in to pick up where you left off."}</p>
       <AuthForm key={joining ? "up" : "in"} joining={joining} onChange={setState} />
+      {!joining && <AppSignIn />}
       <p className="mt-2 text-center">
         {joining ? "Already have an account?" : "New here?"}
         <button type="button" className="btn btn-text underline underline-offset-4" onClick={() => setJoining(!joining)}>{joining ? "Sign in" : "Create an account"}</button>

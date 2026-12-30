@@ -72,6 +72,27 @@ export const getUser = cache(async (): Promise<User | null> => {
   return row ? { id: row.id, name: row.name, email: row.email, role: row.role } : null;
 });
 
+/* Signing in to the Windows app from a browser. The app keeps a secret and sends its hash through the browser, so a code is useless to anything but that app. */
+const CODE_MINS = 2;
+// The prefix keeps a code from ever working as a session: those are looked up by a plain hash.
+const codeKey = (code: string, challenge: string) => `app:${hashToken(`${code}.${challenge}`)}`;
+
+export async function approveApp(challenge: string): Promise<string | null> {
+  const user = await getUser();
+  if (!user || !/^[\w-]{43}$/.test(challenge)) return null;
+  const code = randomBytes(32).toString("base64url");
+  await query("INSERT INTO wn.sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)", codeKey(code, challenge), user.id, Date.now() + CODE_MINS * 60_000);
+  return code;
+}
+/** Signs in whoever approved the code. It works once. */
+export async function connectApp(code: string, verifier: string): Promise<boolean> {
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const [row] = await query<{ id: string }>("DELETE FROM wn.sessions WHERE token_hash = $1 AND expires_at > $2 RETURNING user_id AS id", codeKey(code, challenge), Date.now());
+  if (!row) return false;
+  await startSession(row.id);
+  return true;
+}
+
 /* Accounts */
 export async function createAccount(name: string, email: string, password: string): Promise<"ok" | "taken" | "not-allowed"> {
   if (!maySignUp(email)) return "not-allowed";
