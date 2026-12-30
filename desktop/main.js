@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Menu, session, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, session, shell } = require("electron");
 const { join } = require("node:path");
 const { startReminders } = require("./reminders");
+const { startUpdates } = require("./updates");
 
 /** The live site this app shows. Change it here if the address changes, then build again. */
 const LIVE = "https://desk-bloom.netlify.app/";
@@ -9,7 +10,7 @@ const SITE = (!app.isPackaged && process.env.DESKBLOOM_SITE) || LIVE;
 const ORIGIN = new URL(SITE).origin;
 if (!app.isPackaged && process.env.DESKBLOOM_DATA) app.setPath("userData", process.env.DESKBLOOM_DATA);
 
-let win, reminders, quitting = false;
+let win, reminders, updates, quitting = false;
 
 const onSite = (url) => {
   try { return new URL(url).origin === ORIGIN; } catch { return false; }
@@ -29,7 +30,7 @@ function createWindow(url = SITE) {
     title: "DeskBloom",
     backgroundColor: "#fff8f2",
     icon: join(__dirname, "build", "icon.png"),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: join(__dirname, "site-preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   const page = win.webContents;
 
@@ -88,8 +89,13 @@ if (!app.requestSingleInstanceLock()) {
     ]));
     // Copy buttons need the clipboard. Nothing else, such as the camera or location, is allowed.
     session.defaultSession.setPermissionRequestHandler((_page, permission, answer) => answer(permission === "clipboard-sanitized-write"));
-    reminders = startReminders({ site: SITE, showSite });
-    // Windows starts it with --hidden, so signing in doesn't open a window.
-    if (!process.argv.includes("--hidden")) createWindow();
+    updates = startUpdates({ busy: () => !!win?.isVisible() || reminders.showing(), changed: () => reminders.redraw() });
+    reminders = startReminders({ site: SITE, showSite, updates });
+    // The site passes on the shift given at sign-up. Only the live site itself, in this window, may do that.
+    ipcMain.on("shift", (event, shift) => {
+      if (event.sender === win?.webContents && event.senderFrame === win.webContents.mainFrame && onSite(event.senderFrame.url)) reminders.siteShift(shift);
+    });
+    // Windows starts it with --hidden and an update with --updated, so neither opens a window by itself.
+    if (!process.argv.includes("--hidden") && !process.argv.includes("--updated")) createWindow();
   });
 }

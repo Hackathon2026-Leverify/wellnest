@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require("electron");
 const { readFileSync, renameSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { act, clean, KINDS, restore, shiftOf, SNOOZES, summary, tick, view } = require("./engine.mjs");
+const { act, clean, KINDS, restore, shiftFrom, shiftOf, SNOOZES, summary, tick, view } = require("./engine.mjs");
 
 const WIDTH = 372, EDGE = 16;
 const ICON = join(__dirname, "build", "icon.png");
@@ -11,7 +11,7 @@ const PREFS = { preload: join(__dirname, "preload.js"), contextIsolation: true, 
 // For trying it out while developing: a faster clock, and pretending someone is typing. The installed app ignores both.
 const test = app.isPackaged ? {} : { speed: Number(process.env.DESKBLOOM_SPEED), idle: process.env.DESKBLOOM_IDLE };
 
-function startReminders({ site, showSite }) {
+function startReminders({ site, showSite, updates }) {
   const file = (name) => join(app.getPath("userData"), name);
   const read = (name) => { try { return JSON.parse(readFileSync(file(name), "utf8")); } catch { return null; } };
   const write = (name, value) => {
@@ -86,13 +86,14 @@ function startReminders({ site, showSite }) {
   function drawTray() {
     const now = clock(), paused = now < state.paused;
     const line = cfg.ready ? summary(state, cfg, now) : "Reminders aren't set up yet";
-    const key = [line, paused, cfg.ready, cfg.water].join("|");
+    const key = [line, paused, cfg.ready, cfg.water, updates.version()].join("|");
     if (key === menuKey) return;
     menuKey = key;
     tray.setToolTip(`DeskBloom\n${line}`);
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: line, enabled: false },
       { type: "separator" },
+      ...(updates.version() ? [{ label: `Restart to update to ${updates.version()}`, click: () => updates.install() }] : []),
       { label: "Open DeskBloom", click: () => showSite() },
       { label: "Take a break now", click: () => perform("remind", "move") },
       { label: "Focus exercise now", click: () => perform("remind", "focus") },
@@ -129,15 +130,15 @@ function startReminders({ site, showSite }) {
     const now = clock();
     return { ready: cfg.ready, working: !!shiftOf(now, cfg), paused: now < state.paused, time: new Date(now).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" }) };
   });
-  ipcMain.handle("save", (event, value) => {
-    if (!ours(event)) return false;
+  function apply(value) {
     const next = clean({ ...value, ready: true });
     if (!write("reminders.json", next)) return false;
     cfg = next;
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.startup, args: ["--hidden"] });
     step();
     return true;
-  });
+  }
+  ipcMain.handle("save", (event, value) => ours(event) && apply(value));
 
   powerMonitor.on("lock-screen", () => { locked = true; step(); });
   powerMonitor.on("unlock-screen", () => { locked = false; step(); });
@@ -146,9 +147,21 @@ function startReminders({ site, showSite }) {
   app.on("before-quit", () => { leaving = true; keep(); });
   setInterval(step, 2000);
   drawTray();
-  if (!cfg.ready) openSettings();
 
   return {
+    showing: () => !!state.open,
+    redraw: drawTray,
+    /** The shift from the site. It's used when it changes there, so one set in the reminder settings afterwards stays. */
+    siteShift(value) {
+      if (value === null) { if (!cfg.ready) openSettings(); return; } // Signed up before the site asked.
+      const s = shiftFrom(value), old = read("site-shift.json");
+      if (!s || JSON.stringify(s) === JSON.stringify(old)) return;
+      const first = !cfg.ready;
+      if (!apply({ ...cfg, ...s })) return;
+      write("site-shift.json", s);
+      settings?.reload();
+      tray.displayBalloon({ title: first ? "Your reminders are on" : "Your shift was updated", content: `Reminders come from ${s.start} to ${s.end} on your work days.${first && cfg.startup ? " DeskBloom will start with Windows." : ""} To change this, right-click the DeskBloom icon near the clock.`, iconType: "info" });
+    },
     /** Says once where the app went when its window is closed. */
     windowHidden() {
       if (told || read("told.json")) return;

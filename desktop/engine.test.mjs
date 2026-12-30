@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { act, clean, DEFAULTS, FOCUSES, fresh, MOVES, restore, shiftOf, tick, view } from "./engine.mjs";
+import { act, clean, DEFAULTS, FOCUSES, fresh, MOVES, restore, shiftFrom, shiftOf, tick, view } from "./engine.mjs";
 
 const cfg = clean({ ...DEFAULTS });
 const at = (h, m = 0, day = 29) => new Date(2026, 11, day, h, m).getTime(); // 29 December 2026 is a Tuesday.
@@ -242,6 +242,11 @@ test("bad settings and bad saved state fall back safely", () => {
   const c = clean({ start: "9", end: "25:00", days: [1, 9, "2", 1], moveEvery: "x", glasses: 900 });
   assert.deepEqual([c.start, c.end, c.days, c.moveEvery, c.glasses], ["09:00", "17:30", [1], 50, 20]);
   for (const raw of [null, 3, {}, { due: {} }, { ...fresh(), worked: "a" }]) assert.deepEqual(restore(raw), fresh());
+});
+
+test("a shift from the site is used whole or not at all", () => {
+  assert.deepEqual(shiftFrom({ start: "14:00", end: "23:00", days: [5, 1, 1], extra: 1 }), { start: "14:00", end: "23:00", days: [1, 5] });
+  for (const bad of [null, "x", {}, { start: "14:00", end: "14:00", days: [1] }, { start: "14:00", end: "25:00", days: [1] }, { start: "14:00", end: "23:00", days: [] }, { start: "14:00", end: "23:00", days: [9] }]) assert.equal(shiftFrom(bad), null);
 });
 
 test("every focus exercise exists on the website under the same name", () => {

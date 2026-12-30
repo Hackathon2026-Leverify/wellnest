@@ -13,6 +13,7 @@ import type { User } from "@/lib/types";
 import { useStart } from "./activity";
 import { SignOut, UserProvider, useUser } from "./auth";
 import { Checklist, TodoCard } from "./checklist";
+import { DownloadButton, useShareShift } from "./desktop-app";
 import { Onboarding } from "./onboarding";
 import { Modal } from "./ui";
 
@@ -79,6 +80,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const [todo, setTodo] = useState(false);
   const { start, player } = useStart();
   const ready = !!s?.onboarded;
+  useShareShift(ready ? s.profile : null);
   useEffect(() => { if (ready) ensureMissions(today); }, [ready, today]);
   // The desktop reminders open an activity with ?start=<id>. It is taken off the address, so a reload does not start it again.
   useEffect(() => {
@@ -130,6 +132,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         <Link href="/" className="mb-5 px-2"><Logo /></Link>
         <div className="-mx-1 min-h-32 flex-1 overflow-y-auto px-1 pb-2 [scrollbar-width:thin]"><NavList path={path} cheers={cheers} /></div>
         <button onClick={() => setTodo(true)} className="btn btn-soft mt-2 w-full shrink-0 rail:hidden"><ListChecks size={18} aria-hidden="true" />{left ? `${left} still to do today` : "All done for today"}</button>
+        <DownloadButton className="mt-2 w-full shrink-0" />
         <div className="mt-3 flex items-center gap-3 border-t border-primary/12 pl-1 pt-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white font-bold text-primary-deep shadow-card" aria-hidden="true">{[...user.name.trim()][0]?.toUpperCase()}</span>
           <p className="min-w-0 grow"><span className="block truncate font-semibold">{user.name}{user.role === "admin" && <span className="font-normal text-muted">, admin</span>}</span><span className="block truncate text-sm text-muted" title={user.email}>{user.email}</span></p>

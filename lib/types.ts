@@ -73,6 +73,8 @@ export interface Profile {
   minutes: number;
   workStart: string;
   workEnd: string;
+  /** 0 is Sunday. Empty until the person has given their shift. */
+  workDays: number[];
   seated: boolean;
   indoorOnly: boolean;
 }

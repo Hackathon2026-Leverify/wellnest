@@ -38,7 +38,14 @@ The simulated features are hidden until someone turns on "Show example features"
 - A reminder can be snoozed for 5, 10 or 15 minutes and comes back until it is done. After three snoozes it offers a 30-second version. An unanswered one steps aside after 90 seconds and returns 5 minutes later.
 - It reads how long the keyboard and mouse have been still, and whether the screen is locked. It doesn't read keys, the screen, or which apps and websites are open, and sends none of this anywhere.
 - **Start** opens the exercise in the app with `/physical?start=<id>`. The live site needs to be deployed with that link for the exercise to open by itself.
-- Not built yet: the shift and water count are separate from the ones on the site, and it can't tell when someone is in a meeting. **Pause for an hour** is there for that.
+- The shift comes from sign-up. Changing it in the site's Settings changes it in the app too. One changed in the app's own Reminder settings stays only there.
+- Not built yet: the water count is separate from the one on the site, and it can't tell when someone is in a meeting. **Pause for an hour** is there for that.
+
+### Releasing it
+
+Pushing a change in `desktop/` to `main` runs `.github/workflows/desktop.yml`, which tests it, builds the installer and publishes it as a GitHub release with the next version number. The site's **Get the Windows app** button always gives the newest one. Installed apps check every four hours, download it, and install it when DeskBloom isn't being used. Changes to the site itself need no release: the app shows the live site.
+
+The installer isn't signed, so Windows warns the first time someone installs it.
 
 To try it, run `npm install` and `npm start` in `desktop/`. `npm run dist` makes the installer. While developing, `DESKBLOOM_SITE` points it at another address, `DESKBLOOM_DATA` keeps its data in another folder, and `DESKBLOOM_SPEED=60` makes a minute pass in a second.
 

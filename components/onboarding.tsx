@@ -7,6 +7,7 @@ import { Art } from "./art";
 import { SignOut, useUser } from "./auth";
 import { Eclipse } from "./eclipse";
 import { Logo } from "./shell";
+import { ShiftFields, shiftProblem } from "./shift";
 import { Choice, FieldError, Toggle } from "./ui";
 
 const FOCUS: Record<Category, string> = { physical: "Move more", mental: "Feel calmer", brain: "Think for myself", nature: "Get outside", connection: "See more people", development: "Learn and grow", digital: "Less screen time" };
@@ -15,7 +16,7 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 export function Onboarding() {
   const user = useUser();
   const [step, setStep] = useState(0);
-  const [p, setP] = useState<Profile>({ ...emptyState().profile, name: user?.name ?? "" });
+  const [p, setP] = useState<Profile>({ ...emptyState().profile, name: user?.name ?? "", workDays: [1, 2, 3, 4, 5] });
   const [old, setOld] = useState(oldDataName);
   const [sample, setSample] = useState(false);
   const [err, setErr] = useState("");
@@ -28,6 +29,7 @@ export function Onboarding() {
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 0 && !p.focus.length) { setMisses(misses + 1); return setErr("Choose at least one. You can change this at any time."); }
+    if (step === 1 && shiftProblem(p)) { setMisses(misses + 1); return setErr(shiftProblem(p)); }
     setErr("");
     if (step < 2) setStep(step + 1);
     else finishOnboarding(p, sample);
@@ -60,7 +62,8 @@ export function Onboarding() {
               <div className="flex flex-wrap gap-2">{INTERESTS.map((i) => <button key={i} type="button" className="chip" aria-pressed={p.interests.includes(i)} onClick={() => set({ interests: toggle(p.interests, i) })}>{i}</button>)}</div>
             </>}
             {step === 1 && <>
-              <p className="mb-2 font-semibold">Where do you usually work?</p>
+              <ShiftFields dark value={p} onChange={set} error={err} />
+              <p className="mb-2 mt-6 font-semibold">Where do you usually work?</p>
               <Choice label="Work style" options={(["Remote", "Hybrid", "On-site"] as const).map((v) => ({ value: v, label: v }))} value={p.workStyle} onChange={(workStyle) => set({ workStyle })} />
               <p className="mb-2 mt-6 font-semibold">Longest activity you'd like suggested</p>
               <Choice label="Longest activity" options={[5, 10, 15, 30].map((v) => ({ value: v, label: `${v} minutes` }))} value={p.minutes} onChange={(minutes) => set({ minutes })} />

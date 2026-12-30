@@ -2,6 +2,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { SignOut, useUser } from "@/components/auth";
+import { DesktopAppCard } from "@/components/desktop-app";
+import { ShiftFields, shiftProblem } from "@/components/shift";
 import { Choice, FieldError, Modal, PageHead, Toggle } from "@/components/ui";
 import { CAT_KEYS, CATS } from "@/lib/activities";
 import { changeName } from "@/lib/auth-actions";
@@ -14,7 +16,8 @@ const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
 export default function SettingsPage() {
   const s = useApp();
   const user = useUser();
-  const saved = { ...s.profile, name: user?.name ?? s.profile.name }; // The name belongs to the account, the rest to this browser.
+  const asked = s.profile.workDays.length > 0; // Accounts from before the shift was asked hold a made-up one.
+  const saved = { ...s.profile, name: user?.name ?? s.profile.name, ...(!asked && { workStart: "", workEnd: "" }) }; // The name belongs to the account, the rest to this browser.
   const [p, setP] = useState(saved);
   const [saving, startSaving] = useTransition();
   const [err, setErr] = useState<Record<string, string>>({});
@@ -25,6 +28,7 @@ export default function SettingsPage() {
     const x: Record<string, string> = {};
     if (!p.name.trim()) x.name = "Enter a name.";
     if (!p.focus.length) x.focus = "Choose at least one focus area.";
+    if (asked || p.workStart || p.workEnd || p.workDays.length) { const wrong = shiftProblem(p); if (wrong) x.shift = wrong; }
     setErr(x);
     if (Object.keys(x).length) return;
     const { interests, careerGoal, ...rest } = p;
@@ -59,6 +63,7 @@ export default function SettingsPage() {
           <div><label htmlFor="sn" className="font-semibold">Name</label><input id="sn" className="field mt-1.5" maxLength={40} value={p.name} aria-invalid={!!err.name} aria-describedby="snh sne" onChange={(e) => setP({ ...p, name: e.target.value })} /><p id="snh" className="mt-1.5 text-sm text-muted">Colleagues see this name on the leaderboard.</p><FieldError id="sne">{err.name}</FieldError></div>
           <div><label htmlFor="sw" className="font-semibold">Where you work</label><select id="sw" className="field mt-1.5" value={p.workStyle} onChange={(e) => setP({ ...p, workStyle: e.target.value as typeof p.workStyle })}>{["Remote", "Hybrid", "On-site"].map((v) => <option key={v}>{v}</option>)}</select></div>
         </div>
+        <div className="mt-5 max-w-xl"><ShiftFields value={p} onChange={(x) => setP({ ...p, ...x })} error={err.shift} /></div>
         <p className="mb-2 mt-5 font-semibold">Focus areas</p>
         <div className="flex flex-wrap gap-2">{CAT_KEYS.map((c) => <button key={c} type="button" className="chip" aria-pressed={p.focus.includes(c)} onClick={() => setP({ ...p, focus: p.focus.includes(c) ? p.focus.filter((x) => x !== c) : [...p.focus, c] })}>{CATS[c].label}</button>)}</div>
         <FieldError id="fce">{err.focus}</FieldError>
@@ -76,6 +81,7 @@ export default function SettingsPage() {
           <Toggle label="Reduce motion" hint="Turns off animation. Your device's own setting is always respected." checked={s.settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} />
           <Toggle label="Show example features" hint="Previews of ideas that aren't ready yet, using made-up people and numbers: digital patterns, coffee matches, team groups and rewards to spend XP on." checked={s.settings.examples} onChange={(examples) => setSettings({ examples })} />
         </div></section>
+      <DesktopAppCard />
       <section className="card mt-5" aria-labelledby="pr"><h2 id="pr">Privacy</h2>
         <div className="mt-2 divide-y divide-line">
           <Toggle label="Mood check-ins" hint="Turning this off hides them. Past check-ins stay until you delete them." checked={s.settings.moodCheckins} onChange={(moodCheckins) => setSettings({ moodCheckins })} />

@@ -67,6 +67,13 @@ export function clean(c) {
   };
 }
 
+/** A shift sent by the site, or null if any part of it is wrong. */
+export function shiftFrom(v) {
+  if (!v || typeof v !== "object" || !isTime(v.start) || !isTime(v.end) || v.start === v.end || !Array.isArray(v.days)) return null;
+  const { days } = clean({ days: v.days });
+  return days.length ? { start: v.start, end: v.end, days } : null;
+}
+
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
